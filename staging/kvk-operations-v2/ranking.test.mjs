@@ -10,14 +10,22 @@ function rows(size, kingdom, idKey = "uid") {
 
 test("validates player top 100 and alliance top 10 without mixing kingdom or IDs", () => {
   const personal = { key: "personal_power", rows: rows(100, 1885), captured_at: 1795900000 };
-  assert.equal(validateBoard(personal.key, 1885, { boards: [personal] }).coverage, 100);
+  personal.rows[0].governor_id = "123456789";
+  const playerData = validateBoard(personal.key, 1885, { boards: [personal] });
+  assert.equal(playerData.coverage, 100);
+  assert.equal(playerData.entries[0].id, "100");
+  assert.equal(playerData.entries[0].governorId, "123456789");
   assert.equal(validateBoard(personal.key, 1924, { boards: [personal] }).coverage, 0);
   personal.rows[99].uid = personal.rows[0].uid;
   assert.equal(validateBoard(personal.key, 1885, { boards: [personal] }).coverage, 0);
   const alliance = { key: "alliance_power", rows: rows(10, 1924, "aid") };
+  Object.assign(alliance.rows[0], { name: "Testallianz", abbr: "TST" });
   const data = validateBoard(alliance.key, 1924, { boards: [alliance] });
   assert.equal(data.coverage, 10);
   assert.equal(data.entries[0].id, "100");
+  assert.equal(data.entries[0].name, "Testallianz");
+  assert.equal(data.entries[0].alliance, "TST");
+  assert.equal(data.entries[0].governorId, null);
 });
 
 test("blocks missing, inactive and expired membership before fetching rankings", async context => {
@@ -55,7 +63,10 @@ test("V4 fallback returns real coverage and suppresses upstream failures", async
   const result = await onRequest({ request, env: {} });
   assert.equal(result.status, 200);
   assert.equal(result.headers.get("Cache-Control"), "private, no-store");
-  assert.deepEqual((await result.json()).results.map(row => [row.kingdom, row.coverage]), [[1885, 10], [1924, 0]]);
+  const data = await result.json();
+  assert.deepEqual(data.results.map(row => [row.kingdom, row.coverage]), [[1885, 10], [1924, 0]]);
+  assert.equal(data.results[0].entries[0].id, "100");
+  assert.equal(data.results[0].entries[0].governorId, null);
 });
 
 test("archive retains the session and requests plans for the selected opponent only", async context => {

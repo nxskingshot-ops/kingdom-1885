@@ -44,7 +44,7 @@ const path = require('node:path');
         kingdom:Number(value),coverage: board === 'personal_power' ? 100 : 0,
         capturedAt:1795900000,
         entries:board === 'personal_power' ? Array.from({length:100}, (_, index) => ({
-          id:String(index+15), rank:index+1, name:index ? 'Spieler '+index : '=CSV fixture',
+          id:String(index+15), governorId:String(index+12345), rank:index+1, name:index ? 'Spieler '+index : '=CSV fixture',
           alliance:'Testallianz', score:(1000-index)*100
         })) : []
       }));
@@ -74,6 +74,7 @@ const path = require('node:path');
     assert.deepEqual(layout,{noOverlap:true,scroll:true,overflow:false});
     await page.locator('.name-button').first().click();
     await page.getByRole('heading',{name:'Spielerdossier'}).waitFor();
+    await page.getByText('Kingshot-Spieler-ID 12345 · MightPulse-UID 15').waitFor();
     await page.getByRole('button',{name:'Schließen'}).click();
     const downloadPromise = page.waitForEvent('download');
     await page.locator('#export').click();
@@ -81,6 +82,8 @@ const path = require('node:path');
     const csv = await fs.readFile(await download.path(),'utf8');
     assert.equal(csv.trim().split('\r\n').length,201);
     assert.ok(csv.includes("'=CSV fixture"));
+    assert.ok(csv.includes('"MightPulse ID";"Kingshot Player ID"'));
+    assert.ok(csv.includes('"15";"12345"'));
     await page.getByRole('button',{name:'Truppen-Power',exact:true}).click();
     await page.getByText('Ranking · UNKNOWN').first().waitFor();
     await page.locator('#operations summary').click();

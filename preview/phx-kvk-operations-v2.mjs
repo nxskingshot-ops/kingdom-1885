@@ -52,7 +52,8 @@ function captureTime(value) {
 function showDossier(player, result) {
   $("details").replaceChildren(
     node("p", player.name ? player.name : "UNKNOWN", "name"),
-    node("p", `Spieler-ID ${known(player.id)} · Königreich #${result.kingdom} · Allianz ${known(player.alliance)}`),
+    node("p", `Kingshot-Spieler-ID ${known(player.governorId)} · MightPulse-UID ${known(player.id)}`),
+    node("p", `Königreich #${result.kingdom} · Allianz ${known(player.alliance)}`),
     node("p", `${boards[board]} · Rang ${player.rank} · ${format.format(player.score)}`),
     node("p", "TG, Rally- und Garrison-Rolle · UNKNOWN")
   );
@@ -171,10 +172,10 @@ $("export").onclick = () => {
     const safe = /^[\s\uFEFF]*[=+@-]|^[\t\r\n]/.test(text) ? "'" + text : text;
     return '"' + safe.replaceAll('"', '""') + '"';
   };
-  const rows = [["Kingdom", "Board", "Source", "Captured UTC", "Rank", "ID", "Name", "Alliance", "Score"]];
+  const rows = [["Kingdom", "Board", "Source", "Captured UTC", "Rank", "MightPulse ID", "Kingshot Player ID", "Name", "Alliance", "Score"]];
   for (const result of report.results) for (const row of result.entries) {
     rows.push([result.kingdom, report.board, report.source, captureTime(result.capturedAt),
-      row.rank, row.id, row.name, row.alliance, row.score]);
+      row.rank, row.id, row.governorId, row.name, row.alliance, row.score]);
   }
   const file = new Blob(["\ufeff", rows.map(row => row.map(csvCell).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" });
   const href = URL.createObjectURL(file);

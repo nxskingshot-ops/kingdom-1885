@@ -23,6 +23,12 @@ export async function activeMember(headers) {
   ) ? 200 : 403;
 }
 
+function sourceId(value) {
+  if (typeof value !== "string" && !Number.isSafeInteger(value)) return null;
+  const id = String(value);
+  return /^[1-9][0-9]*$/.test(id) ? id : null;
+}
+
 export function validateBoard(board, kingdom, payload) {
   const entry = Array.isArray(payload?.boards) && payload.boards.find(item => item.key === board);
   const rows = entry?.rows;
@@ -32,10 +38,8 @@ export function validateBoard(board, kingdom, payload) {
   if (!Array.isArray(rows) || rows.length < limit || rows.length > 100) return missing;
   const ids = new Set();
   const valid = rows.every((row, index) => {
-    const rawId = alliance ? row?.aid : row?.uid;
-    if (typeof rawId !== "string" && !Number.isSafeInteger(rawId)) return false;
-    const id = String(rawId);
-    if (!/^[1-9][0-9]*$/.test(id) || ids.has(id)) return false;
+    const id = sourceId(alliance ? row?.aid : row?.uid);
+    if (!id || ids.has(id)) return false;
     ids.add(id);
     return row.kid === kingdom && row.rank === index + 1 && Number.isFinite(row.score) &&
       row.score >= 0 && (index === 0 || rows[index - 1].score >= row.score);
@@ -44,9 +48,11 @@ export function validateBoard(board, kingdom, payload) {
   return {
     ...missing, coverage: limit,
     entries: rows.slice(0, limit).map(row => ({
-      id: String(alliance ? row.aid : row.uid), rank: row.rank, score: row.score,
-      name: (alliance ? row.alliance_name ?? row.nick_name : row.nick_name) ?? null,
-      alliance: row.alliance_abbr ?? null
+      id: sourceId(alliance ? row.aid : row.uid),
+      governorId: alliance ? null : sourceId(row.governor_id),
+      rank: row.rank, score: row.score,
+      name: (alliance ? row.name ?? row.alliance_name ?? row.nick_name : row.nick_name) ?? null,
+      alliance: (alliance ? row.abbr ?? row.alliance_abbr : row.alliance_abbr) ?? null
     }))
   };
 }
@@ -76,7 +82,8 @@ async function fetchBoard(board, kingdom, headers, mightpulseKey) {
   return {
     coverage: 10, capturedAt: item.sourceCapturedAt ?? null,
     entries: rows.map(row => ({
-      id: row.uid === null || row.uid === undefined ? null : String(row.uid),
+      id: board.startsWith("alliance_") ? null : sourceId(row.uid),
+      governorId: null,
       rank: row.rank, score: row.score, name: row.name, alliance: row.alliance
     }))
   };
