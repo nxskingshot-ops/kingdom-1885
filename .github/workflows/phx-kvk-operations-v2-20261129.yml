@@ -1,0 +1,49 @@
+name: PHALANX KvK Operations V2 isolated preview
+on:
+  push:
+    branches: [work/phx-kvk-operations-v2-20261129]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: phx-kvk-operations-v2-20261129
+  cancel-in-progress: false
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/work/phx-kvk-operations-v2-20261129'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify and package the isolated Scout
+        run: |
+          node --test staging/kvk-operations-v2/ranking.test.mjs
+          bash staging/kvk-operations-v2/build.sh
+      - name: Verify Cloudflare target is a preview branch
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CF_TOKEN" && test -n "$CF_ACCOUNT"
+          curl -fsS --max-time 20 -H "Authorization: Bearer $CF_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects/nexus-phalanx-kvk-test" \
+            | jq -e '.success == true and (.result.production_branch | type == "string" and length > 0 and . != "kvk-operations-v2-20261129")' > /dev/null
+      - name: Deploy isolated Scout preview
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: staging/kvk-operations-v2
+          command: pages deploy public --project-name=nexus-phalanx-kvk-test --branch=kvk-operations-v2-20261129
+      - name: Verify public HTML and anonymous API rejection
+        run: |
+          url=https://kvk-operations-v2-20261129.nexus-phalanx-kvk-test.pages.dev
+          curl -fsS --retry 5 --retry-all-errors --max-time 15 "$url/" | grep -F 'Kingdom Scout · KvK Operations V2'
+          status=$(curl -sS --max-time 15 -o /tmp/phx-kvk-anonymous.json -w '%{http_code}' "$url/api/ranking")
+          test "$status" = 401
+          jq -e '.error == "sign_in_required"' /tmp/phx-kvk-anonymous.json
