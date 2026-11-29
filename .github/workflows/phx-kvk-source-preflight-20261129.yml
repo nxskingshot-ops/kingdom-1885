@@ -27,11 +27,14 @@ jobs:
               if .success != true or (.result.deployment_configs.preview | type != "object")
               then error("Preview configuration unavailable")
               else
-                (.result.deployment_configs.preview.env_vars // {}) as $vars
-                | if ($vars | has("MIGHTPULSE_API_KEY") | not) then "MIGHTPULSE_PREVIEW_BINDING=ABSENT"
-                  elif $vars.MIGHTPULSE_API_KEY.type == "secret_text" then "MIGHTPULSE_PREVIEW_BINDING=SECRET_TEXT"
-                  else "MIGHTPULSE_PREVIEW_BINDING=UNEXPECTED_TYPE"
-                  end
+                .result.deployment_configs as $config
+                | ["preview", "production"][] as $scope
+                | ($config[$scope].env_vars // {}) as $vars
+                | "MIGHTPULSE_\($scope | ascii_upcase)_BINDING=" +
+                  (if ($vars | has("MIGHTPULSE_API_KEY") | not) then "ABSENT"
+                   elif $vars.MIGHTPULSE_API_KEY.type == "secret_text" then "SECRET_TEXT"
+                   else "UNEXPECTED_TYPE"
+                   end)
               end'
       - uses: actions/setup-node@v4
         with:
