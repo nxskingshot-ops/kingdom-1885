@@ -1,0 +1,64 @@
+name: PHALANX KvK MightPulse source preflight
+on:
+  push:
+    branches: [work/phx-kvk-source-preflight-20261129]
+    paths: [.github/workflows/phx-kvk-source-preflight-20261129.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-preflight:
+    if: github.ref == 'refs/heads/work/phx-kvk-source-preflight-20261129'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check preview binding metadata without reading or printing its value
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -o pipefail
+          curl -fsS --max-time 20 -H "Authorization: Bearer $CF_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects/nexus-phalanx-kvk-test" \
+            | jq -er '
+              if .success != true or (.result.deployment_configs.preview | type != "object")
+              then error("Preview configuration unavailable")
+              else
+                (.result.deployment_configs.preview.env_vars // {}) as $vars
+                | if ($vars | has("MIGHTPULSE_API_KEY") | not) then "MIGHTPULSE_PREVIEW_BINDING=ABSENT"
+                  elif $vars.MIGHTPULSE_API_KEY.type == "secret_text" then "MIGHTPULSE_PREVIEW_BINDING=SECRET_TEXT"
+                  else "MIGHTPULSE_PREVIEW_BINDING=UNEXPECTED_TYPE"
+                  end
+              end'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validate source coverage only if an existing Actions credential is available
+        env:
+          MIGHTPULSE_API_KEY: ${{ secrets.MIGHTPULSE_API_KEY }}
+        run: |
+          node --input-type=module <<'JS'
+          import { validateBoard } from "./staging/kvk-operations-v2/functions/api/ranking.js";
+          const key = process.env.MIGHTPULSE_API_KEY;
+          if (!key) {
+            console.log("DIRECT_SOURCE_LIVE_CHECK=SKIPPED_NO_ACTIONS_CREDENTIAL");
+          } else {
+            for (const kingdom of [1885, 1924]) {
+              for (const [board, limit] of [["personal_power", 100], ["alliance_power", 10]]) {
+                const params = new URLSearchParams({ board, limit: String(limit) });
+                try {
+                  const result = await fetch(`https://api.mightpulse.com/v1/kingdoms/${kingdom}/ranks?${params}`, {
+                    headers: { "X-Api-Key": key }, signal: AbortSignal.timeout(12000)
+                  });
+                  const coverage = result.ok ? validateBoard(board, kingdom, await result.json()).coverage : 0;
+                  console.log(`KINGDOM=${kingdom} BOARD=${board} HTTP=${result.status} VERIFIED=${coverage}/${limit}`);
+                } catch {
+                  console.log(`KINGDOM=${kingdom} BOARD=${board} RESULT=UNAVAILABLE`);
+                }
+              }
+            }
+          }
+          JS
