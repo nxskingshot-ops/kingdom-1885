@@ -67,12 +67,15 @@ async function fetchBoard(board, kingdom, headers, mightpulseKey) {
     { headers, signal });
   const data = result.ok && await result.json();
   const item = data?.kingdom === kingdom && data.results?.find(item => item.board === board);
-  if (!item?.quality100 || item.top10?.length !== 10) {
+  const rows = item?.top10;
+  if (!item?.quality100 || !Array.isArray(rows) || rows.length !== 10 ||
+      !rows.every((row, index) => row?.rank === index + 1 && Number.isFinite(row.score) &&
+        row.score >= 0 && (index === 0 || rows[index - 1].score >= row.score))) {
     return { coverage: 0, entries: [], capturedAt: item?.sourceCapturedAt ?? null };
   }
   return {
     coverage: 10, capturedAt: item.sourceCapturedAt ?? null,
-    entries: item.top10.map(row => ({
+    entries: rows.map(row => ({
       id: row.uid === null || row.uid === undefined ? null : String(row.uid),
       rank: row.rank, score: row.score, name: row.name, alliance: row.alliance
     }))

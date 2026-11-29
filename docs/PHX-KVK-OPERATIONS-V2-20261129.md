@@ -26,10 +26,12 @@ Die Preview liest mit dem Nutzertoken und dem Publishable Key. Der Server prüft
 
 ## Prüfnachweis
 
+Das erste Deployment `eccb20db546914b29ce98d81c1fbe7e22033ed42` wurde über [GitHub Actions](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/46227215539) erfolgreich ausgerollt. Der Workflow hat den Betriebszweig des Pages-Projekts abgefragt und den anonymen Ranking-Abruf mit HTTP 401 verifiziert. [Isolierte Testvorschau](https://kvk-operations-v2-20261129.nexus-phalanx-kvk-test.pages.dev/).
+
 | Prüfung | Status |
 |---|---|
 | Serverlogik lokal mit kontrollierten Daten: Rollen, Rankingform, Fehlerbehandlung, Gegnerfilter | BESTANDEN |
 | Quellbackup, Bundle-Integrität, Rücksicherung des Quellstands | BESTANDEN |
 | Scout V1 Android #1924, 7/7 strukturelle Rankingprüfungen | BESTANDEN laut Geräteprüfung des Projektverantwortlichen vom 29.11.2026 |
-| V2 isoliertes Cloudflare-Deployment, Live-Login/Reload, Live-Abruf #1885/#1924, Android-Gerät | NICHT GETESTET – anhand von Deployment und autorisiertem Konto nachziehen |
+| V2 Live-Login/Reload, Live-Abruf #1885/#1924, Android-Gerät | NICHT GETESTET – mit autorisiertem Konto nachziehen |
 | V2 Navigation aus der integrierten App, vollständige Rollen-RLS-Tests, betroffene Modulregressionen, DB-Wiederherstellung | NICHT GETESTET |
