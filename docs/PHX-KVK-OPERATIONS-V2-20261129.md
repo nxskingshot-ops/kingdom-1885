@@ -57,3 +57,7 @@ Das erste Deployment `eccb20db546914b29ce98d81c1fbe7e22033ed42` wurde über [Git
 
 - **BESTANDEN** für die Feldkorrektur in Commit `d08f6d84a158792ea069a17375dfc2b44bd469ca`. Vier lokale Servertests, Chromium bei 360 px mit Testdaten und [GitHub Actions einschließlich Preview-Deployment](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/46228190679) bestanden. Anschließende Prüfung der Preview bestätigte das aktualisierte JavaScript und HTTP 401 für Ranking ohne Anmeldung. Das lokale Git-Bundle `025ff634fbf07b3b0811b273e71cc61ada291650152c44389c202b2e5dc9c67f` wurde überprüft und auf exakt diesen Commit zurückgesichert.
 - **NICHT GETESTET** für den autorisierten Top-100-Abruf #1885/#1924 und Android-Login mit echtem Mitgliedskonto. Der dokumentierte API-Abruf für #1924 lieferte ohne Schlüssel erwartungsgemäß HTTP 401.
+
+### Cloudflare-Umgebung erneut geprüft
+
+Die lesende [Prüfung 46230049602](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/46230049602) am 29.11.2026 um 06:39 Uhr MEZ bestätigte ein verschlüsseltes MightPulse-Binding in Production und kein entsprechendes Binding in Preview. Der Secret-Wert wurde weder abgefragt noch ausgegeben. Das erneute KvK-Preview-Deployment bleibt bis zur Hinterlegung in Preview ausstehend.
