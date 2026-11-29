@@ -26,12 +26,19 @@ Die Preview liest mit dem Nutzertoken und dem Publishable Key. Der Server prüft
 
 ## Prüfnachweis
 
-Das erste Deployment `eccb20db546914b29ce98d81c1fbe7e22033ed42` wurde über [GitHub Actions](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/46227215539) erfolgreich ausgerollt. Der Workflow hat den Betriebszweig des Pages-Projekts abgefragt und den anonymen Ranking-Abruf mit HTTP 401 verifiziert. [Isolierte Testvorschau](https://kvk-operations-v2-20261129.nexus-phalanx-kvk-test.pages.dev/).
+Das erste Deployment `eccb20db546914b29ce98d81c1fbe7e22033ed42` wurde über [GitHub Actions](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/46227215539) erfolgreich ausgerollt. Der aktuelle Anwendungsstand `653f213060b5996ea97efe83ae5da4c480afa0a3` ist im [GitHub-Actions-Lauf 46227369925](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/46227369925) vollständig bestanden und ausgerollt. Der Workflow hat den Produktionsbranch abgeglichen. Die Vorschau lieferte HTTP 200. Ranking und archivbezogener Abruf ohne Anmeldung sowie Ranking mit einem ungültigen Testtoken lieferten HTTP 401. [Isolierte Testvorschau](https://kvk-operations-v2-20261129.nexus-phalanx-kvk-test.pages.dev/).
 
 | Prüfung | Status |
 |---|---|
 | Serverlogik lokal mit kontrollierten Daten: Rollen, Rankingform, Fehlerbehandlung, Gegnerfilter | BESTANDEN |
-| Quellbackup, Bundle-Integrität, Rücksicherung des Quellstands | BESTANDEN |
+| Rankingwechsel, Spielerdossier, CSV, Fehlerzustand, Gegnerwechsel, Login/Reload und Abmeldung in Chromium bei 360 px | BESTANDEN mit kontrollierten Auth/API-Testdaten. 26 Reiter ohne Überlappung, 200 Beispielzeilen über zwei Kingdoms, CSV-Feld mit Formelpräfix abgesichert. |
+| Quellbackup, Bundle-Integrität, Rücksicherung des Ausgangs- und Anwendungsstands | BESTANDEN. V2-Bundle SHA-256 `83e4735aea6b9f61fa9ed6bbf2bd274ecabddc50edbef9054feb2757db8a8860`, per `git bundle verify`, Restore-Clone und `git fsck --full` geprüft. |
 | Scout V1 Android #1924, 7/7 strukturelle Rankingprüfungen | BESTANDEN laut Geräteprüfung des Projektverantwortlichen vom 29.11.2026 |
 | V2 Live-Login/Reload, Live-Abruf #1885/#1924, Android-Gerät | NICHT GETESTET – mit autorisiertem Konto nachziehen |
 | V2 Navigation aus der integrierten App, vollständige Rollen-RLS-Tests, betroffene Modulregressionen, DB-Wiederherstellung | NICHT GETESTET |
+
+## Offene Abnahme
+
+- Live-Abrufe brauchen eine aktive PHALANX-Mitgliedschaft. Für Top 100 und die zusätzlichen zehn Boards braucht das isolierte Deployment einen nachweislich verfügbaren direkten MightPulse-Quellenzugang. Im V4-Fallback stehen pro erfolgreichem Board maximal zehn Zeilen zur Verfügung.
+- Die Tabellenrechte und Funktionsversionen wurden lesend geprüft. Erlaubte und verbotene Rollen wurden mit lokal kontrollierten Antworten getestet. Reale Sitzungen für Member, R4, R5 und GOD MODE, Navigation aus HOME/Command Center und produktionsfreie Schreibtests in einer isolierten Datenbank sind offen.
+- Die Deploy-Differenz enthält ausschließlich neue V2.0-Dateien. GitHub `main` und der bestehende HOME-Branch haben bei der Nachprüfung ihre erfassten SHAs. Zur Rückkehr bleibt der originale Scout V1 verfügbar.
