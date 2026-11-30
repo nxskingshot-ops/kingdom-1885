@@ -56,7 +56,7 @@ jobs:
           for asset in index.html phx-war-room-live.js phx-war-room-session.js \
               pylon-ix/transfer-pr42/transfer-scouting-id-stage-20261030.html; do
             for attempt in {1..8}; do
-              if curl -fsS "$origin/$asset?build=$GITHUB_SHA" -o /tmp/phx-live-asset \
+              if curl -fLsS "$origin/$asset?build=$GITHUB_SHA" -o /tmp/phx-live-asset \
                 && cmp "/tmp/phx-live-asset" ".phx-auth-preview/$asset"; then
                 break
               fi

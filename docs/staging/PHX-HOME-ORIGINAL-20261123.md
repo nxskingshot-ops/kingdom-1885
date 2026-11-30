@@ -30,3 +30,7 @@ INTEGRITÄT GEPRÜFT · Quellbasis und PNG anhand von Commit und SHA-256 identif
 Der Test auf Android zeigte eine bestehende Anmeldung und leere Plaketten. Für den isolierten Profilabruf antwortet die neue Branch-Origin `home-original-20261123.nexus-phalanx-kvk-test.pages.dev` auf den GET-Preflight mit HTTP 403. Die bereits explizit zugelassene feste HOME-Origin `home-plaque-visual-20261117.nexus-phalanx-kvk-test.pages.dev` antwortet mit HTTP 204 samt exaktem Allow-Origin.
 
 Der Workflow veröffentlicht denselben Prüfstand künftig über diese bestehende feste HOME-Testadresse. Authentifizierung, Rollen, Daten und die serverseitige Originliste werden dabei nicht geändert. [Frühere Fassung der festen Adresse](https://34109c0c.nexus-phalanx-kvk-test.pages.dev/) · Die sechs zentralen Auslieferungsdateien einschließlich index.html, Grafik und Profilskript wurden vor der Umstellung bytegleich zur alten festen Adresse verifiziert. [Erstes Deployment des Originalstands](https://8dd221b1.nexus-phalanx-kvk-test.pages.dev/) bleibt für Vergleichszwecke adressierbar.
+
+## Neuerer Entwicklungsstand
+
+[PHALANX Auth, HOME und War Room vom 30.11.2026](PHX-AUTH-HOME-WARROOM-20261130.md) dokumentiert den getrennten Kandidaten für die gemeinsame Sitzung, die Testmatrix und den Rückweg.

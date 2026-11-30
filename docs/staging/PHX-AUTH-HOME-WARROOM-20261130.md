@@ -17,7 +17,7 @@ Stand 30.11.2026. Entwicklungsbranch `work/phx-auth-home-warroom-20261130`. Prod
 |---|---|---|
 | Reguläres Konto vorhanden und bestätigt | BESTANDEN | Lesende Supabase-Abfrage |
 | Aktive reguläre Admin-Mitgliedschaft | BESTANDEN | Lesende Supabase-Abfrage |
-| Produktiver Profilresolver verfügbar | FEHLGESCHLAGEN | `to_regprocedure` ergab keinen Treffer |
+| Produktiver Profilresolver und Edge Function verfügbar | FEHLGESCHLAGEN | Kein War-Room-Resolver oder Quota-RPC in der regulären Datenbank. Eigene Profilfunktion nur im Testprojekt, Version 4 aktiv. |
 | Freigegebene reguläre Spielerzuordnung vorhanden | FEHLGESCHLAGEN | Keine geschlossene Einladung für das Bestandskonto und keine gebundene Einladung für Spieler-ID 291410048 |
 | Korrekte isolierte Zuordnung | BESTANDEN | Am 30.11. um 16:52 Uhr MEZ aktiv. Läuft am 06.12.2026 um 15:40 Uhr MEZ ab |
 | Falsche Anmeldedaten | BESTANDEN | Isolierter Passwort-Grant, eigener fiktiver Testwert, HTTP 400 `invalid_credentials` |
@@ -31,7 +31,7 @@ Stand 30.11.2026. Entwicklungsbranch `work/phx-auth-home-warroom-20261130`. Prod
 
 ## Sicherung und Rückweg
 
-- BACKUP ERSTELLT · Unveränderlicher Remote-Commit `82632c09` sowie lokales Quellarchiv für Android und Profilintegration. SHA-256 des Archivs `d02f67dcd9ff17cf84a54b106614a2da4eae28df6e11e7c1e5a60799beb1eeea`.
+- BACKUP ERSTELLT · GitHub-Sicherungsbranch `backup/phx-home-before-auth-20261130` auf Commit `82632c09` sowie lokales Quellarchiv für Android und Profilintegration. SHA-256 des Archivs `d02f67dcd9ff17cf84a54b106614a2da4eae28df6e11e7c1e5a60799beb1eeea`.
 - INTEGRITÄT GEPRÜFT · Quellarchiv extrahiert. Auth-Controller gegen Git und Queen-An-Grafik gegen Soll-Hash geprüft. WIEDERHERSTELLUNG GETESTET · Quellarchiv im temporären Verzeichnis. Hosting, Auth-Sitzungen und Backend-Wiederherstellung NICHT GETESTET.
 - BACKUP-NACHWEIS der isolierten Zuordnung vom 29.11. vorhanden. Das JSON enthält den vorherigen Datensatz mit Projekt, Tabelle und Ablauf. Prüfung der Wiederherstellung für diese Zuordnung NICHT GETESTET. In diesem Durchgang wurden keine Backend-Daten verändert.
 - Falls der feste Testalias zurückgesetzt werden muss, die zuvor aktive Bereitstellung mit der Ausgabe von `8dd221b1` anhand der HTML- und Skript-Hashes abgleichen, dann den historischen Stand erneut auf den Alias bereitstellen. Kein Rollback des Hauptprojekts auslösen.
@@ -59,7 +59,8 @@ Stand 30.11.2026. Entwicklungsbranch `work/phx-auth-home-warroom-20261130`. Prod
 | War-Room-Einstellungen und Schnellzugriffe | BESTANDEN | Einstellungen und Konfiguration im Browser geöffnet. Persistenz aller Optionen NICHT GETESTET. |
 | Territory Control, Reports und Command Center | BESTANDEN | Browsernavigation |
 | Outpost Map 2.0, 74 Datensätze, JSON und CSV | BESTANDEN | Öffentliche Serverdaten frisch gelesen, im Browser erneut abgespielt und in beiden Exporten jeweils 74 Datensätze gezählt |
-| Outpost Filter, Zoom, Vollbild, spielgetreue Quadrantenausrichtung | NICHT GETESTET | Unveränderte Kartenquelle |
+| Outpost-Quadrantenfilter, Zoom und Vollbild | BESTANDEN | Nordfilter gegen Koordinaten der öffentlichen Antwort, Reset auf 74, Zoom rein/raus und Vollbildwechsel im Browser |
+| Spielgetreue Quadrantenreferenz | NICHT GETESTET | Externe Referenz im Spiel nicht separat abgeglichen. |
 | PYLON IX → Transfer Scouting → zurück | BESTANDEN | Browser und vorhandenes Transfer-HTML. Geschützte API-Aufrufe NICHT GETESTET. |
 | KvK-Bestand, Kingdom Scout, Live-Rollen, vollständige Datenintegrität | NICHT GETESTET | Eigene Prüfpfade außerhalb dieser Browsermatrix |
 | Native Android-Toucheingaben und Systemzurück | NICHT GETESTET | Browser mit mobilem Viewport und Touch-Emulation getestet. |
