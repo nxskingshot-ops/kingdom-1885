@@ -34,7 +34,7 @@ jobs:
           PHX_TEST_OUTPOST_CAPTURE: /tmp/phx-outposts.json
         run: |
           npm install --no-save --prefix /tmp/phx-auth-tools @playwright/test@1.58.2 @electric-sql/pglite@0.3.15
-          node --test android-stage/scripts/test-war-room-session.cjs integration/war-room-live-profile/*.test.*
+          node --test android-stage/scripts/test-war-room-session.cjs integration/war-room-live-profile/handler.test.mjs integration/war-room-live-profile/current-player-link-existing-accounts.test.cjs
           /tmp/phx-auth-tools/node_modules/.bin/playwright install --with-deps chromium
           curl -fsS 'https://hcjrdofkdkasznywvcxo.supabase.co/rest/v1/public_outposts_verified_20261002?select=*' -H 'apikey: sb_publishable_hkqBaMme70g2f3wcxvaTKg_FczqkpCh' -o "$PHX_TEST_OUTPOST_CAPTURE"
           python3 -m http.server 8765 --bind 127.0.0.1 --directory .phx-auth-preview &
@@ -53,9 +53,11 @@ jobs:
       - name: Verify the HTTPS alias serves this build
         run: |
           origin=https://home-plaque-visual-20261117.nexus-phalanx-kvk-test.pages.dev
-          for asset in index.html phx-war-room-live.js phx-war-room-session.js               pylon-ix/transfer-pr42/transfer-scouting-id-stage-20261030.html; do
+          for asset in index.html phx-war-room-live.js phx-war-room-session.js \
+              pylon-ix/transfer-pr42/transfer-scouting-id-stage-20261030.html; do
             for attempt in {1..8}; do
-              if curl -fsS "$origin/$asset?build=$GITHUB_SHA" -o /tmp/phx-live-asset                 && cmp "/tmp/phx-live-asset" ".phx-auth-preview/$asset"; then
+              if curl -fsS "$origin/$asset?build=$GITHUB_SHA" -o /tmp/phx-live-asset \
+                && cmp "/tmp/phx-live-asset" ".phx-auth-preview/$asset"; then
                 break
               fi
               test "$attempt" != 8

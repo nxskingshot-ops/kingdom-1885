@@ -139,6 +139,22 @@ const emailLabel=regular ? 'PHALANX email' : 'Test account email';
       await expect(page).toHaveURL(target+'/#map');
       const map=page.frameLocator('#map-frame');
       await expect(map.locator('#rows > *')).toHaveCount(74,{timeout:15000});
+      await map.locator('#expandMap').click();
+      await expect(map.locator('#expandMap')).toHaveAttribute('aria-pressed','true');
+      await map.locator('#zin').click();
+      await expect(map.locator('#camera')).toHaveAttribute('transform',/scale\(1\.5\)/);
+      await map.locator('#zout').click();
+      await expect(map.locator('#camera')).toHaveAttribute('transform',/scale\(1\)/);
+      await map.locator('#expandMap').click();
+      await expect(map.locator('#expandMap')).toHaveAttribute('aria-pressed','false');
+      if (outpostData) {
+        const north = JSON.parse(outpostData).filter(row => row.coord_x < 600 && row.coord_y < 600);
+        assert.ok(north.length > 0 && north.length < 74);
+        await map.locator('#quad').selectOption('Nord');
+        await expect(map.locator('#rows > *')).toHaveCount(north.length);
+        await map.locator('#reset').click();
+        await expect(map.locator('#rows > *')).toHaveCount(74);
+      }
       for (const format of ['json','csv']) {
         const [download]=await Promise.all([
           page.waitForEvent('download'),
