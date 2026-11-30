@@ -64,3 +64,16 @@ Stand 30.11.2026. Entwicklungsbranch `work/phx-auth-home-warroom-20261130`. Prod
 | PYLON IX → Transfer Scouting → zurück | BESTANDEN | Browser und vorhandenes Transfer-HTML. Geschützte API-Aufrufe NICHT GETESTET. |
 | KvK-Bestand, Kingdom Scout, Live-Rollen, vollständige Datenintegrität | NICHT GETESTET | Eigene Prüfpfade außerhalb dieser Browsermatrix |
 | Native Android-Toucheingaben und Systemzurück | NICHT GETESTET | Browser mit mobilem Viewport und Touch-Emulation getestet. |
+
+## Nachweis für die Cloudflare-Vorschau
+
+- [Bestätigter HTTPS-Testlink](https://home-plaque-visual-20261117.nexus-phalanx-kvk-test.pages.dev/) · isoliertes Testprojekt für HOME und War Room.
+- [Erste Bereitstellung des Korrekturstands](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/46456840854) aus Commit `66d38172f7bddd94e27ebec0eea3917734576a58`. Build, 26 automatisierte JavaScript-/PostgreSQL-Tests, sechs mobile Browserdurchläufe und Cloudflare-Upload BESTANDEN. Der letzte Prüfschritt dieses Laufs war FEHLGESCHLAGEN, da der Prüfbefehl den HTTP-308-Redirect von Pages für HTML nicht verfolgte.
+- BESTANDEN · Separater HTTPS-Vergleich mit Redirects. HTML, Session-Skript, Profil-Skript, Original-PNG und Transfer-HTML stimmen bytegenau mit dem Korrekturstand überein. Der Live-Browser öffnete bei 393 CSS-Pixeln HOME, das Testkontoformular im War Room und Transfer Scouting über PYLON IX. Der isolierte Profilendpunkt bestätigte den CORS-Preflight für die feste Testadresse mit HTTP 204.
+- [Korrigierter Bereitstellungslauf](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/46457355109) aus Commit `593a81923e8a90fe5671fadad1eed5e14f632f19`. BESTANDEN · Build, Tests, [Cloudflare-Bereitstellung](https://74040368.nexus-phalanx-kvk-test.pages.dev/) und HTTPS-Dateivergleich am festen Alias. Die feste Testadresse oben verwenden, da sie für den Profilabruf freigegeben ist.
+
+## Produktionskandidat und Abnahmegrenze
+
+- Reguläre Komponenten laut Konten- und Funktionsprüfung benötigt: der Bestandskonten-Resolver, dessen geschützte Zuordnungstabelle, das bestehende Quota-Setup aus `source-quota.sql` und die bestehende Edge Function mit passender Origin-Konfiguration. Der Frontend-Build `regular` muss auf dieselbe reguläre Instanz zeigen wie der Resolver. Vorher erfolgt keine öffentliche Bereitstellung dieser Konfiguration.
+- Nachweise vor Umschaltung: vorhandene Serverkonfiguration inventarisieren und sichern, SQL- und Funktionsstand isoliert wiederherstellen sowie regulären Login mit aktivem Konto, Nichtmitgliedschaft, Kontowechsel, abgelaufene Sitzungen, widersprüchliche Zuordnung und Rückweg prüfen. Eine Zuordnung erteilt keine Rollen.
+- Bestandsschutz für produktive Module: eigener Profilresolver und Quota-RPC sind von Rollenverwaltung, Transfer Scouting und KvK getrennt. Für echte Rollen-/GOD-Mode-Abläufe, Live-Module und den physischen Android-Test fehlt die Abnahme.
