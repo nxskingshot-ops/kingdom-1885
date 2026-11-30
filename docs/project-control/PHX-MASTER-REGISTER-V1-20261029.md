@@ -401,4 +401,5 @@ Die Dateinamen beziehen sich auf `data/*.json` im genannten ZIP; ein Eintrag im 
 ### HOME Header V3 · Android-Sichtprüfung
 
 - **BESTANDEN · Sichtprüfung abgemeldet:** Der Android-Screenshot um 20:22 Uhr MEZ zeigt den integrierten Header V3 mit leeren dynamischen Profilplaketten, eigenem PYLON-IX-Button und vier Command-Center-Kacheln. [Gerätenachweis](https://chatgpt.com/library?file_id=libfile_dc5427b764988191bf722e41fc3e6a42&account_id=personal)
-- **OFFEN · Gerätefunktion und Live-Profil:** Beide War-Room-Einstiege mit Rückweg sind in Chromium auf der HTTPS-Vorschau bestätigt. Der physische Android-Tap-Rundlauf und der echte FaQu-Live-Abruf auf Header V3 bleiben offen. [Erfolgreicher Bereitstellungslauf](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/46493409603)
+- **BESTANDEN · Android-Touchtest abgemeldet:** Der Projektverantwortliche hat beide Wege bestätigt. Profilwappen → War Room → HOME und War-Room-Lasche → War Room → HOME funktionieren auf seinem Gerät. [Erfolgreicher Bereitstellungslauf](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/46493409603)
+- **OFFEN · FaQu-Live-Profil:** Der echte Live-Abruf auf der V3-Testadresse bleibt offen. Der reguläre Profilendpunkt lehnt den CORS-Preflight von dieser Adresse mit HTTP 403 ab.
