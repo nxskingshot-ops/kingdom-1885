@@ -407,4 +407,5 @@ Die Dateinamen beziehen sich auf `data/*.json` im genannten ZIP; ein Eintrag im 
 ### HOME Header V3 · FaQu-Live-Nachweis auf Android
 
 - **BESTANDEN · Anmeldung und Live-Profil auf HOME:** Android-Screenshot um 20:32 Uhr MEZ zeigt Header V3 mit FaQu und #1885 · NXS sowie dem Status „Verified live data“. [Android-Gerätenachweis](https://chatgpt.com/library?file_id=libfile_7f0581898cc081918cf0330c1e164dfe&account_id=personal) · [Bereitstellung](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/46495585368)
-- **OFFEN · Reload und Logout auf Android:** Das Einzelbild belegt den angemeldeten Zustand. Sitzungserhalt nach manuellem Neuladen und Leeren der Plaketten nach Abmeldung sind für V3 auf dem Gerät separat zu bestätigen.
+- **BESTANDEN · Reload und Logout auf Android:** Der Projektverantwortliche hat beide angeforderten Prüfschritte bestätigt. Nach dem Neuladen bleiben die FaQu-Profilwerte sichtbar, nach der Abmeldung sind beide dynamischen Plaketten wieder leer.
+- **Abnahme:** HOME Header V3 ist auf der freigegebenen HTTPS-Testadresse für Android-Sichtprüfung, War-Room-Hin- und Rückwege, reguläre Anmeldung, Live-Profil, Reload und Logout abgenommen. Die Abnahme gilt für die V3-Testbereitstellung aus Commit `339d9925b5e14b92c22adcddf28e7ae78d08abb3`.
