@@ -163,10 +163,17 @@ const emailLabel=regular ? 'PHALANX email' : 'Test account email';
       await map.locator('#expandMap').click();
       await expect(map.locator('#expandMap')).toHaveAttribute('aria-pressed','false');
       if (outpostData) {
-        const north = JSON.parse(outpostData).filter(row => row.coord_x < 600 && row.coord_y < 600);
-        assert.ok(north.length > 0 && north.length < 74);
-        await map.locator('#quad').selectOption('Nord');
-        await expect(map.locator('#rows > *')).toHaveCount(north.length);
+        const outposts=JSON.parse(outpostData);
+        const quadrants={
+          Nord: row=>row.coord_x<600 && row.coord_y<600,
+          Ost: row=>row.coord_x>=600 && row.coord_y<600,
+          Süd: row=>row.coord_x>=600 && row.coord_y>=600,
+          West: row=>row.coord_x<600 && row.coord_y>=600
+        };
+        for (const [label, contains] of Object.entries(quadrants)) {
+          await map.locator('#quad').selectOption(label);
+          await expect(map.locator('#rows > *')).toHaveCount(outposts.filter(contains).length);
+        }
         await map.locator('#reset').click();
         await expect(map.locator('#rows > *')).toHaveCount(74);
       }
@@ -197,6 +204,12 @@ const emailLabel=regular ? 'PHALANX email' : 'Test account email';
       await expect(page).toHaveURL(target+'/#transfer');
       const transfer=page.frameLocator('iframe[title="Transfer Scouting"]');
       await expect(transfer.locator('body')).toContainText(/Transfer Scouting/i);
+      await page.getByRole('button',{name:'← PYLON IX',exact:true}).click();
+      await expect(page).toHaveURL(target+'/#pylon');
+      await page.locator('#phx-pylon-close').click();
+      await expect(page).toHaveURL(target+'/#phalanx-home');
+      await page.locator('button[data-home-card="transfer"]').click();
+      await expect(page).toHaveURL(target+'/#transfer');
       await page.getByRole('button',{name:'← PYLON IX',exact:true}).click();
       await expect(page).toHaveURL(target+'/#pylon');
       await page.locator('#phx-pylon-close').click();

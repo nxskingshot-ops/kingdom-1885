@@ -6,7 +6,7 @@ Stand 30.11.2026 · isolierter Arbeitsbranch `work/phx-home-cleanup-v1-20261130`
 
 - Basis `340ea69fd9c7ddf248f20561ce5df2760ec7bc4c`. Der reguläre Referenzbuild lieferte dasselbe HOME-HTML wie der bestehende [FaQu-Pilot](https://faqu-auth-pilot-20261130.nexus-phalanx-kvk-test.pages.dev/). SHA-256 `dc9602e3bc30058a7736fdc336a7d0323e4d1d2bf8c21de3e73c4051b0857f0e`. Der Pilot-Workflow setzt Transfer Scouting wie dokumentiert auf dessen eigenen HTTPS-Host.
 - Die optionale Build-Variante `cleanup-v1` entfernt genau fünf Elemente der HOME-Navigationsleiste: HOME, War Room, Command Center, Territory Control und Reports. PYLON IX bleibt. Header, Kartenmarkup, CSS, Router und Auth-Skripte des Ausgangsstands sind bytegleich. Die Originaldateien unter `android-stage/www` und die bestehende Prüfsummenliste bleiben geschützt.
-- Die vier Kacheln behalten ihre bisherige Funktion. Territory Control ist der aktive Karteneinstieg. KvK Vorbereitung, Transfer Scouting und Allianzvergleich bleiben an dieser Stelle Ankündigungskacheln. Der funktionsfähige Transfer-Einstieg liegt im PYLON IX.
+- Die vier Kacheln behalten ihre bisherige Funktion. Territory Control ist der aktive Karteneinstieg. Die Transfer-Kachel öffnet den bestehenden Transfer-Scouting-Pfad über PYLON IX. KvK Vorbereitung und Allianzvergleich sind im HOME dieses Builds weiterhin Ankündigungskacheln.
 - Epic Navigation V2 RC5 (acht Banner) ist historisch und ausgemustert. Kein aktiver Design-FREEZE dieser Navigation. Das [Master Register](https://github.com/nxskingshot-ops/kingdom-1885/blob/governance/phalanx-project-control-20261021/docs/project-control/PHX-MASTER-REGISTER-V1-20261029.md) führt V2 schon als ausgemustert. Ältere Verweise bleiben als historische Dokumentation erhalten.
 
 ## Testprotokoll
@@ -17,8 +17,8 @@ Stand 30.11.2026 · isolierter Arbeitsbranch `work/phx-home-cleanup-v1-20261130`
 | Ausschließlich fünf Buttons entfernt | BESTANDEN | Bytevergleich der Staging-Builds. Der restliche Ausgabebaum der regulären Builds ist gleich. PYLON IX und Sprachwahl DE/EN/FR geprüft. |
 | Vier Modulkacheln, Darstellung | BESTANDEN | Gleiche Abmessungen und identisches Markup/CSS. Pixelvergleich bei 320/393 exakt. Bei 430 ein Differenzpixel von 53.972 mit einer Abweichung von 1 im Rotkanal. |
 | War Room, Territory Control, Outpost Map 2.0, Reports, PYLON IX/Transfer und Rückwege | BESTANDEN | Chromium bei 320/393/430 CSS-Pixeln auf isoliertem und regulärem Build. Die Transfer-Anmeldung wurde dabei getrennt gehalten. |
-| 74 Außenposten, Nordfilter, Rücksetzen, Zoom, Vollbild, JSON/CSV | BESTANDEN | Öffentlichen Serverstand lesend erfasst und im Browser wiedergegeben. Je 74 Datensätze in JSON und CSV. |
-| Spielgetreue Quadrantenausrichtung | NICHT GETESTET | Nordfilter gegen X/Y der Serverantwort geprüft. Abgleich mit dem Spiel und Prüfung aller Quadranten offen. |
+| 74 Außenposten, vier Quadrantenfilter, Rücksetzen, Zoom, Vollbild, JSON/CSV | BESTANDEN | Öffentlichen Serverstand lesend erfasst und im Browser wiedergegeben. Filter gegen X/Y der Serverantwort geprüft. Je 74 Datensätze in JSON und CSV. |
+| Spielgetreue Quadrantenausrichtung | NICHT GETESTET | Unabhängiger Abgleich mit dem Spiel offen. |
 | Anmeldung, dynamische HOME-/War-Room-Werte, Reload, Sitzungserneuerung, Abmeldung | BESTANDEN | Isolierter und regulärer Build mit simulierten HTTP-Antworten bei allen drei Breiten. Zusätzlich 26 Unit-/Integrationstests für Sitzung, Handler und Resolver bestanden. |
 | Echte reguläre Auth und MightPulse auf neuer Origin | NICHT GETESTET | Der reguläre Edge-Endpunkt lehnte die neue Origin beim CORS-Preflight mit HTTP 403 ab. Produktive CORS- und Backend-Einstellungen wurden für den Cleanup nicht geändert. Die separate Android-Abnahme des [bisherigen FaQu-Piloten](./PHX-AUTH-HOME-WARROOM-20261130.md) bleibt ein eigener Nachweis. |
 | Physisches Android für Cleanup V1 | NICHT GETESTET | Gerätetest erfordert Aufruf des neuen Builds auf dem Gerät. |
