@@ -3,8 +3,13 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 output_dir="${1:?Provide a new output directory}"
 profile_backend="${2:-isolated}"
+home_navigation="${3:-original}"
 case "$profile_backend" in
   isolated|regular) ;;
+  *) exit 2 ;;
+esac
+case "$home_navigation" in
+  original|cleanup-v1) ;;
   *) exit 2 ;;
 esac
 mkdir "$output_dir"
@@ -30,3 +35,6 @@ if sys.argv[2] == 'regular':
     html = html.replace(anchor, b'<script src="./phx-war-room-live.js" data-phx-auth="regular" defer>')
 index.write_bytes(html)
 PY
+if [[ "$home_navigation" == cleanup-v1 ]]; then
+  python3 android-stage/scripts/integrate-home-cleanup-v1.py "$output_dir"
+fi
