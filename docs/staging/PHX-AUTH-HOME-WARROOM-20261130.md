@@ -77,3 +77,11 @@ Stand 30.11.2026. Entwicklungsbranch `work/phx-auth-home-warroom-20261130`. Prod
 - Reguläre Komponenten laut Konten- und Funktionsprüfung benötigt: der Bestandskonten-Resolver, dessen geschützte Zuordnungstabelle, das bestehende Quota-Setup aus `source-quota.sql` und die bestehende Edge Function mit passender Origin-Konfiguration. Der Frontend-Build `regular` muss auf dieselbe reguläre Instanz zeigen wie der Resolver. Vorher erfolgt keine öffentliche Bereitstellung dieser Konfiguration.
 - Nachweise vor Umschaltung: vorhandene Serverkonfiguration inventarisieren und sichern, SQL- und Funktionsstand isoliert wiederherstellen sowie regulären Login mit aktivem Konto, Nichtmitgliedschaft, Kontowechsel, abgelaufene Sitzungen, widersprüchliche Zuordnung und Rückweg prüfen. Eine Zuordnung erteilt keine Rollen.
 - Bestandsschutz für produktive Module: eigener Profilresolver und Quota-RPC sind von Rollenverwaltung, Transfer Scouting und KvK getrennt. Für echte Rollen-/GOD-Mode-Abläufe, Live-Module und den physischen Android-Test fehlt die Abnahme.
+
+## Android-Geräteversuch · 30.11.2026
+
+| Prüfung | Ergebnis | Nachweis |
+|---|---|---|
+| Testvorschau und War-Room-Anmeldeformular auf dem Android-Gerät aufgerufen | BESTANDEN | Screenshot des Projektverantwortlichen, Geräteuhr etwa 17:08 Uhr |
+| Anmeldeversuch für FaQu über das isolierte Testformular | FEHLGESCHLAGEN | Meldung „Could not sign in with that test account.“ Die Vorschau authentifiziert gegen das isolierte Supabase-Projekt. |
+| Anmeldung am regulären Auth-Projekt und eigenes Live-Profil auf Android | NICHT GETESTET | Der Screenshot zeigt das Testkontoformular und belegt keinen Versuch gegen das reguläre Auth-Projekt. |
