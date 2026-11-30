@@ -7,6 +7,7 @@ const accountName='Fixture Étoile';
 const longName='Aurelia Nachtwache';
 const regular=process.env.PHX_TEST_BACKEND==='regular';
 const cleanup=process.env.PHX_TEST_HOME_NAVIGATION==='cleanup-v1';
+const headerV3=process.env.PHX_TEST_HOME_HEADER==='v3';
 const evidenceDir=process.env.PHX_TEST_EVIDENCE_DIR || '/tmp/phx-home-session-evidence';
 const projectRef=regular ? 'hcjrdofkdkasznywvcxo' : 'yuyvmbdybwpwpqsipfjt';
 const key='phx-war-room-session-'+projectRef+'-v1';
@@ -62,14 +63,31 @@ const emailLabel=regular ? 'PHALANX email' : 'Test account email';
       const kingdom=scene.locator('#phx-r11-kingdom');
       const alliance=scene.locator('#phx-r11-alliance');
       const divider=scene.locator('#phx-r11-sep');
-      await expect(scene.locator('.phx-queen-scene')).toHaveAttribute('src','PHX_HOME_QUEEN_AN_APPROVED.png');
-      await expect(scene.locator('.phx-home-plaque-texture')).toBeVisible();
+      await expect(scene.locator('.phx-queen-scene')).toHaveAttribute('src',
+        headerV3 ? 'phx-home-header-v3.png' : 'PHX_HOME_QUEEN_AN_APPROVED.png');
+      if (headerV3) {
+        await expect(scene).toHaveAttribute('data-phx-header','v3');
+        await expect(scene.locator('.phx-home-plaque-texture')).toHaveCount(0);
+        assert.deepEqual(await scene.locator('.phx-queen-scene').evaluate(img=>[img.naturalWidth,img.naturalHeight]),[1635,962]);
+        const [crest,tab]=await Promise.all([
+          scene.locator('#phx-r8-war-entry').boundingBox(),
+          scene.locator('.phx-home-war-tab').boundingBox()
+        ]);
+        assert.ok(crest.width>=44 && crest.height>=44 && tab.width>=44 && tab.height>=44);
+        assert.ok(crest.y+crest.height<=tab.y+1,'War Room entry targets overlap');
+      } else {
+        await expect(scene.locator('.phx-home-plaque-texture')).toBeVisible();
+      }
       await expect(page.locator('.phx-home-unified-plaque')).toHaveCount(0);
       await expect(name).toHaveText('');
       await expect(kingdom).toBeHidden();
       await expect(alliance).toBeHidden();
       await expect(divider).toBeHidden();
       await expect(scene.locator('#phx-r10-sub')).toBeHidden();
+      if (headerV3) {
+        await fs.mkdir(evidenceDir,{recursive:true});
+        await page.screenshot({path:evidenceDir+'/home-signed-out-'+width+'.png'});
+      }
       const fitsFrame=async (frameSelector,textSelector)=>page.evaluate(([frameSelector,textSelector])=>{
         const box=document.querySelector(frameSelector).getBoundingClientRect();
         const text=document.querySelector(textSelector);

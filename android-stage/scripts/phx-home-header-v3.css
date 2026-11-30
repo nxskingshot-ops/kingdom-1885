@@ -1,0 +1,35 @@
+/* Coordinates follow the approved 1635 × 962 artwork. */
+#phx-r6-home .phx-queen-experimental[data-phx-header="v3"] {
+  aspect-ratio: 1635 / 962;
+}
+
+#phx-r6-home .phx-queen-experimental[data-phx-header="v3"] #phx-r10-identity {
+  left: 20.2%;
+  top: 9.0%;
+  width: 17.1%;
+  height: 8.0%;
+}
+
+#phx-r6-home .phx-queen-experimental[data-phx-header="v3"] #phx-r11-affiliation {
+  left: 65.8%;
+  top: 9.0%;
+  width: 26.0%;
+  height: 8.0%;
+}
+
+#phx-r6-home .phx-queen-experimental[data-phx-header="v3"] #phx-r8-war-entry {
+  left: 5.2%;
+  top: 0.9%;
+  width: 13.5%;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+#phx-r6-home .phx-queen-experimental[data-phx-header="v3"] .phx-home-war-tab {
+  left: 5.5%;
+  top: max(45px, 23.6%);
+  width: 13.5%;
+  height: 5.6%;
+  min-width: 44px;
+  min-height: 44px;
+}

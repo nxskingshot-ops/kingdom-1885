@@ -4,12 +4,18 @@ cd "$(dirname "$0")/../.."
 output_dir="${1:?Provide a new output directory}"
 profile_backend="${2:-isolated}"
 home_navigation="${3:-original}"
+home_header="${4:-original}"
 case "$profile_backend" in
   isolated|regular) ;;
   *) exit 2 ;;
 esac
 case "$home_navigation" in
   original|cleanup-v1) ;;
+  *) exit 2 ;;
+esac
+case "$home_header" in
+  original) ;;
+  v3) [[ "$home_navigation" == cleanup-v1 ]] || exit 2 ;;
   *) exit 2 ;;
 esac
 mkdir "$output_dir"
@@ -37,4 +43,7 @@ index.write_bytes(html)
 PY
 if [[ "$home_navigation" == cleanup-v1 ]]; then
   python3 android-stage/scripts/integrate-home-cleanup-v1.py "$output_dir"
+fi
+if [[ "$home_header" == v3 ]]; then
+  python3 android-stage/scripts/integrate-home-header-v3.py "$output_dir"
 fi

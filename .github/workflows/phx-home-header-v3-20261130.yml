@@ -1,0 +1,66 @@
+name: PHALANX HOME Header V3 preview
+on:
+  push:
+    branches: [work/phx-home-header-v3-20261130]
+permissions:
+  contents: read
+concurrency:
+  group: phx-home-header-v3-20261130
+  cancel-in-progress: false
+jobs:
+  verify-and-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PREVIEW_ORIGIN: https://phx-home-header-v3-20261130.nexus-phalanx-kvk-test.pages.dev
+      NODE_PATH: /tmp/phx-auth-tools/node_modules
+      PHX_TEST_OUTPOST_CAPTURE: /tmp/phx-outposts.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify protected sources and build both test configurations
+        run: |
+          command -v convert || (sudo apt-get update && sudo apt-get install -y imagemagick)
+          node android-stage/scripts/verify.cjs
+          echo "184d4632637057086989360e21b0663a7e47ac4bb2e186b16ff29f08a6991630  android-stage/www/phx-war-room-reference.jpg" | sha256sum -c
+          bash android-stage/scripts/build-home-auth-preview.sh .phx-header-preview isolated cleanup-v1 v3
+          bash android-stage/scripts/build-home-auth-preview.sh /tmp/phx-header-regular regular cleanup-v1 v3
+      - name: Verify session, resolver and mobile navigation
+        env:
+          PHX_TEST_HOME_NAVIGATION: cleanup-v1
+          PHX_TEST_HOME_HEADER: v3
+        run: |
+          npm install --no-save --prefix /tmp/phx-auth-tools @playwright/test@1.58.2 @electric-sql/pglite@0.3.15
+          node --test android-stage/scripts/test-war-room-session.cjs integration/war-room-live-profile/handler.test.mjs integration/war-room-live-profile/current-player-link-existing-accounts.test.cjs
+          /tmp/phx-auth-tools/node_modules/.bin/playwright install --with-deps chromium
+          curl -fsS 'https://hcjrdofkdkasznywvcxo.supabase.co/rest/v1/public_outposts_verified_20261002?select=*' -H 'apikey: sb_publishable_hkqBaMme70g2f3wcxvaTKg_FczqkpCh' -o "$PHX_TEST_OUTPOST_CAPTURE"
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory .phx-header-preview &
+          python3 -m http.server 8766 --bind 127.0.0.1 --directory /tmp/phx-header-regular &
+          for port in 8765 8766; do
+            curl --retry 5 --retry-connrefused -fsS -o /dev/null "http://127.0.0.1:$port/"
+          done
+          node android-stage/scripts/test-home-session-browser.cjs
+          PHX_TEST_URL=http://127.0.0.1:8766 PHX_TEST_BACKEND=regular node android-stage/scripts/test-home-session-browser.cjs
+      - name: Deploy the isolated build to its own Cloudflare preview branch
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy .phx-header-preview --project-name=nexus-phalanx-kvk-test --branch=phx-home-header-v3-20261130
+      - name: Verify deployed assets at the HTTPS preview
+        run: |
+          for asset in index.html phx-home-header-v3.png phx-home-header-v3.css phx-war-room-live.js phx-war-room-session.js phx-pylon-transfer.js \
+              pylon-ix/transfer-pr42/transfer-scouting-id-stage-20261030.html; do
+            for attempt in {1..8}; do
+              if curl -fLsS "$PREVIEW_ORIGIN/$asset?build=$GITHUB_SHA" -o /tmp/phx-header-live-asset \
+                && cmp "/tmp/phx-header-live-asset" ".phx-header-preview/$asset"; then
+                break
+              fi
+              test "$attempt" != 8
+              sleep 5
+            done
+          done
