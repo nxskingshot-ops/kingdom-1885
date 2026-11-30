@@ -124,5 +124,5 @@ Stand 30.11.2026. Entwicklungsbranch `work/phx-auth-home-warroom-20261130`. Prod
 |---|---|---|
 | Ursprüngliche reguläre Sitzung erneuert | BESTANDEN | Lesende Prüfung in `auth.sessions`: erstellt um 17:31:47 Uhr MEZ, erneuert um 18:39:43 Uhr MEZ. Im Prüfzeitraum ist keine zweite Sitzung des Pilotkontos sichtbar. |
 | Live-Profil mit erneuerter Sitzung | BESTANDEN | Android-Screenshot gegen 18:39 Uhr zeigt weiterhin das verifizierte FaQu-Profil. Der reguläre Quota-Zähler bestätigt zwei weitere authentifizierte Profilabrufe in der Stunde ab 18:00 Uhr MEZ. |
-| Konkrete Browseraktion „Seite neu laden“ auf Android | NICHT GETESTET | Der Screenshot wurde im Anschluss an die Bitte um einen Reload gesendet. Der Tastendruck selbst ist aus den Belegen nicht bestimmbar. Die Erneuerung der ursprünglichen Sitzung ist serverseitig bestätigt. |
+| Browser-Reload mit erhaltener Sitzung auf Android | BESTANDEN | Der Projektverantwortliche bestätigt, dass der Screenshot von 18:39 Uhr unmittelbar nach dem Neuladen entstand. Das FaQu-Live-Profil war wieder sichtbar. Der Server bestätigt die Erneuerung derselben Sitzung. |
 | Abmeldung auf Android | NICHT GETESTET | Kein Gerätebeleg eingegangen. |
