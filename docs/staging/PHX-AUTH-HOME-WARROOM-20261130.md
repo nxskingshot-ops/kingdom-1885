@@ -85,3 +85,17 @@ Stand 30.11.2026. Entwicklungsbranch `work/phx-auth-home-warroom-20261130`. Prod
 | Testvorschau und War-Room-Anmeldeformular auf dem Android-Gerät aufgerufen | BESTANDEN | Screenshot des Projektverantwortlichen, Geräteuhr etwa 17:08 Uhr |
 | Anmeldeversuch für FaQu über das isolierte Testformular | FEHLGESCHLAGEN | Meldung „Could not sign in with that test account.“ Die Vorschau authentifiziert gegen das isolierte Supabase-Projekt. |
 | Anmeldung am regulären Auth-Projekt und eigenes Live-Profil auf Android | NICHT GETESTET | Der Screenshot zeigt das Testkontoformular und belegt keinen Versuch gegen das reguläre Auth-Projekt. |
+
+## Prüfung vor der Freigabe des regulären FaQu-Logins
+
+- Lesend erneut geprüft: genau ein bestätigtes Konto und eine aktive Mitgliedschaft, keine bereits geschlossene Freigabe für 291410048. Die regulären Einladungs- und Mitgliedschaftstabellen sind vorhanden. Verifizierungs- und Quotentabelle, Resolver, Quota-RPC und eigene Profilfunktion sind dort noch nicht eingerichtet. Im isolierten Projekt bleibt Version 4 der Profilfunktion aktiv.
+- BESTANDEN · Lokale PostgreSQL-Wiederholung mit beiden tatsächlichen SQL-Kandidaten. Das gebundene Testkonto erhielt 20 erfolgreiche Quota-Freigaben, der 21. Aufruf und ein ungebundenes Konto wurden abgelehnt. Der Rückweg sperrte erst die neuen RPCs, wobei die Zuordnungszeile erhalten blieb. Nach lokaler Rücknahme der vier neuen Objekte entsprachen Konto-, Mitgliedschafts- und Einladungszeilen dem Ausgangszustand. Reproduzierbar mit `integration/war-room-live-profile/verify-rollout-and-rollback.cjs` und PGlite.
+- NICHT GETESTET · Produktive Wiederherstellung, regulärer Passwort-Login und tatsächliche Profilsitzung. Die reguläre Edge-Konfiguration für den Mighty-Pulse-Zugang ist vor der Freischaltung ohne Ausgabe des Secret-Werts zu bestätigen. Das bloße Vorhandensein anderer MightPulse-Funktionen ist dafür kein Nachweis.
+
+### Ausführung nach ausdrücklicher Freigabe
+
+1. Vor dem ersten Schreibschritt die Verfügbarkeit eines aktuellen Rücksicherungsstands sowie den exakten HTTPS-Zielstand prüfen und dokumentieren. Die freigegebene isolierte Testadresse führt weiterhin ausschließlich zur isolierten Anmeldung. Für den FaQu-Test einen separaten HTTPS-Pilotlink mit exakter Origin-Freigabe vorbereiten.
+2. Die geprüften additiven SQL-Objekte im regulären Backend einrichten und ausschließlich die bestätigte Bestandskonto-Zuordnung zu 291410048 eintragen. Bereits abgeschlossene, eindeutige Einladungen werden im Resolver anhand der bestehenden aktiven Mitgliedschaft berücksichtigt. Keine Änderung an Einladungen, Rollen, Kennwörtern oder Auth-Einstellungen.
+3. Die eigene Profilfunktion mit regulärer Projektbindung und festgelegter Pilot-Origin einrichten. Die bereits getesteten Bedingungen für Tokenprüfung, eigene Spieler-ID und Quota beibehalten. Anonyme Anfragen, fremde Origins und falsche Projekte dürfen keinen Zugriff erhalten. Erst nach diesen Serverprüfungen den regulären HTTPS-Pilot veröffentlichen.
+4. Der Projektverantwortliche meldet sich auf Android mit dem bestehenden Passwort an und prüft FaQu auf HOME und im War Room, einschließlich Reload, Datenfrische und Abmeldung.
+5. Bei einem Fehlschlag den Pilotlink auf den vorigen Stand zurückstellen, die neue Edge-Anbindung stoppen und die Ausführung der beiden neuen RPCs deaktivieren. Die neue Zuordnung bleibt dabei erhalten. Eine spätere Entfernung neuer Tabellen setzt eine gesonderte Datensicherung und Freigabe voraus.
