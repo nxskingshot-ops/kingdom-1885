@@ -107,3 +107,13 @@ Stand 30.11.2026. Entwicklungsbranch `work/phx-auth-home-warroom-20261130`. Prod
 - **BESTANDEN · Serverprüfungen:** Pilot-Preflight HTTP 204 mit exakter Origin. Anonyme und ungültige Auth-Anfragen HTTP 401. Die bisherige isolierte HOME-Origin erhält HTTP 403. Der Start der Edge Function mit dem regulären Source-Secret wurde über den Pilot-Preflight bestätigt. Ein eigener authentifizierter MightPulse-Abruf bleibt **NICHT GETESTET**.
 - **BESTANDEN · Bereitstellung:** [FaQu-Pilot mit regulärem PHALANX-Konto](https://faqu-auth-pilot-20261130.nexus-phalanx-kvk-test.pages.dev/) · [erfolgreicher Workflow und HTTPS-Dateivergleich](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/46459808619). Der Live-Browser zeigte bei 393 CSS-Pixeln das reguläre Anmeldeformular und die Rücknavigation. Transfer Scouting wurde weiterhin auf seinem eigenen Host aus PYLON IX erreicht. Der isolierte HOME-Alias behält sein separates Testkonto.
 - **NICHT GETESTET · persönlicher End-to-End-Nachweis:** Bestehendes FaQu-Passwort, tatsächliche Live-Profilwerte, Reload und Abmeldung im physischen Android-Browser. Dieser Schritt erfolgt mit dem Projektverantwortlichen. GOD-Mode und die übrigen produktiven Rollenabläufe sind weiterhin separat abzunehmen.
+
+## Android-Gerätenachweis am regulären FaQu-Pilot · 30.11.2026
+
+| Prüfung | Ergebnis | Nachweis |
+|---|---|---|
+| Reguläre FaQu-Anmeldung auf Android | BESTANDEN | War Room und HOME zeigen eine angemeldete Sitzung mit verifiziertem Profil. Das reguläre Backend verzeichnet einen authentifizierten Profilabruf für die Zuordnung. |
+| War Room · echter MightPulse-Abruf, Identität und Power | BESTANDEN | FaQu · #1885 · NXS · Spieler-ID 291410048 · Power 206.256.101. Captured und Checked am 30.11.2026 um 17:31:49 MEZ. |
+| HOME · beide Profilplaketten | BESTANDEN | Linke Plakette FaQu, rechte Plakette #1885 · NXS. Die Oberfläche zeigt „Verified live data“. |
+| Reload mit erhaltener Sitzung und Abmeldung auf dem Gerät | NICHT GETESTET | Die Screenshots belegen die beiden angemeldeten Ansichten. Ein tatsächlicher Browser-Reload und eine Abmeldung sind daraus nicht ersichtlich. |
+| Account Intelligence · separate verifizierte Bewertung | NICHT GETESTET | Der gezeigte Stand meldet „Verified account assessment unavailable“. Der eigene Live-Profilabruf ist separat nachgewiesen. |
