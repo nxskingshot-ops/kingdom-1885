@@ -397,3 +397,8 @@ Die Dateinamen beziehen sich auf `data/*.json` im genannten ZIP; ein Eintrag im 
 ### HOME Header V3 · Staging-Integration
 
 - **IMPLEMENTIERT / TECHNISCH GETESTET** auf `work/phx-home-header-v3-20261130`. Die freigegebene Referenz ist als PNG im Repository archiviert, SHA-256 `957a82ddbe56b80a4475c3638ed779b73e7b3aa32bc382b9c4477a06b8b652b1`. Der Build bereinigt ausschließlich die beiden Beispielbeschriftungen. Die Profilplaketten bleiben dynamisch. Lokale Chromium-Matrix bei 320/393/430 CSS-Pixeln bestanden. Physische Android-Abnahme und echter FaQu-Live-Abruf auf der V3-Origin offen. [Staging-Protokoll und Archiv](https://github.com/nxskingshot-ops/kingdom-1885/blob/28aac6e33d006ef10ce22ba08db7d636b374b643/docs/staging/PHX-HOME-HEADER-V3-20261130.md)
+
+### HOME Header V3 · Android-Sichtprüfung
+
+- **BESTANDEN · Sichtprüfung abgemeldet:** Der Android-Screenshot um 20:22 Uhr MEZ zeigt den integrierten Header V3 mit leeren dynamischen Profilplaketten, eigenem PYLON-IX-Button und vier Command-Center-Kacheln. [Gerätenachweis](https://chatgpt.com/library?file_id=libfile_dc5427b764988191bf722e41fc3e6a42&account_id=personal)
+- **OFFEN · Gerätefunktion und Live-Profil:** Beide War-Room-Einstiege mit Rückweg sind in Chromium auf der HTTPS-Vorschau bestätigt. Der physische Android-Tap-Rundlauf und der echte FaQu-Live-Abruf auf Header V3 bleiben offen. [Erfolgreicher Bereitstellungslauf](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/46493409603)
