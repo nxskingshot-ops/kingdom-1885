@@ -151,3 +151,10 @@
 #phx-r6-home .phx-home-live-login::before { content:'◈'; margin-right:6px; color:#c49a5c; }
 #phx-r6-home .phx-home-live-login:focus-visible { outline:2px solid #ffde8b; outline-offset:-2px; }
 #phx-r6-home .phx-home-command { padding-top:10px; }
+
+#phx-r6-home .phx-home-data-status {
+  flex: 1;
+  text-align: center;
+  color: #ffedcf;
+  font: 600 11px/1.3 system-ui, sans-serif;
+}

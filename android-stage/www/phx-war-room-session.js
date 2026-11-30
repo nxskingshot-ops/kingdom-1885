@@ -36,10 +36,12 @@
       if (!force && session.expires_at * 1000 > now() + 60000) return session.access_token;
       const captured = revision;
       const refreshToken = session.refresh_token;
+      const rotation = { revision: captured, accessToken: null };
       const promise = (async () => {
         const result = await request('/auth/v1/token?grant_type=refresh_token', {
           method: 'POST', body: { refresh_token: refreshToken }
         });
+        if (result.status === 200) rotation.accessToken = normalize(result.data)?.access_token ?? null;
         if (captured !== revision) return null;
         if (result.status === 400 || result.status === 401 || result.status === 403) {
           clear(); return null;
@@ -50,11 +52,26 @@
         set(result.data);
         return session.access_token;
       })();
-      renewing = { revision: captured, promise };
+      rotation.promise = promise;
+      renewing = rotation;
       try { return await promise; }
       finally { if (renewing?.promise === promise) renewing = null; }
     }
-    return { set, clear, restore, token, currentToken: () => session?.access_token ?? null };
+    async function signOut() {
+      const accessToken = session?.access_token;
+      const pendingRefresh = renewing?.revision === revision ? renewing : null;
+      clear();
+      if (!accessToken) return true;
+      try {
+        // Wait for rotation to settle before revoking the server session.
+        if (pendingRefresh) await pendingRefresh.promise.catch(() => {});
+        const result = await request('/auth/v1/logout?scope=local', { method: 'POST', token: pendingRefresh?.accessToken ?? accessToken });
+        return result.status === 204 || result.status === 200;
+      } catch {
+        return false;
+      }
+    }
+    return { set, clear, restore, token, signOut, currentToken: () => session?.access_token ?? null };
   }
   if (typeof module === 'object' && module.exports) module.exports = { create };
   else root.PhxWarRoomSession = { create };

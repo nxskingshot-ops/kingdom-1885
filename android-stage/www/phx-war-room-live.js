@@ -5,16 +5,21 @@
   const profile = war?.querySelector('.phx-w2-profile');
   if (!profile) return;
 
-  const project = 'https://yuyvmbdybwpwpqsipfjt.supabase.co';
-  const apiKey = 'sb_publishable_Zhtb-Gqaqe3Axf5XvuaSeQ_aGENmNQ4'; // Supabase publishable key for the isolated project.
+  // The generated build selects a single issuer for Auth, refresh and profile.
+  // The ordinary deployment pipeline defaults to the isolated backend.
+  const regular = document.currentScript?.dataset.phxAuth === 'regular';
+  const projectRef = regular ? 'hcjrdofkdkasznywvcxo' : 'yuyvmbdybwpwpqsipfjt';
+  const project = 'https://' + projectRef + '.supabase.co';
+  const apiKey = regular ? 'sb_publishable_hkqBaMme70g2f3wcxvaTKg_FczqkpCh'
+    : 'sb_publishable_Zhtb-Gqaqe3Axf5XvuaSeQ_aGENmNQ4';
   const account = document.createElement('section');
   account.className = 'phx-w2-editor phx-live-account';
   account.setAttribute('aria-label', 'Live profile');
   account.innerHTML = `
     <h2>Live profile</h2>
-    <p data-live-status role="status">Sign in with your approved PHALANX test account.</p>
+    <p data-live-status role="status">${regular ? 'Sign in with your PHALANX account.' : 'Sign in with your approved PHALANX test account.'}</p>
     <form data-live-login>
-      <label>Test account email <input name="email" type="email" autocomplete="username" required></label>
+      <label>${regular ? 'PHALANX email' : 'Test account email'} <input name="email" type="email" autocomplete="username" required></label>
       <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
       <button type="submit">Sign in</button>
     </form>
@@ -48,13 +53,17 @@
   homeLogin.textContent = 'Sign in';
   homeLogin.setAttribute('aria-label', 'Open account in War Room');
   const homeSection = document.getElementById('phx-r6-home');
+  const homeDataStatus = document.createElement('span');
+  homeDataStatus.className = 'phx-home-data-status';
+  homeDataStatus.setAttribute('role', 'status');
+  homeDataStatus.textContent = 'Sign in for live data';
   const homeNavigation = homeSection?.querySelector('.phx-home-nav');
   if (homeNavigation) {
     const accountBar = document.createElement('div');
     accountBar.className = 'phx-home-accountbar';
     const language = homeNavigation.querySelector('#phx-r11-language');
     if (language) accountBar.append(language);
-    accountBar.append(homeLogin);
+    accountBar.append(homeDataStatus, homeLogin);
     homeNavigation.after(accountBar);
     // Use the existing approved image, showing its original top-right IX badge.
     const original = document.querySelector('#phx-pylon-modal img');
@@ -127,7 +136,7 @@
   let tabStorage;
   try { tabStorage = window.sessionStorage; } catch {}
   const session = window.PhxWarRoomSession.create({
-    request, storage: tabStorage, key: 'phx-war-room-session-yuyvmbdybwpwpqsipfjt-v1'
+    request, storage: tabStorage, key: 'phx-war-room-session-' + projectRef + '-v1'
   });
   let operation = 0;
 
@@ -178,11 +187,16 @@
     profile.classList.remove('phx-live-verified');
   }
 
+  function setDataStatus(message) {
+    sourceBadge.textContent = message;
+    homeDataStatus.textContent = message;
+  }
+
   function showSignedOut(message) {
     homeLogin.textContent = 'Sign in';
     session.clear();
     clearProfile();
-    sourceBadge.textContent = 'Sign in for live data';
+    setDataStatus('Sign in for live data');
     actions.hidden = true;
     form.hidden = false;
     status.textContent = message;
@@ -212,7 +226,7 @@
     const current = ++operation;
     clearProfile();
     status.textContent = 'Loading own profile…';
-    sourceBadge.textContent = 'Checking live data';
+    setDataStatus('Checking live data');
     refresh.disabled = true;
     try {
       let token = await session.token();
@@ -230,7 +244,7 @@
       if (result.status === 401) return showSignedOut('Session expired. Sign in again.');
       const data = result.data;
       if (result.status !== 200 || !/^[1-9][0-9]{0,15}$/.test(data?.playerId ?? '')) {
-        sourceBadge.textContent = 'Live data unavailable';
+        setDataStatus('Live data unavailable');
         status.textContent = result.status === 403 ? 'This account has no verified player access.'
           : result.status === 429 ? 'Request limit reached. Try again later.'
           : 'Live profile is temporarily unavailable.';
@@ -260,14 +274,14 @@
       status.textContent = player ? 'Verified profile · MightPulse'
         : 'Current values are unavailable. Refresh to check again.';
       values.hidden = false;
-      sourceBadge.textContent = player ? 'Verified live data' : 'Current data unavailable';
+      setDataStatus(player ? 'Verified live data' : 'Current data unavailable');
       if (player) {
         power.textContent = amount ?? 'Unavailable';
         profile.classList.add('phx-live-verified');
       }
     } catch {
       if (current === operation) {
-        sourceBadge.textContent = 'Live data unavailable';
+        setDataStatus('Live data unavailable');
         status.textContent = 'Could not load the live profile. Try again.';
       }
     } finally {
@@ -291,7 +305,9 @@
       });
       if (current !== operation) return;
       if (code !== 200 || !session.set(data)) {
-        status.textContent = 'Could not sign in with that test account.';
+        status.textContent = code === 400 || code === 401
+          ? (regular ? 'Could not sign in with those credentials.' : 'Could not sign in with that test account.')
+          : 'Sign-in service is unavailable. Try again.';
         return;
       }
       homeLogin.textContent = 'Account';
@@ -306,10 +322,14 @@
   });
   refresh.addEventListener('click', loadProfile);
   el('logout').addEventListener('click', () => {
-    ++operation;
-    const token = session.currentToken();
+    const current = ++operation;
+    const pendingLogout = session.signOut();
     showSignedOut('Signed out.');
-    if (token) void request('/auth/v1/logout?scope=local', { method: 'POST', token }).catch(() => {});
+    void pendingLogout.then(revoked => {
+      if (!revoked && current === operation && !form.hidden && !session.currentToken()) {
+        status.textContent = 'Signed out on this device. Server sign-out could not be confirmed.';
+      }
+    });
   });
   // Restore only this tab's session; fetch verified identity again from the server.
   if (session.restore()) {

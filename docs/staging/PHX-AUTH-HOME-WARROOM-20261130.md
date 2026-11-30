@@ -1,0 +1,65 @@
+# PHALANX Auth · HOME · War Room
+
+Stand 30.11.2026. Entwicklungsbranch `work/phx-auth-home-warroom-20261130`. Produktionsfreigabe offen.
+
+## Herkunft und Implementierung
+
+- HOME-/War-Room-Basis `82632c09a085172d6d3eb337cf46dfce97c5823a`. Default-Branch `b365cc1`, KvK-Branch `be91cb3` und Journal `7b3eca0` geprüft. Neuerer KvK-Code gehört zum getrennten KvK-Projektstand.
+- Letzter historisch auf Android bestätigter Login mit Reload in der Linie um `3fc690c`. Die drei vorgegebenen HTTPS-Adressen liefern HTTP 200. Der feste HOME-Alias liefert dasselbe HTML wie die Originalbereitstellung `8dd221b1`. `34109c0c` liefert die ältere abweichende Fassung.
+- Referenz für den ursprünglichen regulären Passwort-Login ist `preview/phalanx-command-center-mightpulse-menu-test-20261014.html`. Der reguläre Buildkandidat verwendet denselben Supabase-Passwort-Grant und dasselbe Projekt über den bereits vorhandenen tabgebundenen Sitzungscontroller. Auth, Refresh, Logout und Edge Function sind an genau ein Projekt gebunden. Der isolierte Build bleibt auf dem Testprojekt. Die War-Room-Anmeldung ist dieselbe Sitzung wie auf HOME.
+- Die Freigabevorlage `integration/war-room-live-profile/current-player-link-existing-accounts.sql` verwendet den vorhandenen Resolver-Vertrag und abgeschlossene Einladungen. Bestandskonten können nach dokumentierter Prüfung serverseitig zugeordnet werden. Aktive Mitgliedschaft, bestätigtes Konto und eindeutige Spielerzuordnung sind Pflicht. Für widersprüchliche Zuordnungen und für Mehrfachbelegung derselben Spieler-ID wird der Profilzugriff abgelehnt. Die Vorlage enthält keine Benutzerzuordnungen.
+- HOME und War Room nutzen die vorhandenen dynamischen Identitätsfelder und dieselbe Profilantwort. HOME zeigt den Datenstatus auch bei leeren Plaketten. Die Queen-An-Grafik bleibt bei SHA-256 `44af7b03d8fc1e68ac950b663aef8605bb1c9406e471eec4d10634b2083a9ada`. War-Room-Grafik und eingefrorenes HOME-HTML sind bytegleich. Die ausgelieferte Route PYLON IX → Transfer übernimmt die bereits dokumentierte PR42-Fassung. War Academy wird beim Preview-Build ausgespart.
+- Transfer nutzt heute seinen bestehenden regulären Auth-Client. Seine Rollen- und API-Verträge bleiben bestehen. Der isolierte HOME-Token wird nicht an diesen Client übergeben. Einheitliche Auth über HOME und War Room hinaus bleibt offen. KvK und Kingdom Scout behalten ihre separaten Projektstände.
+
+## Tatsächliche Serverprüfungen
+
+| Prüfung | Ergebnis | Nachweis |
+|---|---|---|
+| Reguläres Konto vorhanden und bestätigt | BESTANDEN | Lesende Supabase-Abfrage |
+| Aktive reguläre Admin-Mitgliedschaft | BESTANDEN | Lesende Supabase-Abfrage |
+| Produktiver Profilresolver verfügbar | FEHLGESCHLAGEN | `to_regprocedure` ergab keinen Treffer |
+| Freigegebene reguläre Spielerzuordnung vorhanden | FEHLGESCHLAGEN | Keine geschlossene Einladung für das Bestandskonto und keine gebundene Einladung für Spieler-ID 291410048 |
+| Korrekte isolierte Zuordnung | BESTANDEN | Am 30.11. um 16:52 Uhr MEZ aktiv. Läuft am 06.12.2026 um 15:40 Uhr MEZ ab |
+| Falsche Anmeldedaten | BESTANDEN | Isolierter Passwort-Grant, eigener fiktiver Testwert, HTTP 400 `invalid_credentials` |
+| Anonymer Aufruf des eigenen Profils | BESTANDEN | Isolierter Endpoint, HTTP 401 |
+| CORS des bestehenden HOME-Alias | BESTANDEN | HTTP 204 mit exakt erlaubter Origin |
+| CORS eines neuen Alias außerhalb der Freigabe | BESTANDEN | HTTP 403 |
+| Anmeldung mit persönlichem Bestandskonto | NICHT GETESTET | Vorheriger Fehler der isolierten Anmeldung bleibt separat. Kein Passwort verwendet oder geändert. |
+| Neuer authentifizierter MightPulse-Abruf | NICHT GETESTET | Keine aktuelle authentifizierte persönliche Sitzung |
+| Physisches Android, installierte App/PWA, natives Zurück | NICHT GETESTET | Geräteprüfung offen |
+| Produktive Rollenaktionen und GOD Mode | NICHT GETESTET | Dieser Branch ändert das bestehende Rollenmodell nicht. |
+
+## Sicherung und Rückweg
+
+- BACKUP ERSTELLT · Unveränderlicher Remote-Commit `82632c09` sowie lokales Quellarchiv für Android und Profilintegration. SHA-256 des Archivs `d02f67dcd9ff17cf84a54b106614a2da4eae28df6e11e7c1e5a60799beb1eeea`.
+- INTEGRITÄT GEPRÜFT · Quellarchiv extrahiert. Auth-Controller gegen Git und Queen-An-Grafik gegen Soll-Hash geprüft. WIEDERHERSTELLUNG GETESTET · Quellarchiv im temporären Verzeichnis. Hosting, Auth-Sitzungen und Backend-Wiederherstellung NICHT GETESTET.
+- BACKUP-NACHWEIS der isolierten Zuordnung vom 29.11. vorhanden. Das JSON enthält den vorherigen Datensatz mit Projekt, Tabelle und Ablauf. Prüfung der Wiederherstellung für diese Zuordnung NICHT GETESTET. In diesem Durchgang wurden keine Backend-Daten verändert.
+- Falls der feste Testalias zurückgesetzt werden muss, die zuvor aktive Bereitstellung mit der Ausgabe von `8dd221b1` anhand der HTML- und Skript-Hashes abgleichen, dann den historischen Stand erneut auf den Alias bereitstellen. Kein Rollback des Hauptprojekts auslösen.
+
+## Freigabegrenze für das reguläre Backend
+
+1. Den tatsächlichen produktiven Schaltpunkt, die Origin, vorhandene Profil-/Quota-Funktionen, Datenbankrollen und Laufzeitkonfiguration lesend festhalten. Separates Backup von betroffenen Objekten und Deployment-Konfiguration erstellen und in einer isolierten Kopie wiederherstellen.
+2. Nach ausdrücklicher Freigabe den geprüften Resolver und die erforderlichen serverseitigen Profil-/Quota-Komponenten bereitstellen. Verifizierten Nachweis für das Bestandskonto dokumentieren und die Zuordnung ausschließlich serverseitig bei eindeutiger Identität und aktiver Mitgliedschaft erfassen. Bestehende Einladungen, Auth-Konten und Rollen erhalten.
+3. Erst nach bestandenem Servernachweis die reguläre Konfiguration bereitstellen. Bei Problemen zuerst den vorherigen Frontend-Stand wieder ausliefern und den neuen Endpoint außer Betrieb nehmen. Zuordnungsdaten vor einem separaten Datenbank-Rollback sichern.
+4. Der Projektverantwortliche prüft sein bestehendes Passwort und das eigene Profil direkt im freigegebenen HTTPS-Build auf Android. Der aktuelle isolierte Browser-Build ist für das separate Testkonto vorgesehen.
+
+[Governance-Einstieg](https://github.com/nxskingshot-ops/kingdom-1885/blob/governance/phalanx-project-control-20261021/docs/project-control/START-HERE-PHALANX-AI-HANDOFF-20261021.md)
+
+## Automatisierte und simulierte Prüfungen
+
+| Prüfung | Ergebnis | Umfang |
+|---|---|---|
+| Login, falsches Passwort, Reload, Refresh, Logout, erneuter Login, abgelaufene Sitzung | BESTANDEN | Browser mit simulierten HTTP-Antworten, isolierte und reguläre Konfiguration, je 320/393/430 CSS-Pixel |
+| Gleiche HOME-/War-Room-Sitzung | BESTANDEN | Derselbe Login liefert HOME und War Room. Reload löst keinen zweiten Passwort-Login aus. |
+| Unberechtigtes Konto, fremde ID, Rollenfilter des Resolvers | BESTANDEN | Browser-403, Edge-Handler-Tests und lokaler PostgreSQL-Test mit Testkonten. Kein produktiver Rollentest. |
+| Gleichzeitiger Refresh und Logout | BESTANDEN | Lokal. Session wird aus dem Tab entfernt und die rotierte Session wird am richtigen Endpunkt abgemeldet. |
+| Originalgrafik, beide Plaketten, abweichende Werte, lange Namen, fehlende Allianz, veraltete Werte | BESTANDEN | Browser und SHA-256-Prüfung |
+| HOME-Einstiege, Avatar, War-Room-Lasche und Rücknavigation | BESTANDEN | Browser |
+| Eigene ID, Name, Kingdom, Allianz, Power, Zeitstempel, Status | BESTANDEN | Simulierte eigene Profilantwort |
+| War-Room-Einstellungen und Schnellzugriffe | BESTANDEN | Einstellungen und Konfiguration im Browser geöffnet. Persistenz aller Optionen NICHT GETESTET. |
+| Territory Control, Reports und Command Center | BESTANDEN | Browsernavigation |
+| Outpost Map 2.0, 74 Datensätze, JSON und CSV | BESTANDEN | Öffentliche Serverdaten frisch gelesen, im Browser erneut abgespielt und in beiden Exporten jeweils 74 Datensätze gezählt |
+| Outpost Filter, Zoom, Vollbild, spielgetreue Quadrantenausrichtung | NICHT GETESTET | Unveränderte Kartenquelle |
+| PYLON IX → Transfer Scouting → zurück | BESTANDEN | Browser und vorhandenes Transfer-HTML. Geschützte API-Aufrufe NICHT GETESTET. |
+| KvK-Bestand, Kingdom Scout, Live-Rollen, vollständige Datenintegrität | NICHT GETESTET | Eigene Prüfpfade außerhalb dieser Browsermatrix |
+| Native Android-Toucheingaben und Systemzurück | NICHT GETESTET | Browser mit mobilem Viewport und Touch-Emulation getestet. |

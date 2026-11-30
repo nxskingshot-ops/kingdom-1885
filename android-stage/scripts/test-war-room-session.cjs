@@ -68,3 +68,24 @@ test('blocked browser storage keeps login in memory without throwing', async () 
 test('forced renewal handles a server-rejected unexpired access token', async () => {
   const f=setup();const s=f.create();s.set(fresh);assert.equal(await s.token(true),'rotated-access');
 });
+
+test('sign-out waits for a concurrent rotation and revokes the same server session', async () => {
+  let finishRefresh;
+  const f = setup((url, options) => {
+    if (url.includes('grant_type')) {
+      return new Promise(resolve => { finishRefresh = resolve; });
+    }
+    assert.equal(url, '/auth/v1/logout?scope=local');
+    assert.deepEqual(options, {method:'POST', token:'rotated-access'});
+    return {status:204};
+  });
+  const session = f.create();
+  session.set({...fresh, expires_at:999});
+  const pending = session.token();
+  const logout = session.signOut();
+  assert.equal(session.currentToken(), null);
+  finishRefresh({status:200, data:{...fresh, access_token:'rotated-access'}});
+  assert.equal(await pending, null);
+  assert.equal(await logout, true);
+  assert.equal(f.create().restore(), false);
+});

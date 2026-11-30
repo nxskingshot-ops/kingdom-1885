@@ -2,10 +2,13 @@
 const {chromium,expect}=require('@playwright/test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
-const target='http://127.0.0.1:8765';
+const target=process.env.PHX_TEST_URL || 'http://127.0.0.1:8765';
 const accountName='Fixture Étoile';
 const longName='Aurelia Nachtwache';
-const key='phx-war-room-session-yuyvmbdybwpwpqsipfjt-v1';
+const regular=process.env.PHX_TEST_BACKEND==='regular';
+const projectRef=regular ? 'hcjrdofkdkasznywvcxo' : 'yuyvmbdybwpwpqsipfjt';
+const key='phx-war-room-session-'+projectRef+'-v1';
+const emailLabel=regular ? 'PHALANX email' : 'Test account email';
 (async()=>{
   const outpostCapture=process.env.PHX_TEST_OUTPOST_CAPTURE;
   const outpostData=outpostCapture && await fs.readFile(outpostCapture,'utf8');
@@ -15,20 +18,26 @@ const key='phx-war-room-session-yuyvmbdybwpwpqsipfjt-v1';
     for(const width of [320,393,430]) {
       const page=await browser.newPage({viewport:{width,height:852},isMobile:true,hasTouch:true});
       let logins=0,renewals=0,profiles=0;
+      let profileStatus=200, refreshStatus=200, freshness='fresh';
       let player={name:accountName,kingdom:1901,alliance:'ALT',power:'12345678'};
       const errors=[];page.on('pageerror',e=>errors.push(e.message));
       const account=page.getByRole('region',{name:'Live profile',exact:true});
-      await page.route('https://yuyvmbdybwpwpqsipfjt.supabase.co/**',route=>{
+      await page.route(/^https:\/\/(yuyvmbdybwpwpqsipfjt|hcjrdofkdkasznywvcxo)\.supabase\.co\/(auth\/|functions\/v1\/phx-war-room-own-profile)/,route=>{
+        if (route.request().frame() !== page.mainFrame()) return route.abort();
         const path=new URL(route.request().url());
+        assert.equal(path.hostname,projectRef+'.supabase.co');
         if(path.pathname==='/auth/v1/token') {
-          if(path.searchParams.get('grant_type')==='refresh_token') renewals++;else logins++;
+          if(path.searchParams.get('grant_type')==='refresh_token') {
+            renewals++;
+            if (refreshStatus !== 200) return route.fulfill({status:refreshStatus,json:{}});
+          } else logins++;
           if(route.request().postDataJSON().password==='fixture-wrong') return route.fulfill({status:400,json:{error:'invalid_grant'}});
           return route.fulfill({json:{access_token:'fixture-access',refresh_token:'fixture-refresh-'+renewals,expires_at:Date.now()/1000+3600}});
         }
         if(path.pathname==='/functions/v1/phx-war-room-own-profile') {
           profiles++;
           assert.equal(route.request().headers().authorization,'Bearer fixture-access');
-          return route.fulfill({json:{playerId:'123456789',freshness:'fresh',capturedAt:new Date().toISOString(),checkedAt:new Date().toISOString(),player}});
+          return route.fulfill({status:profileStatus,json:{playerId:'123456789',freshness,capturedAt:new Date().toISOString(),checkedAt:new Date().toISOString(),player}});
         }
         if(path.pathname==='/auth/v1/logout') return route.fulfill({status:204});
         return route.fulfill({status:404});
@@ -37,6 +46,14 @@ const key='phx-war-room-session-yuyvmbdybwpwpqsipfjt-v1';
         await page.route('**/rest/v1/public_outposts_verified_20261002?*',route=>
           route.fulfill({contentType:'application/json',body:outpostData}));
       }
+      // Keep the preserved Transfer app signed out during its navigation smoke test.
+      await page.route('https://esm.sh/@supabase/supabase-js@2', route => route.fulfill({
+        contentType:'text/javascript',
+        body:`export const createClient = () => ({auth: {
+          getUser: async () => ({data: {user: null}, error: null}),
+          getSession: async () => ({data: {session: null}, error: null})
+        }});`
+      }));
       await page.goto(target);
       const scene=page.locator('.phx-queen-experimental');
       const name=scene.locator('#phx-r10-name');
@@ -73,7 +90,7 @@ const key='phx-war-room-session-yuyvmbdybwpwpqsipfjt-v1';
       await expect(page.locator('.phx-home-accountbar #phx-r11-language-select')).toBeVisible();
       await page.locator('.phx-home-live-login').click();
       await expect(page).toHaveURL(target+'/#war-room');
-      await account.getByLabel('Test account email').fill('fixture@example.invalid');
+      await account.getByLabel(emailLabel).fill('fixture@example.invalid');
       await account.getByLabel('Password',{exact:true}).fill('fixture-password-not-saved');
       await account.getByRole('button',{name:'Sign in',exact:true}).click();
       await expect(page.locator('#phx-r10-name')).toHaveText('Fixture Étoile');
@@ -88,6 +105,14 @@ const key='phx-war-room-session-yuyvmbdybwpwpqsipfjt-v1';
       await expect(page.locator('#phx-r10-name')).toHaveText('Fixture Étoile');
       assert.equal(logins,1);assert.equal(renewals,0);assert.equal(profiles,2);
       await expect(page.locator('[data-w2-name]')).toHaveText('Fixture Étoile');
+      await expect(page.locator('[data-w2-player-id]')).toHaveText('123456789');
+      await expect(page.locator('[data-w2-power]')).toHaveText(new Intl.NumberFormat().format(12345678));
+      await expect(page.locator('[data-w2-updated]')).toHaveAttribute('datetime', /^\d{4}-/);
+      await page.getByText('Profile settings',{exact:true}).click();
+      await expect(page.locator('#phx-r10-settings')).toBeVisible();
+      await page.getByText('Configure shortcuts',{exact:true}).click();
+      await expect(page.locator('#phx-r8-war-cards select').first()).toBeVisible();
+      await expect(page.locator('.phx-w2-command button').first()).toBeVisible();
       await page.locator('#phx-r8-war-back').click();
       await expect(page).toHaveURL(target+'/#phalanx-home');
       await expect(page.locator('#phx-r6-home .phx-live-account')).toHaveCount(0);
@@ -133,6 +158,12 @@ const key='phx-war-room-session-yuyvmbdybwpwpqsipfjt-v1';
       await expect(page).toHaveURL(target+'/#phalanx-home');
       await nav.getByRole('button',{name:'PYLON IX',exact:true}).click();
       await expect(page).toHaveURL(target+'/#pylon');
+      await page.getByRole('button',{name:'Transfer Scouting',exact:true}).click();
+      await expect(page).toHaveURL(target+'/#transfer');
+      const transfer=page.frameLocator('iframe[title="Transfer Scouting"]');
+      await expect(transfer.locator('body')).toContainText(/Transfer Scouting/i);
+      await page.getByRole('button',{name:'← PYLON IX',exact:true}).click();
+      await expect(page).toHaveURL(target+'/#pylon');
       await page.locator('#phx-pylon-close').click();
       await expect(page).toHaveURL(target+'/#phalanx-home');
       await nav.getByRole('button',{name:'Home',exact:true}).click();
@@ -161,16 +192,35 @@ const key='phx-war-room-session-yuyvmbdybwpwpqsipfjt-v1';
       await expect(divider).toBeHidden();
       await fs.mkdir('/tmp/phx-home-session-evidence',{recursive:true});
       await page.screenshot({path:'/tmp/phx-home-session-evidence/home-profile-'+width+'.png',fullPage:false});
+      freshness='unknown_or_stale';
+      await account.getByRole('button',{name:'Refresh profile',exact:true}).click();
+      await expect(page.locator('.phx-home-data-status')).toHaveText('Current data unavailable');
+      await expect(name).toHaveText('');
+      profileStatus=403;
+      await account.getByRole('button',{name:'Refresh profile',exact:true}).click();
+      await expect(account.getByRole('status')).toHaveText('This account has no verified player access.');
+      await expect(name).toHaveText('');
+      profileStatus=200;
+      freshness='fresh';
       await account.getByRole('button',{name:'Sign out',exact:true}).click();
       await expect(page.locator('#phx-r10-name')).toHaveText('');
       assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),key),null);
       await page.reload();await expect(page.locator('#phx-r10-name')).toHaveText('');
       await page.locator('#phx-r8-war-back').click();
       await page.locator('.phx-home-live-login').click();
-      await account.getByLabel('Test account email').fill('fixture@example.invalid');
+      await account.getByLabel(emailLabel).fill('fixture@example.invalid');
       await account.getByLabel('Password',{exact:true}).fill('fixture-wrong');
       await account.getByRole('button',{name:'Sign in',exact:true}).click();
-      await expect(account.getByRole('status')).toHaveText('Could not sign in with that test account.');
+      await expect(account.getByRole('status')).toHaveText(regular ? 'Could not sign in with those credentials.' : 'Could not sign in with that test account.');
+      assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),key),null);
+      await account.getByLabel('Password',{exact:true}).fill('fixture-password-not-saved');
+      await account.getByRole('button',{name:'Sign in',exact:true}).click();
+      await expect(name).toHaveText(longName);
+      refreshStatus=400;
+      await page.evaluate(k=>{const s=JSON.parse(sessionStorage.getItem(k));s.expires_at=1;sessionStorage.setItem(k,JSON.stringify(s));},key);
+      await page.reload();
+      await expect(page.locator('[data-live-status]')).toHaveText('Session expired. Sign in again.');
+      await expect(name).toHaveText('');
       assert.equal(await page.evaluate(k=>sessionStorage.getItem(k),key),null);
       assert.deepEqual(errors,[]);
       console.log('BESTANDEN: '+width+'px · original plaques, long profile and missing alliance, all six routes/back, 74 Outposts and JSON/CSV, session lifecycle (simulated HTTP)');
