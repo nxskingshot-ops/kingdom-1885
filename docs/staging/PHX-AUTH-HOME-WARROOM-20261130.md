@@ -117,3 +117,12 @@ Stand 30.11.2026. Entwicklungsbranch `work/phx-auth-home-warroom-20261130`. Prod
 | HOME · beide Profilplaketten | BESTANDEN | Linke Plakette FaQu, rechte Plakette #1885 · NXS. Die Oberfläche zeigt „Verified live data“. |
 | Reload mit erhaltener Sitzung und Abmeldung auf dem Gerät | NICHT GETESTET | Die Screenshots belegen die beiden angemeldeten Ansichten. Ein tatsächlicher Browser-Reload und eine Abmeldung sind daraus nicht ersichtlich. |
 | Account Intelligence · separate verifizierte Bewertung | NICHT GETESTET | Der gezeigte Stand meldet „Verified account assessment unavailable“. Der eigene Live-Profilabruf ist separat nachgewiesen. |
+
+### Android-Sitzung nach mehr als einer Stunde · 30.11.2026
+
+| Prüfung | Ergebnis | Nachweis |
+|---|---|---|
+| Ursprüngliche reguläre Sitzung erneuert | BESTANDEN | Lesende Prüfung in `auth.sessions`: erstellt um 17:31:47 Uhr MEZ, erneuert um 18:39:43 Uhr MEZ. Im Prüfzeitraum ist keine zweite Sitzung des Pilotkontos sichtbar. |
+| Live-Profil mit erneuerter Sitzung | BESTANDEN | Android-Screenshot gegen 18:39 Uhr zeigt weiterhin das verifizierte FaQu-Profil. Der reguläre Quota-Zähler bestätigt zwei weitere authentifizierte Profilabrufe in der Stunde ab 18:00 Uhr MEZ. |
+| Konkrete Browseraktion „Seite neu laden“ auf Android | NICHT GETESTET | Der Screenshot wurde im Anschluss an die Bitte um einen Reload gesendet. Der Tastendruck selbst ist aus den Belegen nicht bestimmbar. Die Erneuerung der ursprünglichen Sitzung ist serverseitig bestätigt. |
+| Abmeldung auf Android | NICHT GETESTET | Kein Gerätebeleg eingegangen. |
