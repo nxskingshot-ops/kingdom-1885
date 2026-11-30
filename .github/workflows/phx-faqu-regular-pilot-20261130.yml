@@ -1,0 +1,71 @@
+name: PHALANX FaQu regular login pilot
+on:
+  push:
+    branches: [work/phx-auth-home-warroom-20261130]
+    paths:
+      - '.github/workflows/phx-faqu-regular-pilot-20261130.yml'
+permissions:
+  contents: read
+concurrency:
+  group: phx-faqu-regular-pilot
+  cancel-in-progress: false
+jobs:
+  verify-and-publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PILOT_ORIGIN: https://faqu-auth-pilot-20261130.nexus-phalanx-kvk-test.pages.dev
+      PROFILE_ENDPOINT: https://hcjrdofkdkasznywvcxo.supabase.co/functions/v1/phx-war-room-own-profile
+      TRANSFER_STAGE: https://stage-transfer-live-rankings.nexus-phalanx-kvk-test.pages.dev/pylon-ix/transfer-pr42/transfer-scouting-id-stage-20261030.html
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the server gate before publishing
+        run: |
+          set -euo pipefail
+          curl -fsS -D /tmp/pilot-cors.headers -o /dev/null -X OPTIONS -H "Origin: $PILOT_ORIGIN"             -H 'Access-Control-Request-Method: GET' -H 'Access-Control-Request-Headers: authorization,apikey' "$PROFILE_ENDPOINT"
+          tr -d '\r' < /tmp/pilot-cors.headers | grep -Fxi "access-control-allow-origin: $PILOT_ORIGIN"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -H "Origin: $PILOT_ORIGIN" "$PROFILE_ENDPOINT")" = 401
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -X OPTIONS -H 'Origin: https://home-plaque-visual-20261117.nexus-phalanx-kvk-test.pages.dev' -H 'Access-Control-Request-Method: GET' "$PROFILE_ENDPOINT")" = 403
+          curl -fLsS -o /dev/null "$TRANSFER_STAGE"
+      - name: Build the exact regular Auth pilot
+        run: |
+          set -euo pipefail
+          node android-stage/scripts/verify.cjs
+          bash android-stage/scripts/build-home-auth-preview.sh .phx-faqu-pilot regular
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          import shutil
+
+          root = Path('.phx-faqu-pilot')
+          router = root / 'phx-pylon-transfer.js'
+          script = router.read_text()
+          local = "frame.src = './pylon-ix/transfer-pr42/transfer-scouting-id-stage-20261030.html';"
+          assert script.count(local) == 1
+          router.write_text(script.replace(
+              local, "frame.referrerPolicy = 'no-referrer';\n        frame.src = " + repr(os.environ['TRANSFER_STAGE']) + ";"
+          ))
+          shutil.rmtree(root / 'pylon-ix')
+          assert b'data-phx-auth="regular"' in (root / 'index.html').read_bytes()
+          (root / '_headers').write_text('/*\n  X-Robots-Tag: noindex, nofollow\n  Referrer-Policy: no-referrer\n  X-Frame-Options: DENY\n')
+          PY
+          node --check .phx-faqu-pilot/phx-pylon-transfer.js
+          node --test android-stage/scripts/test-war-room-session.cjs integration/war-room-live-profile/handler.test.mjs
+      - name: Deploy only the FaQu pilot branch alias
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy .phx-faqu-pilot --project-name=nexus-phalanx-kvk-test --branch=faqu-auth-pilot-20261130
+      - name: Verify the public pilot assets
+        run: |
+          set -euo pipefail
+          for asset in index.html phx-war-room-live.js phx-war-room-session.js phx-pylon-transfer.js; do
+            for attempt in {1..10}; do
+              if curl -fLsS "$PILOT_ORIGIN/$asset?verify=$GITHUB_SHA" -o /tmp/pilot-asset                 && cmp ".phx-faqu-pilot/$asset" /tmp/pilot-asset; then break; fi
+              test "$attempt" != 10
+              sleep 3
+            done
+          done
