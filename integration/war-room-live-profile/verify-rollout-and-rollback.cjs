@@ -18,7 +18,7 @@ try {
       ('90000000-0000-4000-8000-000000000001',now(),null),
       ('90000000-0000-4000-8000-000000000002',now(),null);
     insert into public.nxs_memberships select id,true,null from auth.users;
-    insert into app_private.phx_access_invites values ('678002',null,null);
+    insert into app_private.phx_access_invites values ('678002',now(),'90000000-0000-4000-8000-000000000002');
   `);
   const baseline=async()=> (await db.query(`select
     (select jsonb_agg(to_jsonb(a) order by id) from auth.users a) as users,
@@ -29,7 +29,7 @@ try {
     to_regclass('app_private.phx_war_room_verified_links')::text as links,
     to_regclass('app_private.phx_war_room_source_quota')::text as quota_table`)).rows;
   const original=await baseline();
-  await db.exec(sql('current-player-link-existing-accounts.sql'));
+  await db.exec(sql('current-player-link-regular-pilot.sql'));
   await db.exec(sql('source-quota.sql'));
   const uid='90000000-0000-4000-8000-000000000001';
   await db.query("insert into app_private.phx_war_room_verified_links values ($1,'678001',now(),'local fixture')",[uid]);
