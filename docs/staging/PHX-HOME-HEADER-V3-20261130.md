@@ -13,7 +13,9 @@ Der Staging-Build `cleanup-v1 v3` ersetzt in der ausgelieferten Grafik nur die z
 | Abgemeldete Anzeige, dynamische Identität und lange/fehlende Werte | BESTANDEN | Dieselbe Browser-Matrix, mit simulierten Profilantworten einschließlich Werteaustausch, leerer Allianz und nicht verfügbaren Daten. |
 | Login, Reload, Sitzungserneuerung und Logout | BESTANDEN | Browser-Matrix mit simulierten HTTP-Antworten. |
 | 74 Outposts, Quadranten, Zoom, Vollbild, JSON und CSV | BESTANDEN | Vorhandene Prüfroutine mit lesend erfasstem öffentlichem Outpost-Stand. Unabhängiger Spielabgleich der Quadranten bleibt offen. |
-| FaQu-Live-Profil in der V3-Vorschau | NICHT GETESTET | Der reguläre Profilendpunkt lehnt den CORS-Preflight der V3-Origin mit HTTP 403 ab. Für V3 wurde kein Backend geändert. |
-| Physisches Android für V3 | NICHT GETESTET | Android-Sichtprüfung des Vorgängers ist dokumentiert. Die Klickwege des Vorgängers auf dem Gerät wurden noch nicht vollständig bestätigt. |
+| FaQu-Live-Profil in der V3-Vorschau | NICHT GETESTET | Persönlicher Test mit FaQu-Konto, Reload und Logout steht aus. |
+| Physisches Android für V3 | BESTANDEN für Layout und Navigation, abgemeldet | Projektverantwortlicher bestätigte beide War-Room-Einstiege mit Rückweg. |
 
-Der [V3-Testalias](https://phx-home-header-v3-20261130.nexus-phalanx-kvk-test.pages.dev/) dient der isolierten Prüfung. Der zugehörige GitHub-Lauf dokumentiert die Bereitstellung. Rückweg ist der vorhandene Cleanup-Commit oder der Staging-Build ohne das optionale Argument `v3`. Der bestehende FaQu-Pilot ist separat.
+Der [V3-Testalias](https://phx-home-header-v3-20261130.nexus-phalanx-kvk-test.pages.dev/) ist für eine separate Prüfung mit regulärer Anmeldung freigegeben. Der reguläre Profil-Endpunkt erlaubt exakt die bisherige Pilot-Origin und diese V3-Origin. JWT-Prüfung, Kontobindung und Datenzugriff bleiben unverändert. Transfer Scouting läuft wie im FaQu-Pilot auf seinem separaten Host. Der zugehörige GitHub-Lauf dokumentiert die Bereitstellung.
+
+Für den Rückweg der Edge Function das zusätzliche Feld `additionalHomePreviewOrigin` aus dem regulären Entrypoint entfernen und den ursprünglichen Handler aus `28aac6e33d006ef10ce22ba08db7d636b374b643` mit aktiver JWT-Prüfung deployen. Für den Frontend-Rückweg die isolierte V3-Bereitstellung aus demselben Commit nutzen.

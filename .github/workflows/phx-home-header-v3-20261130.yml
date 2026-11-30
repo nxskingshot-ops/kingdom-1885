@@ -13,6 +13,8 @@ jobs:
     timeout-minutes: 20
     env:
       PREVIEW_ORIGIN: https://phx-home-header-v3-20261130.nexus-phalanx-kvk-test.pages.dev
+      PROFILE_ENDPOINT: https://hcjrdofkdkasznywvcxo.supabase.co/functions/v1/phx-war-room-own-profile
+      TRANSFER_STAGE: https://stage-transfer-live-rankings.nexus-phalanx-kvk-test.pages.dev/pylon-ix/transfer-pr42/transfer-scouting-id-stage-20261030.html
       NODE_PATH: /tmp/phx-auth-tools/node_modules
       PHX_TEST_OUTPOST_CAPTURE: /tmp/phx-outposts.json
     steps:
@@ -45,19 +47,46 @@ jobs:
           done
           node android-stage/scripts/test-home-session-browser.cjs
           PHX_TEST_URL=http://127.0.0.1:8766 PHX_TEST_BACKEND=regular node android-stage/scripts/test-home-session-browser.cjs
-      - name: Deploy the isolated build to its own Cloudflare preview branch
+      - name: Prepare the authenticated V3 preview
+        run: |
+          set -euo pipefail
+          curl -fsS -D /tmp/phx-v3-cors.headers -o /dev/null -X OPTIONS \
+            -H "Origin: $PREVIEW_ORIGIN" -H 'Access-Control-Request-Method: GET' \
+            -H 'Access-Control-Request-Headers: authorization,apikey' "$PROFILE_ENDPOINT"
+          tr -d '\r' < /tmp/phx-v3-cors.headers | grep -Fxi "access-control-allow-origin: $PREVIEW_ORIGIN"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -H "Origin: $PREVIEW_ORIGIN" "$PROFILE_ENDPOINT")" = 401
+          curl -fLsS -o /dev/null "$TRANSFER_STAGE"
+          cp -a /tmp/phx-header-regular .phx-header-live-preview
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          import shutil
+
+          root = Path('.phx-header-live-preview')
+          router = root / 'phx-pylon-transfer.js'
+          script = router.read_text()
+          local = "frame.src = './pylon-ix/transfer-pr42/transfer-scouting-id-stage-20261030.html';"
+          assert script.count(local) == 1
+          router.write_text(script.replace(
+              local, "frame.referrerPolicy = 'no-referrer';\n        frame.src = " + repr(os.environ['TRANSFER_STAGE']) + ";"
+          ))
+          shutil.rmtree(root / 'pylon-ix')
+          assert b'data-phx-auth="regular"' in (root / 'index.html').read_bytes()
+          (root / '_headers').write_text('/*\n  X-Robots-Tag: noindex, nofollow\n  Referrer-Policy: no-referrer\n  X-Frame-Options: DENY\n')
+          PY
+          node --check .phx-header-live-preview/phx-pylon-transfer.js
+      - name: Deploy to the V3 test alias
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy .phx-header-preview --project-name=nexus-phalanx-kvk-test --branch=phx-home-header-v3-20261130
+          command: pages deploy .phx-header-live-preview --project-name=nexus-phalanx-kvk-test --branch=phx-home-header-v3-20261130
       - name: Verify deployed assets at the HTTPS preview
         run: |
-          for asset in index.html phx-home-header-v3.png phx-home-header-v3.css phx-war-room-live.js phx-war-room-session.js phx-pylon-transfer.js \
-              pylon-ix/transfer-pr42/transfer-scouting-id-stage-20261030.html; do
+          for asset in index.html phx-home-header-v3.png phx-home-header-v3.css phx-war-room-live.js phx-war-room-session.js phx-pylon-transfer.js; do
             for attempt in {1..8}; do
               if curl -fLsS "$PREVIEW_ORIGIN/$asset?build=$GITHUB_SHA" -o /tmp/phx-header-live-asset \
-                && cmp "/tmp/phx-header-live-asset" ".phx-header-preview/$asset"; then
+                && cmp "/tmp/phx-header-live-asset" ".phx-header-live-preview/$asset"; then
                 break
               fi
               test "$attempt" != 8

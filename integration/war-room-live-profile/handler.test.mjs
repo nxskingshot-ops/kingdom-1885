@@ -5,6 +5,7 @@ import { createWarRoomProfileHandler } from './handler.mjs';
 const projectUrl = 'https://fixture.supabase.co';
 const androidOrigin = 'https://localhost';
 const homePreviewOrigin = 'https://home-plaque-visual-20261117.nexus-phalanx-kvk-test.pages.dev';
+const v3Origin = 'https://phx-home-header-v3-20261130.nexus-phalanx-kvk-test.pages.dev';
 const token = 'Bearer fixture-token';
 const playerId = '123456789';
 const capturedAt = '2026-11-16T06:00:00.000Z';
@@ -32,6 +33,24 @@ test('configured HOME and Android preflights allow exactly their own origin with
     assert.equal(response.headers.get('access-control-allow-methods'), 'GET, OPTIONS');
     assert.equal(calls.length, 0);
   }
+});
+
+test('the regular V3 grant adds one exact origin and never grants anonymous data access', async () => {
+  const pilot = 'https://faqu-auth-pilot-20261130.nexus-phalanx-kvk-test.pages.dev';
+  const { handle, calls } = setup({ android: null, webOrigin: pilot, additionalHomePreviewOrigin: v3Origin });
+  for (const origin of [pilot, v3Origin]) {
+    const headers = { Origin: origin };
+    const preflight = await handle(new Request(projectUrl + '/profile', { method: 'OPTIONS', headers }));
+    assert.equal(preflight.status, 204);
+    assert.equal(preflight.headers.get('access-control-allow-origin'), origin);
+    assert.equal((await handle(new Request(projectUrl + '/profile', { headers }))).status, 401);
+  }
+  for (const origin of [androidOrigin, homePreviewOrigin, v3Origin + '.example', v3Origin + ':444']) {
+    const preflight = await handle(new Request(projectUrl + '/profile', { method: 'OPTIONS', headers: { Origin: origin } }));
+    assert.equal(preflight.status, 403);
+    assert.equal(preflight.headers.get('access-control-allow-origin'), null);
+  }
+  assert.equal(calls.length, 0);
 });
 
 test('HOME is denied by default and lookalike origins remain forbidden after configuration', async () => {
@@ -117,11 +136,15 @@ test('HOME preserves approved identity, quota, source matching and freshness che
 });
 const player = { name: 'Fixture', alliance: 'FIX', kingdom: 1885, power: '155000000000000005' };
 
-function setup({ link = Response.json(playerId), source, quota = Response.json(true), mightPulseKey = "fixture-mp-key", webOrigin } = {}) {
+function setup({
+  link = Response.json(playerId), source, quota = Response.json(true), mightPulseKey = "fixture-mp-key",
+  webOrigin, additionalHomePreviewOrigin, android = androidOrigin
+} = {}) {
   source ??= sourceResponse();
   const calls = [];
   const handle = createWarRoomProfileHandler({
-    projectUrl, androidOrigin, homePreviewOrigin: webOrigin, mightPulseKey, publishableKey: 'fixture-key',
+    projectUrl, androidOrigin: android, homePreviewOrigin: webOrigin, additionalHomePreviewOrigin,
+    mightPulseKey, publishableKey: 'fixture-key',
     request(url, options) {
       calls.push([url, options]);
       return Promise.resolve([link, quota, source][calls.length - 1]);
