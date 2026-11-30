@@ -393,3 +393,7 @@ Die Dateinamen beziehen sich auf `data/*.json` im genannten ZIP; ein Eintrag im 
 
 - **BESTANDEN · HOME-Sichtprüfung:** Gerätescreenshot 20:10 Uhr MEZ zeigt den eigenen PYLON-IX-Zugang, die vier vorhandenen Modulkacheln, Sprachwahl und Anmeldestatus. Die fünf entfernten Schnellbuttons fehlen. Die Vorschau zeigt den bestehenden Header und den abgemeldeten Zustand. [HOME-Gerätenachweis](https://chatgpt.com/library?file_id=libfile_31d16cb16a308191a9fae5b43ee8da72&account_id=personal)
 - **Teilnachweis · War Room:** Die Ansicht wurde auf dem Gerät angezeigt. Der HOME-Screenshot folgte auf die Anweisung zur Rücknavigation. Die konkrete Tap-Folge und die weiteren Modulrouten sind durch die Einzelbilder allein nicht vollständig nachgewiesen. Der Versuch mit dem regulären Konto in der isolierten Testvorschau wurde abgewiesen. Die reguläre Live-Abnahme des neuen Builds bleibt offen.
+
+### HOME Header V3 · Staging-Integration
+
+- **IMPLEMENTIERT / TECHNISCH GETESTET** auf `work/phx-home-header-v3-20261130`. Die freigegebene Referenz ist als PNG im Repository archiviert, SHA-256 `957a82ddbe56b80a4475c3638ed779b73e7b3aa32bc382b9c4477a06b8b652b1`. Der Build bereinigt ausschließlich die beiden Beispielbeschriftungen. Die Profilplaketten bleiben dynamisch. Lokale Chromium-Matrix bei 320/393/430 CSS-Pixeln bestanden. Physische Android-Abnahme und echter FaQu-Live-Abruf auf der V3-Origin offen. [Staging-Protokoll und Archiv](https://github.com/nxskingshot-ops/kingdom-1885/blob/28aac6e33d006ef10ce22ba08db7d636b374b643/docs/staging/PHX-HOME-HEADER-V3-20261130.md)
