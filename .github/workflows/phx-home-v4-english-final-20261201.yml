@@ -12,7 +12,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      PREVIEW_ORIGIN: https://phx-home-v4-english-final-20261201.nexus-phalanx-kvk-test.pages.dev
+      # Cloudflare truncates this Pages preview alias to the emitted 28-character label.
+      PREVIEW_ORIGIN: https://phx-home-v4-english-final-20.nexus-phalanx-kvk-test.pages.dev
       PREVIEW_BRANCH: phx-home-v4-english-final-20261201
       TRANSFER_STAGE: https://stage-transfer-live-rankings.nexus-phalanx-kvk-test.pages.dev/pylon-ix/transfer-pr42/transfer-scouting-id-stage-20261030.html
       NODE_PATH: /tmp/phx-v4-tools/node_modules
