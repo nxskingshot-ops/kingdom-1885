@@ -1,0 +1,230 @@
+#phx-r6-home[data-home-layout="v4"] {
+  overflow-x: clip;
+  background: #100e0e url('./home-v4/stone.webp') repeat;
+}
+[data-home-layout="v4"] .phx-queen-scene {
+  object-fit: contain !important;
+}
+[data-home-layout="v4"] .phx-home-nav {
+  position: absolute;
+  width: 0;
+  height: 0;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 0;
+}
+.phx-v4-table {
+  aspect-ratio: 650 / 30;
+  background: url('./home-v4/table-apron.webp') center / 100% auto no-repeat;
+  margin-top: -1px;
+}
+#phx-r6-home[data-home-layout="v4"] .phx-home-accountbar {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px;
+  margin: 4px clamp(4px, 2cqi, 16px) 0;
+  padding: 4px;
+  border: 1px solid #aa7839;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px #e4a34445, 0 3px 8px #000b;
+  background: linear-gradient(#24180e, #0d0a08);
+  font-size: clamp(11px, 2.8cqi, 16px);
+}
+[data-home-layout="v4"] .phx-home-accountbar [hidden],
+.phx-v4-settings [hidden] { display: none !important; }
+[data-home-layout="v4"] .phx-home-accountbar button,
+[data-home-layout="v4"] .phx-home-accountbar select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  box-sizing: border-box;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 2px 4px;
+  border: 1px solid #8a5929;
+  border-radius: 6px;
+  background: linear-gradient(#2f2113, #11100d);
+  color: #ffe4ab;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+[data-home-layout="v4"] #phx-r11-language {
+  padding: 0;
+  background: none;
+}
+[data-home-layout="v4"] #phx-r11-language > span { display: none; }
+[data-home-layout="v4"] .phx-home-pylon-icon {
+  width: clamp(18px, 5cqi, 33px);
+  height: auto;
+  flex: none;
+}
+.phx-v4-gear { font-size: 1.45em; color: #ffc259; }
+.phx-v4-role {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.phx-v4-led {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border: 1px solid #91ff94;
+  border-radius: 50%;
+  background: #14d42d;
+  box-shadow: 0 0 7px #49f958;
+}
+.phx-v4-live {
+  grid-column: 1 / -1;
+  text-align: center;
+  font: 600 clamp(11px, 2.7cqi, 14px)/1.4 system-ui, sans-serif;
+  color: #ecd8b4;
+}
+.phx-v4-live.is-verified { color: #b7efb5; }
+
+#phx-r6-home[data-home-layout="v4"] .phx-home-command {
+  margin: 0;
+  padding: clamp(8px, 2.8cqi, 20px) clamp(6px, 2.8cqi, 20px) max(20px, env(safe-area-inset-bottom));
+}
+#phx-r6-home[data-home-layout="v4"] #phx-home-command-heading {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto clamp(8px, 2.3cqi, 17px);
+  padding: 3px 12px;
+  gap: 4px;
+  box-sizing: border-box;
+  border: 2px double #ffc565;
+  border-radius: 22px 7px;
+  background: linear-gradient(#68421e, #2a180c 54%, #432411);
+  box-shadow: inset 0 0 0 2px #8e5d2f, 0 2px 8px #000c;
+  text-shadow: 0 2px #100905;
+  font-size: clamp(13px, 4.2cqi, 28px);
+  font-weight: 700;
+}
+#phx-r6-home[data-home-layout="v4"] #phx-home-command-heading::before,
+#phx-r6-home[data-home-layout="v4"] #phx-home-command-heading::after {
+  flex: 0 0 clamp(17px, 4.9cqi, 33px);
+  aspect-ratio: 41 / 55;
+  height: auto;
+  background: url('./home-v4/laurel.webp') center / contain no-repeat;
+  mix-blend-mode: screen;
+}
+#phx-r6-home[data-home-layout="v4"] #phx-home-command-heading::after { transform: scaleX(-1); }
+[data-home-layout="v4"] .phx-home-cards {
+  gap: clamp(5px, 1.75cqi, 13px);
+  grid-auto-rows: 1fr;
+}
+#phx-r6-home[data-home-layout="v4"] .phx-home-card {
+  display: grid;
+  grid-template-columns: 29% minmax(0, 1fr);
+  align-items: start;
+  min-height: clamp(108px, 29cqi, 132px);
+  aspect-ratio: auto;
+  border-color: #db9f53;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px #ffd17a62, 0 2px 5px #000a;
+  background: #0c0d0d;
+  isolation: isolate;
+}
+[data-home-layout="v4"] .phx-home-card svg {
+  z-index: -1;
+  height: auto;
+  aspect-ratio: 588 / 180;
+  clip-path: url(#phx-home-card-art);
+}
+.phx-home-card-scene {
+  position: absolute;
+  inset: 0 0 auto 25%;
+  z-index: -1;
+  width: 75%;
+  max-height: 41%;
+  object-fit: cover;
+  mask-image: linear-gradient(black 62%, transparent);
+}
+.phx-home-card-emblem {
+  z-index: -1;
+  align-self: start;
+  width: 100%;
+  max-height: 95%;
+  object-fit: contain;
+  padding: 1px;
+  box-sizing: border-box;
+}
+[data-home-layout="v4"] .phx-home-card-copy {
+  grid-column: 2;
+  position: static;
+  z-index: 0;
+  padding: clamp(35px, 9.5cqi, 57px) 6px 6px 0;
+}
+[data-home-layout="v4"] .phx-home-card-copy strong {
+  font-size: clamp(12px, 3.65cqi, 20px);
+}
+[data-home-layout="v4"] .phx-home-card-copy small,
+.phx-home-pending {
+  font: 500 clamp(10px, 2.85cqi, 14px)/1.15 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.phx-home-pending {
+  display: block;
+  margin-top: 4px;
+  color: #eabe78;
+}
+[data-home-layout="v4"] .phx-home-card-arrow {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 0;
+  line-height: 1;
+  color: #f7cc85;
+}
+[data-home-layout="v4"] button.phx-home-card:hover { border-color: #ffe5ad; }
+
+.phx-v4-settings {
+  box-sizing: border-box;
+  width: min(94vw, 560px);
+  max-height: 90dvh;
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid #c8974d;
+  border-radius: 10px;
+  background: #1c1510;
+  color: #ffe3a8;
+  font-family: system-ui, sans-serif;
+}
+.phx-v4-settings::backdrop { background: #050403cc; }
+.phx-v4-settings > h2 { margin: 0 0 8px; }
+.phx-v4-settings button {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid #9a7037;
+  border-radius: 6px;
+  background: #322415;
+  color: inherit;
+  cursor: pointer;
+}
+.phx-v4-settings input {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid #9a7037;
+  border-radius: 6px;
+  background: #0e0d0c;
+  color: #fff3d4;
+}
+.phx-v4-settings label { display: block; margin-bottom: 8px; }
+.phx-v4-settings dl div {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 8px;
+  margin: 6px 0;
+}
+.phx-v4-settings dd { margin: 0; overflow-wrap: anywhere; }

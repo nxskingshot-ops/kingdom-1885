@@ -15,7 +15,7 @@ case "$home_navigation" in
 esac
 case "$home_header" in
   original) ;;
-  v3) [[ "$home_navigation" == cleanup-v1 ]] || exit 2 ;;
+  v3|v4) [[ "$home_navigation" == cleanup-v1 ]] || exit 2 ;;
   *) exit 2 ;;
 esac
 mkdir "$output_dir"
@@ -44,6 +44,9 @@ PY
 if [[ "$home_navigation" == cleanup-v1 ]]; then
   python3 android-stage/scripts/integrate-home-cleanup-v1.py "$output_dir"
 fi
-if [[ "$home_header" == v3 ]]; then
+if [[ "$home_header" == v3 || "$home_header" == v4 ]]; then
   python3 android-stage/scripts/integrate-home-header-v3.py "$output_dir"
+fi
+if [[ "$home_header" == v4 ]]; then
+  python3 android-stage/scripts/integrate-home-v4.py "$output_dir"
 fi

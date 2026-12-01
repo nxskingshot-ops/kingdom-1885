@@ -1,0 +1,99 @@
+name: PHALANX HOME V4 isolated preview
+on:
+  push:
+    branches: [work/phx-home-v4-english-final-20261201]
+permissions:
+  contents: read
+concurrency:
+  group: phx-home-v4-english-final-20261201
+  cancel-in-progress: false
+jobs:
+  verify-and-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PREVIEW_ORIGIN: https://phx-home-v4-english-final-20261201.nexus-phalanx-kvk-test.pages.dev
+      PREVIEW_BRANCH: phx-home-v4-english-final-20261201
+      TRANSFER_STAGE: https://stage-transfer-live-rankings.nexus-phalanx-kvk-test.pages.dev/pylon-ix/transfer-pr42/transfer-scouting-id-stage-20261030.html
+      NODE_PATH: /tmp/phx-v4-tools/node_modules
+      PHX_TEST_OUTPOST_CAPTURE: /tmp/phx-outposts.json
+      PHX_TEST_EVIDENCE_DIR: /tmp/phx-v4-evidence
+      PHX_TEST_HOME_NAVIGATION: cleanup-v1
+      PHX_TEST_HOME_HEADER: v4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify originals and build V4 with the existing isolated and regular auth configurations
+        run: |
+          command -v convert || (sudo apt-get update && sudo apt-get install -y imagemagick)
+          node android-stage/scripts/verify.cjs
+          sha256sum -c android-stage/artwork/home-v4/assets.sha256
+          bash android-stage/scripts/build-home-auth-preview.sh .phx-v4-regular regular cleanup-v1 v4
+          bash android-stage/scripts/build-home-auth-preview.sh /tmp/phx-v4-isolated isolated cleanup-v1 v4
+      - name: Test HOME, session, navigation and Outposts
+        run: |
+          npm install --no-save --prefix /tmp/phx-v4-tools @playwright/test@1.58.2 @electric-sql/pglite@0.3.15
+          node --test android-stage/scripts/test-war-room-session.cjs integration/war-room-live-profile/handler.test.mjs integration/war-room-live-profile/current-player-link-existing-accounts.test.cjs
+          /tmp/phx-v4-tools/node_modules/.bin/playwright install --with-deps chromium
+          curl -fsS 'https://hcjrdofkdkasznywvcxo.supabase.co/rest/v1/public_outposts_verified_20261002?select=*' -H 'apikey: sb_publishable_hkqBaMme70g2f3wcxvaTKg_FczqkpCh' -o "$PHX_TEST_OUTPOST_CAPTURE"
+          python3 -m http.server 8766 --bind 127.0.0.1 --directory .phx-v4-regular &
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/phx-v4-isolated &
+          for port in 8765 8766; do
+            curl --retry 5 --retry-connrefused -fsS -o /dev/null "http://127.0.0.1:$port/"
+          done
+          node android-stage/scripts/test-home-v4-browser.cjs
+          PHX_TEST_URL=http://127.0.0.1:8766 PHX_TEST_BACKEND=regular node android-stage/scripts/test-home-session-browser.cjs
+          PHX_TEST_EVIDENCE_DIR=/tmp/phx-v4-evidence/isolated node android-stage/scripts/test-home-session-browser.cjs
+      - name: Archive browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phx-home-v4-browser-evidence
+          path: /tmp/phx-v4-evidence/
+          if-no-files-found: ignore
+      - name: Verify target is a preview and preserve the separate Transfer host
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CF_TOKEN" && test -n "$CF_ACCOUNT"
+          curl -fsS --max-time 20 -H "Authorization: Bearer $CF_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects/nexus-phalanx-kvk-test" \
+            | jq -e --arg branch "$PREVIEW_BRANCH" '.success == true and (.result.production_branch | type == "string" and length > 0 and . != $branch)' > /dev/null
+          curl -fLsS -o /dev/null "$TRANSFER_STAGE"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          import shutil
+
+          root = Path('.phx-v4-regular')
+          router = root / 'phx-pylon-transfer.js'
+          script = router.read_text()
+          local = "frame.src = './pylon-ix/transfer-pr42/transfer-scouting-id-stage-20261030.html';"
+          assert script.count(local) == 1
+          router.write_text(script.replace(
+              local, "frame.referrerPolicy = 'no-referrer';\n        frame.src = " + repr(os.environ['TRANSFER_STAGE']) + ";"
+          ))
+          shutil.rmtree(root / 'pylon-ix')
+          assert b'data-phx-auth="regular"' in (root / 'index.html').read_bytes()
+          (root / '_headers').write_text('/*\n  X-Robots-Tag: noindex, nofollow\n  Referrer-Policy: no-referrer\n  X-Frame-Options: DENY\n')
+          PY
+          node --check .phx-v4-regular/phx-pylon-transfer.js
+      - name: Deploy exclusively to the V4 test alias
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy .phx-v4-regular --project-name=nexus-phalanx-kvk-test --branch=phx-home-v4-english-final-20261201
+      - name: Verify deployed assets at the HTTPS preview
+        run: |
+          for file in .phx-v4-regular/{index.html,phx-home-header-v3.png,phx-home-v4.css,phx-home-v4.js,phx-war-room-live.js,phx-pylon-transfer.js,home-v4/*.webp}; do
+            asset=${file#.phx-v4-regular/}
+            curl -fLsS --retry 5 --retry-all-errors "$PREVIEW_ORIGIN/$asset?build=$GITHUB_SHA" -o /tmp/phx-deployed
+            cmp /tmp/phx-deployed "$file"
+          done
