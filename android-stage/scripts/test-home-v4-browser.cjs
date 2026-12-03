@@ -7,6 +7,7 @@ const fs = require('node:fs/promises');
 const base = process.env.PHX_TEST_URL || 'http://127.0.0.1:8766';
 const executablePath = process.env.PHX_CHROMIUM_EXECUTABLE;
 const evidence = process.env.PHX_TEST_EVIDENCE_DIR || '/tmp/phx-home-v4-evidence';
+const royal = process.env.PHX_TEST_HOME_HEADER === 'v41';
 const order = ['kvk', 'territory', 'transfer', 'alliance', 'kingdom', 'player', 'battle', 'development'];
 
 async function run() {
@@ -21,7 +22,16 @@ async function run() {
       await page.goto(base);
       const home = page.locator('#phx-r6-home');
       const cards = home.locator('.phx-home-card');
-      const language = home.locator('#phx-r11-language-select');
+      const language = page.locator('#phx-r11-language-select');
+      const settingsTrigger = home.locator('.phx-v4-settings-trigger');
+      const closeSettings = page.locator('.phx-v4-close');
+      if (royal) {
+        await expect(home.locator('#phx-r11-language-select')).toHaveCount(0);
+        await expect(page.locator('body > footer')).toHaveCount(0);
+        await expect(page.getByText('PHX-HOME-V4.1-ROYAL-OBSIDIAN')).toBeHidden();
+        await settingsTrigger.click();
+        await expect(page.getByText('PHX-HOME-V4.1-ROYAL-OBSIDIAN')).toBeVisible();
+      }
       await expect(language).toHaveValue('en');
       await expect(home).toHaveAttribute('lang', 'en');
       await expect(home.getByText('Role unverified', { exact: true })).toBeVisible();
@@ -29,7 +39,7 @@ async function run() {
       assert.deepEqual(await cards.evaluateAll(nodes => nodes.map(node => node.dataset.homeCard)), order);
       await expect(cards.locator('svg')).toHaveCount(4);
       await expect(cards.locator('img')).toHaveCount(8);
-      await expect(home.getByText('Integration pending', { exact: true })).toHaveCount(6);
+      await expect(home.getByText('Integration pending', { exact: true })).toHaveCount(royal ? 3 : 6);
       await expect(home.locator('.phx-queen-scene')).toHaveJSProperty('naturalWidth', 1635);
       await expect(home.locator('.phx-queen-scene')).toHaveJSProperty('naturalHeight', 962);
       for (const locale of ['en', 'de', 'fr']) {
@@ -64,13 +74,15 @@ async function run() {
         assert.deepEqual(sizing.clipping, [], width + ' ' + locale);
       }
       await expect(home.getByText('Centre de commandement', { exact: true })).toBeVisible();
-      await home.getByRole('button', { name: 'Paramètres', exact: true }).click();
+      if (!royal) await home.getByRole('button', { name: 'Paramètres', exact: true }).click();
       const settings = page.getByRole('dialog', { name: 'Paramètres' });
       await expect(settings.getByLabel('Mot de passe', { exact: true })).toBeVisible();
       await settings.getByRole('button', { name: 'Fermer' }).click();
       await page.reload();
       await expect(language).toHaveValue('fr');
+      if (royal) await settingsTrigger.click();
       await language.selectOption('en');
+      if (royal) await closeSettings.click();
       await page.screenshot({ path: evidence + '/home-v4-' + width + '.png' });
       await home.locator('.phx-home-command').screenshot({ path: evidence + '/command-v4-' + width + '.png' });
       for (const button of await home.locator('button:visible,select:visible').all()) {

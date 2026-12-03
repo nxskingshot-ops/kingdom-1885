@@ -7,7 +7,8 @@ const accountName='Fixture Étoile';
 const longName='Aurelia Nachtwache';
 const regular=process.env.PHX_TEST_BACKEND==='regular';
 const cleanup=process.env.PHX_TEST_HOME_NAVIGATION==='cleanup-v1';
-const homeV4=process.env.PHX_TEST_HOME_HEADER==='v4';
+const homeV41=process.env.PHX_TEST_HOME_HEADER==='v41';
+const homeV4=homeV41 || process.env.PHX_TEST_HOME_HEADER==='v4';
 const headerV3=homeV4 || process.env.PHX_TEST_HOME_HEADER==='v3';
 const evidenceDir=process.env.PHX_TEST_EVIDENCE_DIR || '/tmp/phx-home-session-evidence';
 const projectRef=regular ? 'hcjrdofkdkasznywvcxo' : 'yuyvmbdybwpwpqsipfjt';
@@ -113,15 +114,22 @@ const emailLabel=regular ? 'PHALANX email' : 'Test account email';
         cleanup ? ['pylon'] : ['top','war','command','territory','reports','pylon']);
       assert.equal(await page.locator('#phx-r6-home .phx-live-account').count(),0);
       assert.equal(await page.locator('.phx-home-card').count(),homeV4 ? 8 : 4);
-      const emblem=await page.locator('.phx-home-pylon-icon image').getAttribute('href');
-      assert.equal(emblem,await page.locator('#phx-pylon-modal img').getAttribute('src'));
-      await expect(page.locator('.phx-home-accountbar #phx-r11-language-select')).toBeVisible();
+      if (homeV41) {
+        await expect(nav.locator('img.phx-v41-pylon-icon')).toHaveJSProperty('naturalWidth',180);
+        await expect(nav.locator('#phx-r11-language-select')).toHaveCount(0);
+        await nav.locator('.phx-v4-settings-trigger').click();
+      } else {
+        const emblem=await page.locator('.phx-home-pylon-icon image').getAttribute('href');
+        assert.equal(emblem,await page.locator('#phx-pylon-modal img').getAttribute('src'));
+        await expect(page.locator('.phx-home-accountbar #phx-r11-language-select')).toBeVisible();
+      }
       const language=page.locator('#phx-r11-language-select');
       await language.selectOption('en');
       await expect(page.locator('[data-home-card="kvk"]')).toContainText('KvK Preparation');
       await language.selectOption('fr');
       await expect(page.locator('[data-home-card="kvk"]')).toContainText('Préparation KvK');
       await language.selectOption(homeV4 ? 'en' : 'de');
+      if (homeV41) await page.locator('.phx-v4-close').click();
       const openAccount = async () => {
         await page.locator(homeV4 ? '.phx-v4-settings-trigger' : '.phx-home-live-login').click();
         if (homeV4) await expect(page.getByRole('dialog',{name:'Settings'})).toBeVisible();

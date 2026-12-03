@@ -1,0 +1,118 @@
+name: PHALANX HOME V4.1 Royal Obsidian preview
+on:
+  push:
+    branches: [work/phx-home-v41-royal-obsidian-20261203]
+permissions:
+  contents: read
+concurrency:
+  group: phx-home-v4-english-final-20261201
+  cancel-in-progress: false
+jobs:
+  verify-and-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      # Cloudflare truncates this Pages preview alias to the emitted 28-character label.
+      PREVIEW_ORIGIN: https://phx-home-v4-english-final-20.nexus-phalanx-kvk-test.pages.dev
+      PREVIEW_BRANCH: phx-home-v4-english-final-20261201
+      PROFILE_ENDPOINT: https://hcjrdofkdkasznywvcxo.supabase.co/functions/v1/phx-war-room-own-profile
+      TRANSFER_STAGE: https://stage-transfer-live-rankings.nexus-phalanx-kvk-test.pages.dev/pylon-ix/transfer-pr42/transfer-scouting-id-stage-20261030.html
+      NODE_PATH: /tmp/phx-v4-tools/node_modules
+      PHX_TEST_OUTPOST_CAPTURE: /tmp/phx-outposts.json
+      PHX_TEST_EVIDENCE_DIR: /tmp/phx-v4-evidence
+      PHX_TEST_HOME_NAVIGATION: cleanup-v1
+      PHX_TEST_HOME_HEADER: v41
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify original artwork and build V4.1 plus the existing V4 baseline
+        run: |
+          command -v convert || (sudo apt-get update && sudo apt-get install -y imagemagick)
+          node android-stage/scripts/verify.cjs
+          sha256sum -c android-stage/artwork/home-v4/assets.sha256
+          sha256sum -c docs/project-control/freezes/royal-obsidian-v1.0/SHA256SUMS
+          bash android-stage/scripts/build-home-auth-preview.sh .phx-v4-regular regular cleanup-v1 v4
+          bash android-stage/scripts/build-home-auth-preview.sh .phx-v41-regular regular cleanup-v1 v41
+          bash android-stage/scripts/build-home-auth-preview.sh /tmp/phx-v4-isolated isolated cleanup-v1 v41
+      - name: Test HOME, session, navigation and Outposts
+        run: |
+          npm install --no-save --prefix /tmp/phx-v4-tools @playwright/test@1.58.2 @electric-sql/pglite@0.3.15
+          node --test android-stage/scripts/test-war-room-session.cjs integration/war-room-live-profile/handler.test.mjs integration/war-room-live-profile/current-player-link-existing-accounts.test.cjs
+          /tmp/phx-v4-tools/node_modules/.bin/playwright install --with-deps chromium
+          curl -fsS 'https://hcjrdofkdkasznywvcxo.supabase.co/rest/v1/public_outposts_verified_20261002?select=*' -H 'apikey: sb_publishable_hkqBaMme70g2f3wcxvaTKg_FczqkpCh' -o "$PHX_TEST_OUTPOST_CAPTURE"
+          python3 -m http.server 8766 --bind 127.0.0.1 --directory .phx-v41-regular &
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/phx-v4-isolated &
+          for port in 8765 8766; do
+            curl --retry 5 --retry-connrefused -fsS -o /dev/null "http://127.0.0.1:$port/"
+          done
+          node android-stage/scripts/test-home-v4-browser.cjs
+          node android-stage/scripts/test-home-v41-startup.cjs
+          PHX_TEST_URL=http://127.0.0.1:8766 PHX_TEST_BACKEND=regular node android-stage/scripts/test-home-session-browser.cjs
+          PHX_TEST_EVIDENCE_DIR=/tmp/phx-v4-evidence/isolated node android-stage/scripts/test-home-session-browser.cjs
+      - name: Archive browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phx-home-v41-browser-evidence
+          path: /tmp/phx-v4-evidence/
+          if-no-files-found: ignore
+      - name: Verify the preview origin and package V4.1 under /royal-obsidian/
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CF_TOKEN" && test -n "$CF_ACCOUNT"
+          curl -fsS --max-time 20 -H "Authorization: Bearer $CF_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects/nexus-phalanx-kvk-test" \
+            | jq -e --arg branch "$PREVIEW_BRANCH" '.success == true and (.result.production_branch | type == "string" and length > 0 and . != $branch)' > /dev/null
+          curl -fLsS -o /dev/null "$TRANSFER_STAGE"
+          curl -fsS -D /tmp/phx-profile-cors -o /dev/null -X OPTIONS \
+            -H "Origin: $PREVIEW_ORIGIN" -H 'Access-Control-Request-Method: GET' \
+            -H 'Access-Control-Request-Headers: apikey,authorization' "$PROFILE_ENDPOINT"
+          tr -d '\r' < /tmp/phx-profile-cors | grep -Fxi "access-control-allow-origin: $PREVIEW_ORIGIN"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -H "Origin: $PREVIEW_ORIGIN" "$PROFILE_ENDPOINT")" = 401
+          python3 - <<'PYTHON'
+          import os
+          from pathlib import Path
+          import shutil
+
+          baseline = Path('.phx-v4-regular')
+          candidate = Path('.phx-v41-regular')
+          for root in (baseline, candidate):
+              router = root / 'phx-pylon-transfer.js'
+              script = router.read_text()
+              local = "frame.src = './pylon-ix/transfer-pr42/transfer-scouting-id-stage-20261030.html';"
+              assert script.count(local) == 1
+              router.write_text(script.replace(
+                  local, "frame.referrerPolicy = 'no-referrer';\n        frame.src = " + repr(os.environ['TRANSFER_STAGE']) + ";"
+              ))
+              shutil.rmtree(root / 'pylon-ix')
+              assert b'data-phx-auth="regular"' in (root / 'index.html').read_bytes()
+
+          shutil.copytree(candidate, baseline / 'royal-obsidian')
+          (baseline / '_headers').write_text('/*\n  X-Robots-Tag: noindex, nofollow\n  Referrer-Policy: no-referrer\n  X-Frame-Options: DENY\n')
+          PYTHON
+          while IFS= read -r -d '' file; do
+            asset=${file#.phx-v4-regular/}
+            curl -fLsS "$PREVIEW_ORIGIN/$asset" -o /tmp/phx-existing
+            cmp /tmp/phx-existing "$file"
+          done < <(find .phx-v4-regular -path .phx-v4-regular/royal-obsidian -prune -o \
+            -type f ! -name _headers -print0)
+      - name: Deploy to the existing isolated V4 alias
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy .phx-v4-regular --project-name=nexus-phalanx-kvk-test --branch=phx-home-v4-english-final-20261201
+      - name: Verify deployed assets at the HTTPS preview
+        run: |
+          for file in .phx-v4-regular/index.html .phx-v4-regular/royal-obsidian/{index.html,phx-home-header-v3.png,phx-home-v4.js,phx-home-v41.css,phx-war-room-live.js,phx-pylon-transfer.js,home-v41/*.webp,preview/*.html,src/*.js}; do
+            asset=${file#.phx-v4-regular/}
+            curl -fLsS --retry 5 --retry-all-errors "$PREVIEW_ORIGIN/$asset?build=$GITHUB_SHA" -o /tmp/phx-deployed
+            cmp /tmp/phx-deployed "$file"
+          done
