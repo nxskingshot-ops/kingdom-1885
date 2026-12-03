@@ -31,3 +31,24 @@ Arbeitsstand vom 03.12.2026 auf dem isolierten Branch `work/phx-home-v41-royal-o
 - **BESTANDEN:** 27 bestehende automatisierte Tests für Session, den isolierten PostgreSQL-Identitätsresolver und den Profil-Handler. Vollständige produktionsnahe Rechteprüfung mit echten autorisierten Konten, GOD MODE und produktiver RLS bleibt offen.
 
 [Testworkflow](https://github.com/nxskingshot-ops/kingdom-1885/actions/workflows/phx-home-v41-royal-obsidian-20261203.yml).
+
+## Testmatrix für V4.1
+
+| Pflichtprüfung | Status und Nachweis |
+|---|---|
+| Originalheader und Kommandotisch | **BESTANDEN**. Generierte Header-PNG und Tischblende sind bytegleich mit V4. PYLON-Zuschnitt aus hashgeprüftem Original. |
+| Layout und Touchflächen | **BESTANDEN**. Chromium 320, 360, 393, 430, 768 und 1440 CSS-Pixel. Physisches Android: **NICHT GETESTET**. |
+| EN, DE, FR, Settings, Sprache nach Reload | **BESTANDEN** im Browser. Versionscode und Sprachauswahl nur im Settings-Dialog. |
+| BUG-001: App-HOME, War Room, Territory und Reports beim initialen Parsen und Reload | **BESTANDEN**. Erfasst den Zustand, bevor der weiter unten stehende HOME-Router ausgeführt wird. |
+| Login, Logout, Reload und Spielerdaten | **BESTANDEN** im Browser mit simulierten HTTP-Antworten. FaQu-Anmeldung und zugehöriger Live-Datensatz in V4.1: **NICHT GETESTET**. |
+| Rollen und LED | **BESTANDEN** mit simulierten HTTP-Antworten. Tatsächliche Berechtigungen aller Rollen und GOD MODE in V4.1: **NICHT GETESTET**. |
+| War Room, PYLON IX, Transfer und Rückwege | **BESTANDEN** für beide War-Room- und Transfer-Einstiege im Browser. Geschützter Transfer-Datenzugriff: **NICHT GETESTET**. |
+| Territory, Outpost Map, Reports und HOME | **BESTANDEN** im Browser. Der Reports-Button bleibt über der festen Modulleiste erreichbar. Das Layout und der Inhalt des geschützten Territory-Screens bleiben erhalten. |
+| 74 Outposts, vier Quadranten, Filter, Zoom, Vollbild und JSON-/CSV-Export | **BESTANDEN** mit aktuell lesend abgerufenen 74 Datensätzen. Beide Exporte enthalten 74 Einträge. Physischer Pinch-Zoom und Abgleich mit der Ingame-Karte: **NICHT GETESTET**. |
+| Kingdom Scout, Battle Operations, Development Center | **BESTANDEN** für die jeweiligen Einstiege und Browser-Rückkehr. Launcher, zwei bestehende Rechnerfunktionen und HTTP 200 für Scout geprüft. Beim historischen Shard Calculator wurde der Syntaxfehler im generierten Preview-Exemplar korrigiert, sodass der bestehende Rechner wieder läuft. Reale Scout-Rankings und fachliche Abnahme der Rechner bleiben **NICHT GETESTET**. |
+| KvK Preparation, Alliance Comparison, Player Intelligence | **NICHT GETESTET**. Aktueller funktionsfähiger Anschluss offen. |
+| Sicherheitsregression | **BESTANDEN** für die 27 ausgeführten Tests gegen Sessions, die Spieler-ID-Bindung und den Handler. End-to-End-Abnahme mit realen Rollen und die GOD-MODE-Abnahme **NICHT GETESTET**. |
+| Git-Sicherung, Git-Integrität und Git-Restore | **BESTANDEN**. Supabase-/Edge-Restore einer aktuellen Sicherung: **NICHT GETESTET**. |
+| Isolierte HTTPS-Testversion | Auslieferungsnachweis und Bytevergleich im Testworkflow. Physische Android-Abnahme ist separat erforderlich. |
+
+Der [erste Actions-Lauf](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/47133326727) stoppte vor Veröffentlichung. Die Folgekorrektur beseitigt die Überdeckung in Reports und den ursprünglichen Syntaxfehler im vorhandenen Shard Calculator.

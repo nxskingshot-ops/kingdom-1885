@@ -105,6 +105,8 @@ html[data-phx-surface="home"] #phx-r6-home {
 .phx-v41-version { overflow-wrap: anywhere; }
 
 /* Keep the existing Reports return button above the fixed module controls. */
-body[data-view="report"] main #report {
-  padding-bottom: calc(90px + env(safe-area-inset-bottom)) !important;
+body[data-view="report"] > main::after {
+  content: "";
+  display: block;
+  height: calc(90px + env(safe-area-inset-bottom));
 }

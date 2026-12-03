@@ -81,7 +81,16 @@ def integrate(root):
     for key, filename in TOOLS.items():
         html = add_module_link(html, key, f'./preview/{filename}', 'battleTool' if key == 'battle' else 'developmentTool')
         (root / 'preview').mkdir(exist_ok=True)
-        shutil.copyfile(REPO / 'preview' / filename, root / 'preview' / filename)
+        source = REPO / 'preview' / filename
+        destination = root / 'preview' / filename
+        if key == 'development':
+            # Fix the existing calculator's parse error only in the preview copy.
+            calculator = replace_once(source.read_text(encoding='utf-8'),
+                                      "Number(document.querySelector('#target').value,k=",
+                                      "Number(document.querySelector('#target').value),k=")
+            destination.write_text(calculator, encoding='utf-8')
+        else:
+            shutil.copyfile(source, destination)
     (root / 'src').mkdir(exist_ok=True)
     shutil.copyfile(REPO / 'src/phalanx-robust-engine-v1.js', root / 'src/phalanx-robust-engine-v1.js')
 
