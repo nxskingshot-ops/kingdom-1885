@@ -73,3 +73,7 @@ BESTANDEN: real Supabase Auth recovery email → isolated test SMTP → new-tab 
 ```
 
 **HTTPS-STATUS.** Der direkte Testlogin bleibt erreichbar. Der ausgelieferte Reset-Callback ist weiterhin deaktiviert. Für die Aktivierung muss Supabase die genaue Rückleitung auf `https://phx-home-v4-english-final-20.nexus-phalanx-kvk-test.pages.dev/auth-v2/login/` nachweislich erlauben. Die Cloud-Konfiguration, Testbereitstellung und realen Konten wurden bei der Nachprüfung nicht geändert. FaQu auf einem physischen Android-Gerät bleibt offen.
+
+## Bestätigung der HTTPS-Rückleitung durch den Projektverantwortlichen
+
+Am 06.12.2026 bestätigte das Supabase-Dashboard das Hinzufügen des fünften Eintrags. Der Projektverantwortliche hat damit die exakte Rückleitung auf `https://phx-home-v4-english-final-20.nexus-phalanx-kvk-test.pages.dev/auth-v2/login/` für diese Vorschau belegt. Der Workflow übernimmt bei HTTP 403 für den Konfigurations-Leseaufruf ausschließlich diese bestätigte Adresse. Bei erfolgreichem API-Zugriff entscheidet weiterhin die gelesene Konfiguration. Eine abweichende manuelle Adresse oder eine andere Origin wird abgelehnt. Die Bereitstellung prüft die alte V4-/V4.1-Fassung vorab und die Sichtbarkeit des Reset-Buttons im ausgelieferten HTTPS-Login anschließend im Browser.

@@ -1,9 +1,9 @@
 """Package AUTH V2 with the two byte-verified existing Pages test surfaces."""
+import argparse
 import json
 import os
 from pathlib import Path
 import shutil
-import sys
 from urllib.parse import urlparse
 
 
@@ -33,19 +33,36 @@ def configure_recovery(path, login, config):
     if not allowed or config.get('external_email_enabled') is False:
         print('Recovery redirect remains disabled. No authorized HTTPS callback was verified.')
         return
-    js = path.read_text(encoding='utf-8')
-    assert js.count("recoveryRedirect: ''") == 1
-    path.write_text(js.replace("recoveryRedirect: ''", 'recoveryRedirect: ' + json.dumps(login)), encoding='utf-8')
+    enable_recovery(path, login)
     print('Recovery redirect matches the read-only Supabase Auth configuration.')
 
 
-baseline, legacy, candidate = map(Path, sys.argv[1:4])
+def enable_recovery(path, login):
+    js = path.read_text(encoding='utf-8')
+    assert js.count("recoveryRedirect: ''") == 1
+    path.write_text(js.replace("recoveryRedirect: ''", 'recoveryRedirect: ' + json.dumps(login)), encoding='utf-8')
+
+
+parser = argparse.ArgumentParser(description=__doc__)
+for name in ('baseline', 'legacy', 'candidate'):
+    parser.add_argument(name, type=Path)
+verification = parser.add_mutually_exclusive_group()
+verification.add_argument('--auth-config', type=Path)
+verification.add_argument('--dashboard-confirmed-redirect')
+args = parser.parse_args()
+baseline, legacy, candidate = args.baseline, args.legacy, args.candidate
 for root in (baseline, legacy, candidate):
     configure_transfer(root, os.environ['TRANSFER_STAGE'])
-if len(sys.argv) > 4:
-    with Path(sys.argv[4]).open() as config_file:
-        configure_recovery(candidate / 'phx-auth-config.js',
-                           os.environ['PREVIEW_ORIGIN'] + '/auth-v2/login/', json.load(config_file))
+login = os.environ['PREVIEW_ORIGIN'] + '/auth-v2/login/'
+auth_config = candidate / 'phx-auth-config.js'
+if args.auth_config:
+    with args.auth_config.open(encoding='utf-8') as config_file:
+        configure_recovery(auth_config, login, json.load(config_file))
+elif args.dashboard_confirmed_redirect:
+    if args.dashboard_confirmed_redirect != login or urlparse(login).scheme != 'https':
+        parser.error('The dashboard-confirmed redirect must exactly match the HTTPS preview login.')
+    enable_recovery(auth_config, login)
+    print('Recovery enabled for the exact HTTPS URL confirmed in the Supabase Dashboard.')
 
 shutil.copytree(legacy, baseline / 'royal-obsidian')
 shutil.copytree(candidate, baseline / 'auth-v2')
