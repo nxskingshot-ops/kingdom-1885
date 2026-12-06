@@ -85,3 +85,7 @@ Am 06.12.2026 bestätigte das Supabase-Dashboard das Hinzufügen des fünften Ei
 **HOME MIT ECHTEM KONTO SICHTBAR.** Der vom Projektverantwortlichen eingereichte Android-Screenshot (10:18 Uhr MEZ) zeigt HOME mit `FaQu`, `#1885 · NXS`, `ADMINISTRATOR` mit grüner LED und `Verified live data`. Die Adresszeile ist gekürzt. **Offen laut diesem Nachweis:** vollständiger URL-Pfad und Anmeldeablauf, Reload, Logout, Passwort-E-Mail und Passwortwechsel mit FaQu sowie die Prüfung von GOD MODE mit den tatsächlichen Rollen.
 
 **ANDROID-RELOAD VOM PROJEKTVERANTWORTLICHEN BESTÄTIGT.** Nach der Aufforderung, dieselbe Seite neu zu laden und FaQu sowie den grünen Live-Datenstatus zu prüfen, bestätigte der Projektverantwortliche im Chat „Passt“. Der vorherige Screenshot belegt HOME vor dem Reload. Passwort-Recovery mit FaQu und Live-GOD-MODE-Abnahme bleiben offen.
+
+## Offene HOME-Darstellung auf Android
+
+Vergleich des Android-Screenshots mit der freigegebenen Royal-Obsidian-Variante C: Bei den oberen Kacheln entsteht durch den L-förmigen SVG-Ausschnitt eine sichtbare Bildkante. Bei den neueren Kacheln (beispielsweise Kingdom Scout und Player Intelligence) bilden Emblem und Szene zwei sichtbar getrennte Bilder. Das Festungstor endet waagerecht hinter dem Command-Center-Schild. Die Statuszeile belegt in der Steuerleiste die ganze Breite, während sie in der Vorlage mittig unter der Rolle steht. Der Projektverantwortliche hat weitere Designfehler gemeldet. Die konkrete Korrektur des HOME-Layouts ist getrennt von der AUTH-Abnahme zu klären.
