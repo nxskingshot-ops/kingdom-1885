@@ -185,6 +185,48 @@ async function loginLayout(browser) {
   console.log('BESTANDEN: Login keyboard order and layout at 320, 393, 768 and 1440 CSS pixels.');
 }
 
+async function homeVisualLayout(browser) {
+  for (const width of [320, 393, 768, 1440]) {
+    const { context } = await fixture(browser, {
+      viewport: { width, height: 900 }, isMobile: width <= 393, hasTouch: width <= 393
+    });
+    try {
+      const page = await context.newPage();
+      await page.goto(entry);
+      await signIn(page);
+      const cards = page.locator('#phx-r6-home .phx-home-card');
+      const heading = page.locator('.phx-home-gate #phx-home-command-heading');
+      const settings = page.locator('.phx-v4-settings-trigger');
+      for (const [locale, title] of [['de', 'Kommandozentrale'], ['fr', 'Centre de commandement'], ['en', 'Command Center']]) {
+        await settings.click();
+        await page.locator('#phx-r11-language-select').selectOption(locale);
+        await page.locator('.phx-v4-close').click();
+        await expect(heading).toHaveText(title);
+        await expect(cards).toHaveCount(8);
+        const geometry = await cards.evaluateAll(elements => ({
+          heights: elements.map(card => card.getBoundingClientRect().height),
+          clipped: elements.flatMap(card => {
+            const bounds = card.getBoundingClientRect();
+            const copy = card.querySelector('.phx-home-card-copy').getBoundingClientRect();
+            return copy.left < bounds.left || copy.right > bounds.right || copy.bottom > bounds.bottom
+              ? [card.dataset.homeCard] : [];
+          })
+        }));
+        assert.ok(Math.max(...geometry.heights) - Math.min(...geometry.heights) < 1);
+        assert.deepEqual(geometry.clipped, []);
+        const accountBar = page.locator('.phx-home-accountbar');
+        const role = await accountBar.locator('.phx-v4-role').boundingBox();
+        const status = await accountBar.locator('.phx-v4-live').boundingBox();
+        assert.ok(Math.abs(role.x - status.x) <= 1 && Math.abs(role.width - status.width) <= 1);
+        assert.ok(status.y >= role.y);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+      }
+      if (width === 393) await page.screenshot({ path: evidence + '/home-royal-obsidian-393.png', fullPage: true });
+    } finally { await context.close(); }
+  }
+  console.log('BESTANDEN: HOME banner geometry, artwork heading and control bar at four widths in EN/DE/FR.');
+}
+
 async function temporarySession(browser) {
   const { context, api, outposts } = await fixture(browser, {
     viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true
@@ -350,6 +392,7 @@ async function run() {
   const browser = await chromium.launch(executablePath ? { executablePath } : {});
   try {
     await loginLayout(browser);
+    await homeVisualLayout(browser);
     await temporarySession(browser);
     await profileRejection(browser);
     await rememberedSession(browser);

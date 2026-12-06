@@ -1,0 +1,140 @@
+/* Royal Obsidian artwork and framing for the AUTH V2 HOME build. */
+[data-home-layout="v4"] .phx-v4-table {
+  position: relative;
+  margin-top: clamp(-10px, -1.35cqi, -4px);
+}
+
+#phx-r6-home[data-home-layout="v4"] .phx-home-accountbar {
+  grid-template-areas: "pylon role settings" "pylon status settings";
+  gap: 0 clamp(3px, 1cqi, 8px);
+  margin-top: 0;
+  border-radius: 10px 5px;
+  corner-shape: bevel;
+  background: linear-gradient(160deg, #253749, var(--phx-obsidian) 70%);
+  box-shadow: inset 0 0 0 1px #b58c4866, 0 2px 6px #000b;
+}
+[data-home-layout="v4"] .phx-home-accountbar button {
+  border-radius: 8px 4px;
+  corner-shape: bevel;
+  box-shadow: inset 0 0 0 1px #b58c4833;
+}
+[data-home-layout="v4"] .phx-home-accountbar [data-home-action="pylon"] { grid-area: pylon; }
+[data-home-layout="v4"] .phx-v4-role {
+  grid-area: role;
+  align-self: end;
+}
+[data-home-layout="v4"] .phx-v4-settings-trigger {
+  grid-area: settings;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.05;
+}
+[data-home-layout="v4"] .phx-v4-live {
+  grid-area: status;
+  align-self: start;
+  font-size: clamp(9px, 2.45cqi, 13px);
+}
+
+#phx-r6-home[data-home-layout="v4"] .phx-home-command {
+  background: none;
+  padding-top: 0;
+}
+.phx-home-gate {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 500 / 140;
+  max-width: 860px;
+  margin: 0 auto clamp(4px, 1.1cqi, 10px);
+  background: radial-gradient(ellipse at 50% 57%, #192b3b, #0d141b 70%);
+}
+.phx-home-gate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url('./home-v41/command-gate-full.webp') center / 100% 100% no-repeat;
+  mask-image: linear-gradient(#000 90%, transparent);
+}
+#phx-r6-home[data-home-layout="v4"] .phx-home-gate #phx-home-command-heading {
+  position: absolute;
+  top: 48%;
+  left: 19%;
+  width: 62%;
+  height: 23%;
+  margin: 0;
+  padding: 0 3px;
+  justify-content: center;
+  text-align: center;
+  font-size: clamp(11px, 4.1cqi, 28px);
+  line-height: 1.03;
+  color: #f1e3c5;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+#phx-r6-home[data-home-layout="v4"] .phx-home-gate #phx-home-command-heading::before,
+#phx-r6-home[data-home-layout="v4"] .phx-home-gate #phx-home-command-heading::after {
+  content: none;
+}
+
+#phx-r6-home[data-home-layout="v4"] .phx-home-card {
+  min-height: clamp(66px, 21cqi, 116px);
+  align-items: center;
+  border-radius: 8px 5px;
+  corner-shape: bevel;
+  border-color: #9c7248;
+  background: linear-gradient(145deg, #243749 0%, var(--phx-obsidian) 78%);
+  box-shadow: inset 0 0 0 1px #b58c4860, inset 0 0 12px #08080bae, 0 2px 5px #000a;
+}
+[data-home-layout="v4"] .phx-home-card svg {
+  mask-image: linear-gradient(90deg, #000 19%, transparent 27%), linear-gradient(#000 24%, transparent 52%);
+}
+[data-home-layout="v4"] [data-home-card="transfer"] svg {
+  mask-image: linear-gradient(90deg, transparent 26%, #000 45%), linear-gradient(#000 24%, transparent 52%);
+  mask-composite: intersect;
+}
+[data-home-layout="v4"] [data-home-card="transfer"]::before {
+  content: "";
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
+  aspect-ratio: 1;
+  background: url('./home-v41/transfer-helmet.webp') center / contain no-repeat;
+  mask-image: radial-gradient(ellipse closest-side, #000 70%, transparent);
+}
+[data-home-layout="v4"] .phx-home-card-scene {
+  inset: 0 0 0 16%;
+  width: 84%;
+  height: 100%;
+  max-height: none;
+  opacity: .7;
+  mask-image: radial-gradient(ellipse at 78% 12%, #000 12%, transparent 85%);
+}
+[data-home-layout="v4"] .phx-home-card-emblem {
+  width: 96%;
+  padding: 0;
+  mask-image: radial-gradient(ellipse closest-side, #000 73%, transparent);
+}
+[data-home-layout="v4"] .phx-home-card-copy {
+  grid-row: 1;
+  padding: 4px 5px 5px 2px;
+}
+[data-home-layout="v4"] .phx-home-card-copy strong {
+  font-size: clamp(11px, 3.42cqi, 19px);
+}
+[data-home-layout="v4"] .phx-home-card-copy small,
+[data-home-layout="v4"] .phx-home-pending {
+  font-size: clamp(9px, 2.45cqi, 13px);
+}
+[data-home-layout="v4"] .phx-home-card-copy [data-v4-text="pending"] {
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 1px 5px;
+  border: 1px solid #9c7248;
+  border-radius: 5px 2px;
+  color: #f1e3c5;
+  background: linear-gradient(#532121, #2c1517);
+  font-size: clamp(8px, 2.15cqi, 12px);
+}
+[data-home-layout="v4"] .phx-home-card-arrow { bottom: 3px; }

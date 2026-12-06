@@ -117,7 +117,7 @@ jobs:
           command: pages deploy /tmp/phx-v4 --project-name=nexus-phalanx-kvk-test --branch=phx-home-v4-english-final-20261201
       - name: Verify the HTTPS login, app, and previous entries
         run: |
-          for asset in index.html royal-obsidian/index.html auth-v2/index.html auth-v2/login/index.html auth-v2/phx-auth-v2.js auth-v2/phx-auth-config.js auth-v2/phx-war-room-live.js; do
+          for asset in index.html royal-obsidian/index.html auth-v2/index.html auth-v2/login/index.html auth-v2/phx-auth-v2.js auth-v2/phx-auth-config.js auth-v2/phx-war-room-live.js auth-v2/phx-home-visual.css auth-v2/home-v41/command-gate-full.webp auth-v2/home-v41/transfer-helmet.webp; do
             curl -fLsS --retry 5 --retry-all-errors "$PREVIEW_ORIGIN/$asset?build=$GITHUB_SHA" -o /tmp/phx-deployed
             cmp /tmp/phx-deployed "/tmp/phx-v4/$asset"
           done

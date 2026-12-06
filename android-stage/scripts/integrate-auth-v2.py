@@ -2,10 +2,12 @@
 import argparse
 from pathlib import Path
 import shutil
+import subprocess
 
 from importlib import import_module
 
-replace_once = import_module('integrate-home-v41').replace_once
+home_v41 = import_module('integrate-home-v41')
+replace_once = home_v41.replace_once
 ASSETS = Path(__file__).with_name('auth-v2')
 APP_MARKER = '<html lang='
 GATE = '''<div id="phx-auth-gate">
@@ -35,9 +37,30 @@ def strip_between(text, first, last):
     return text[:start] + text[end:]
 
 
+def integrate_home_art(root, html):
+    art = root / 'home-v41'
+    reference = home_v41.FREEZE / 'a_wide_high_detail_comparison_image_with_three_ve.png'
+    subprocess.run([
+        'convert', str(reference), '-crop', '500x140+1031+342', '+repage',
+        '-alpha', 'set', '-channel', 'alpha', '-region', '274x27+113+70',
+        '-evaluate', 'set', '0', '+region', '-region', '79x8+10+0',
+        '-evaluate', 'set', '0', '+region', '+channel', '-quality', '91',
+        str(art / 'command-gate-full.webp')
+    ], check=True)
+    subprocess.run([
+        'convert', str(reference), '-crop', '78x76+1067+579', '+repage',
+        '-quality', '90', str(art / 'transfer-helmet.webp')
+    ], check=True)
+    shutil.copyfile(ASSETS / 'phx-home-visual.css', root / 'phx-home-visual.css')
+    html = replace_once(html, '</head>', '<link rel="stylesheet" href="./phx-home-visual.css">\n</head>')
+    heading = '<h2 id="phx-home-command-heading" tabindex="-1" data-v4-text="command">Command Center</h2>'
+    return replace_once(html, heading, '<div class="phx-home-gate">' + heading + '</div>')
+
+
 def integrate(root):
     index = root / 'index.html'
     html = protect_document(index.read_text(encoding='utf-8'), './')
+    html = integrate_home_art(root, html)
     live = root / 'phx-war-room-live.js'
     js = live.read_text(encoding='utf-8')
     config = js[js.index('  const regular ='):js.index('  const account =')]
