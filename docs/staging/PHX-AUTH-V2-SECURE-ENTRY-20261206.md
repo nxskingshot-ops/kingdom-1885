@@ -48,3 +48,28 @@ Der Rückweg für Tester ist der bestehende [V4.1-Testeinstieg](https://phx-home
 - **BESTANDSSCHUTZ BESTANDEN.** Die bisherigen V4- und V4.1-Assets wurden vor dem Deployment byteweise verglichen. Die ausgelieferten Einstiegspunkte unter `/` und `/royal-obsidian/` stimmen mit den gesicherten Prüfsummen überein. `main` wurde nicht aktualisiert.
 - **PASSWORT-RESET AUF HTTPS BLOCKIERT.** Der reine Leseaufruf der Supabase-Auth-Konfiguration ergab HTTP 403. Das Dashboard leitete zur Anmeldung weiter. Der Workflow hat deshalb ausschließlich die Reset-Funktion im HTTPS-Test deaktiviert. Der lokale PKCE-Browsertest bleibt bestanden. Eine im Supabase-Projekt bestätigte Rückleitung auf den Testlogin und ein Rücksetztest mit einem isolierten Konto stehen aus. Die Auth-Konfiguration wurde nicht geändert.
 - **Nachweis und Rückweg.** [Browser-Nachweis](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/47624148437/artifacts/15976877818), SHA-256 `b4bb52973046b3d0de90b672147f2b969acaedf76a600e90ceeeea51fc0a10c4`. [Geprüfter Quell-Snapshot](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/47624148437/artifacts/15976728390), SHA-256 des Artefaktarchivs `83165b901fd06b07e3f2345e3a004639bca30f81b667724f5e74868864471648`.
+
+## Nachprüfung vom 06.12.2026 mit echtem Auth-Issuer
+
+**PASSWORT-RECOVERY ISOLIERT BESTANDEN.** Supabase Auth v2.199.0, PostgreSQL 17.5, Chromium mit 393 CSS-Pixeln und lokaler SMTP-Empfänger. Der AUTH-V2-Build aus `d7815104df8610e2f16fb5d615295385681af1dc` wurde für diesen Lauf ausschließlich im temporären Build auf den lokalen Issuer gesetzt. Mit einem synthetischen Testkonto wurden der Versand der tatsächlichen Reset-E-Mail, die erlaubte Rückleitung in einem zweiten Tab, der PKCE-Austausch, die Passwortänderung sowie die anschließende Ablehnung des alten und Anmeldung mit dem neuen Passwort über die App bis HOME verifiziert. Es wurde keine E-Mail an ein externes Postfach gesendet.
+
+**GOD-MODE-TESTMODELLE BESTANDEN.** Fünf Prüfungen im vorhandenen PostgreSQL-Owner-Guard-Fixture und acht Prüfungen in der vorhandenen Rollenmatrix. Der erste Lauf fand einen Fehler im lokalen Testtrigger. Er blockierte Änderungen einfacher Testkonten, weil er bei UPDATE `OLD` zurückgab. Der korrigierte Testtrigger gibt für UPDATE `NEW` und für DELETE `OLD` zurück. Die Eigentümersperren werden weiterhin vor dem RETURN geprüft. Beide SQL-Dateien liefen in einer frischen lokalen PostgreSQL-Instanz mit anschließendem ROLLBACK. Die Rollenmatrix bildet die Autorisierungslogik ab. Die Live-Prüfung von GOD MODE mit den tatsächlichen Supabase-Rollen und Richtlinien steht weiter aus.
+
+```text
+PASS owner suspension rejected
+PASS owner demotion rejected
+PASS owner deletion rejected
+PASS game link independent
+PASS non-owner membership update
+PASS owner recognized
+PASS admin not owner
+PASS admin cannot manage owner
+PASS admin manages ordinary member
+PASS r4 not admin
+PASS disabled admin rejected
+PASS owner self management
+PASS owner manages member
+BESTANDEN: real Supabase Auth recovery email → isolated test SMTP → new-tab PKCE → password update → old password rejected → new password signs into HOME.
+```
+
+**HTTPS-STATUS.** Der direkte Testlogin bleibt erreichbar. Der ausgelieferte Reset-Callback ist weiterhin deaktiviert. Für die Aktivierung muss Supabase die genaue Rückleitung auf `https://phx-home-v4-english-final-20.nexus-phalanx-kvk-test.pages.dev/auth-v2/login/` nachweislich erlauben. Die Cloud-Konfiguration, Testbereitstellung und realen Konten wurden bei der Nachprüfung nicht geändert. FaQu auf einem physischen Android-Gerät bleibt offen.
