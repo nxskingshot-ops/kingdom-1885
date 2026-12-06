@@ -83,3 +83,5 @@ Am 06.12.2026 bestätigte das Supabase-Dashboard das Hinzufügen des fünften Ei
 ## Android-Gerätenachweis vom 06.12.2026
 
 **HOME MIT ECHTEM KONTO SICHTBAR.** Der vom Projektverantwortlichen eingereichte Android-Screenshot (10:18 Uhr MEZ) zeigt HOME mit `FaQu`, `#1885 · NXS`, `ADMINISTRATOR` mit grüner LED und `Verified live data`. Die Adresszeile ist gekürzt. **Offen laut diesem Nachweis:** vollständiger URL-Pfad und Anmeldeablauf, Reload, Logout, Passwort-E-Mail und Passwortwechsel mit FaQu sowie die Prüfung von GOD MODE mit den tatsächlichen Rollen.
+
+**ANDROID-RELOAD VOM PROJEKTVERANTWORTLICHEN BESTÄTIGT.** Nach der Aufforderung, dieselbe Seite neu zu laden und FaQu sowie den grünen Live-Datenstatus zu prüfen, bestätigte der Projektverantwortliche im Chat „Passt“. Der vorherige Screenshot belegt HOME vor dem Reload. Passwort-Recovery mit FaQu und Live-GOD-MODE-Abnahme bleiben offen.
