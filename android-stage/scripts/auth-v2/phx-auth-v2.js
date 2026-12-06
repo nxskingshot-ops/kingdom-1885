@@ -237,7 +237,7 @@
     if (!onLogin) endAccess('signedOut');
     else location.reload();
   });
-  window.PhxAuthV2 = { request, token, endAccess };
+  window.PhxAuthV2 = { request, token, check, endAccess };
   if (!onLogin) {
     gate.querySelector('button').addEventListener('click', guard);
     window.addEventListener('pagehide', () => showGate('checking'));

@@ -73,7 +73,7 @@ def integrate(root):
     js = replace_once(js, "  const form = el('login');\n", '')
     js = replace_once(js, "  const actions = el('actions');\n", '')
     js = strip_between(js, '  let tabStorage;', '  function renderIdentity')
-    js = replace_once(js, '  function renderIdentity', """  const { request, token: accessToken, endAccess } = window.PhxAuthV2;
+    js = replace_once(js, '  function renderIdentity', """  const { request, token: accessToken, check, endAccess } = window.PhxAuthV2;
   let operation = 0;
 
   function renderIdentity""")
@@ -81,6 +81,12 @@ def integrate(root):
     js = replace_once(js, '    if (!session.currentToken()) return;\n', '')
     js = js.replace('await session.token(', 'await accessToken(')
     js = js.replace("showSignedOut('Session expired. Sign in again.')", "endAccess('expired')")
+    js = replace_once(js, "      if (result.status === 401) return endAccess('expired');", """      if (result.status === 401) {
+        const authenticated = await check();
+        if (current !== operation) return;
+        if (!authenticated) return endAccess('expired');
+        token = null;
+      }""")
     js = replace_once(js, 'if (token && session.currentToken())', 'if (token)')
     js = strip_between(js, "  form.addEventListener('submit'", '})();')
     js = replace_once(js, '})();', """  let userId;

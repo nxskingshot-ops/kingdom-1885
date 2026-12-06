@@ -19,7 +19,7 @@ const profileResponse = {
 async function fixture(browser, options = {}) {
   const context = await browser.newContext(options);
   const api = {
-    online: true, rejectRefresh: false, profiles: 0, logouts: 0, renewals: 0, recovery: null, changes: 0,
+    online: true, rejectRefresh: false, profileStatus: 200, profiles: 0, logouts: 0, renewals: 0, recovery: null, changes: 0,
     membership: { role: 'member', scouting_role: 'administrator', active: true, expires_at: null }
   };
   const outposts = process.env.PHX_AUTH_OUTPOSTS && await fs.readFile(process.env.PHX_AUTH_OUTPOSTS, 'utf8');
@@ -73,7 +73,7 @@ async function fixture(browser, options = {}) {
     if (url.pathname === '/functions/v1/phx-war-room-own-profile') {
       assert.match(authorization, /^Bearer (session|rotated)$/);
       api.profiles++;
-      return route.fulfill({ json: profileResponse });
+      return route.fulfill({ status: api.profileStatus, json: profileResponse });
     }
     if (url.pathname === '/rest/v1/nxs_memberships') {
       assert.match(authorization, /^Bearer (session|rotated)$/);
@@ -266,6 +266,23 @@ async function temporarySession(browser) {
   } finally { await context.close(); }
 }
 
+async function profileRejection(browser) {
+  const { context, api } = await fixture(browser);
+  try {
+    api.profileStatus = 401;
+    const page = await context.newPage();
+    await page.goto(entry);
+    await page.locator('#phx-entry-email').fill(email);
+    await page.locator('#phx-entry-password').fill('fixture-password');
+    await page.locator('#phx-sign-in [type=submit]').click();
+    await expect(page).toHaveURL(app);
+    await expect(page.locator('.phx-v4-live')).toHaveText('Live data unavailable');
+    await expect(page.locator('#phx-r10-name')).toHaveText('');
+    assert.equal(api.renewals, 1);
+    console.log('BESTANDEN: A rejected profile cannot expose dossier data or loop an otherwise valid login.');
+  } finally { await context.close(); }
+}
+
 async function rememberedSession(browser) {
   const { context, api } = await fixture(browser);
   try {
@@ -334,6 +351,7 @@ async function run() {
   try {
     await loginLayout(browser);
     await temporarySession(browser);
+    await profileRejection(browser);
     await rememberedSession(browser);
     await recoverySession(browser);
   } finally { await browser.close(); }
