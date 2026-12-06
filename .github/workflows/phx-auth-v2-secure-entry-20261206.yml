@@ -1,0 +1,118 @@
+name: PHALANX AUTH V2 isolated HTTPS preview
+on:
+  push:
+    branches: [work/phx-auth-v2-secure-entry-20261206]
+permissions:
+  contents: read
+concurrency:
+  group: phx-home-v4-english-final-20261201
+  cancel-in-progress: false
+
+jobs:
+  verify-and-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PREVIEW_ORIGIN: https://phx-home-v4-english-final-20.nexus-phalanx-kvk-test.pages.dev
+      PREVIEW_BRANCH: phx-home-v4-english-final-20261201
+      PROFILE_ENDPOINT: https://hcjrdofkdkasznywvcxo.supabase.co/functions/v1/phx-war-room-own-profile
+      TRANSFER_STAGE: https://stage-transfer-live-rankings.nexus-phalanx-kvk-test.pages.dev/pylon-ix/transfer-pr42/transfer-scouting-id-stage-20261030.html
+      PHX_AUTH_TEST_EVIDENCE: /tmp/phx-auth-v2-evidence
+      NODE_PATH: /tmp/phx-auth-v2-tools/node_modules
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and verify the frozen artwork and app surfaces
+        run: |
+          command -v convert || (sudo apt-get update && sudo apt-get install -y imagemagick)
+          node android-stage/scripts/verify.cjs
+          sha256sum -c android-stage/artwork/home-v4/assets.sha256
+          sha256sum -c docs/project-control/freezes/royal-obsidian-v1.0/SHA256SUMS
+          bash android-stage/scripts/build-home-auth-preview.sh /tmp/phx-v4 regular cleanup-v1 v4
+          bash android-stage/scripts/build-home-auth-preview.sh /tmp/phx-v41 regular cleanup-v1 v41
+          bash android-stage/scripts/build-home-auth-preview.sh /tmp/phx-auth-v2 regular cleanup-v1 v41 v2
+      - name: Test sessions, identity, authorization boundaries and navigation
+        run: |
+          npm install --no-save --prefix /tmp/phx-auth-v2-tools @playwright/test@1.58.2 @electric-sql/pglite@0.3.15
+          node --test android-stage/scripts/test-war-room-session.cjs integration/war-room-live-profile/handler.test.mjs integration/war-room-live-profile/current-player-link-existing-accounts.test.cjs
+          /tmp/phx-auth-v2-tools/node_modules/.bin/playwright install --with-deps chromium
+          mkdir /tmp/phx-auth-v2-browser
+          cp -a /tmp/phx-auth-v2 /tmp/phx-auth-v2-browser/auth-v2
+          sed -i "s|recoveryRedirect: ''|recoveryRedirect: 'http://127.0.0.1:8767/auth-v2/login/'|" /tmp/phx-auth-v2-browser/auth-v2/phx-auth-config.js
+          curl -fsS 'https://hcjrdofkdkasznywvcxo.supabase.co/rest/v1/public_outposts_verified_20261002?select=*' -H 'apikey: sb_publishable_hkqBaMme70g2f3wcxvaTKg_FczqkpCh' -o /tmp/phx-auth-outposts.json
+          python3 -m http.server 8767 --bind 127.0.0.1 --directory /tmp/phx-auth-v2-browser &
+          curl --retry 5 --retry-connrefused -fsS -o /dev/null http://127.0.0.1:8767/auth-v2/
+          PHX_AUTH_OUTPOSTS=/tmp/phx-auth-outposts.json node android-stage/scripts/test-auth-v2-browser.cjs
+      - name: Archive browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phx-auth-v2-browser-evidence
+          path: /tmp/phx-auth-v2-evidence/
+          if-no-files-found: ignore
+      - name: Save and verify the pre-change source snapshot
+        run: |
+          baseline=caa3bfde63a0a67b24a21ad3a572415155ac15b8
+          git fetch --no-tags --depth=1 origin "$baseline"
+          mkdir /tmp/phx-auth-v2-rollback
+          git archive --format=tar.gz --output=/tmp/phx-auth-v2-rollback/PHALANX-AUTH-V2-baseline.tar.gz "$baseline"
+          gzip -t /tmp/phx-auth-v2-rollback/PHALANX-AUTH-V2-baseline.tar.gz
+          (cd /tmp/phx-auth-v2-rollback && sha256sum PHALANX-AUTH-V2-baseline.tar.gz > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phx-auth-v2-rollback-source
+          path: /tmp/phx-auth-v2-rollback/
+          if-no-files-found: error
+      - name: Verify the test origin and preserve its previous deployments byte for byte
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$CF_TOKEN" && test -n "$CF_ACCOUNT"
+          curl -fsS --max-time 20 -H "Authorization: Bearer $CF_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects/nexus-phalanx-kvk-test" \
+            | jq -e --arg branch "$PREVIEW_BRANCH" '.success == true and (.result.production_branch | type == "string" and length > 0 and . != $branch)' > /dev/null
+          curl -fLsS -o /dev/null "$TRANSFER_STAGE"
+          curl -fsS -D /tmp/phx-profile-cors -o /dev/null -X OPTIONS \
+            -H "Origin: $PREVIEW_ORIGIN" -H 'Access-Control-Request-Method: GET' \
+            -H 'Access-Control-Request-Headers: apikey,authorization' "$PROFILE_ENDPOINT"
+          tr -d '\r' < /tmp/phx-profile-cors | grep -Fxi "access-control-allow-origin: $PREVIEW_ORIGIN"
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -H "Origin: $PREVIEW_ORIGIN" "$PROFILE_ENDPOINT")" = 401
+          if [[ -n "$SUPABASE_ACCESS_TOKEN" ]] &&
+            curl -fsS --max-time 20 -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+              "https://api.supabase.com/v1/projects/hcjrdofkdkasznywvcxo/config/auth" |
+              jq -e '{site_url, uri_allow_list, external_email_enabled}' > /tmp/phx-auth-redirects.json; then
+            python3 android-stage/scripts/auth-v2/prepare-preview.py /tmp/phx-v4 /tmp/phx-v41 /tmp/phx-auth-v2 /tmp/phx-auth-redirects.json
+          else
+            python3 android-stage/scripts/auth-v2/prepare-preview.py /tmp/phx-v4 /tmp/phx-v41 /tmp/phx-auth-v2
+            echo "::warning::Supabase Auth configuration unavailable. Password recovery remains disabled."
+          fi
+          while IFS= read -r -d '' file; do
+            asset=${file#/tmp/phx-v4/}
+            curl -fLsS --max-time 35 "$PREVIEW_ORIGIN/$asset" -o /tmp/phx-existing
+            cmp /tmp/phx-existing "$file"
+          done < <(find /tmp/phx-v4 -path /tmp/phx-v4/auth-v2 -prune -o \
+            -type f ! -name _headers -print0)
+      - name: Deploy AUTH V2 on the verified test alias
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy /tmp/phx-v4 --project-name=nexus-phalanx-kvk-test --branch=phx-home-v4-english-final-20261201
+      - name: Verify the HTTPS login, app, and previous entries
+        run: |
+          for asset in index.html royal-obsidian/index.html auth-v2/index.html auth-v2/login/index.html auth-v2/phx-auth-v2.js auth-v2/phx-auth-config.js auth-v2/phx-war-room-live.js; do
+            curl -fLsS --retry 5 --retry-all-errors "$PREVIEW_ORIGIN/$asset?build=$GITHUB_SHA" -o /tmp/phx-deployed
+            cmp /tmp/phx-deployed "/tmp/phx-v4/$asset"
+          done
+          curl -fsS -D /tmp/phx-login-headers -o /dev/null "$PREVIEW_ORIGIN/auth-v2/login/"
+          tr -d '\r' < /tmp/phx-login-headers | grep -Fi 'content-security-policy:'
+          if grep -Fq "recoveryRedirect: ''" /tmp/phx-v4/auth-v2/phx-auth-config.js; then
+            echo "::warning::Supabase has no verified AUTH V2 recovery callback. The login is available with recovery disabled."
+          fi

@@ -1,0 +1,66 @@
+html[data-phx-locked] body > :not(#phx-auth-gate) { display: none !important; }
+html:not([data-phx-locked]) #phx-auth-gate { display: none !important; }
+#phx-auth-gate {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding: 1.25rem;
+  background: #100e12;
+  color: #ffebc1;
+  font: 1rem system-ui, sans-serif;
+  z-index: 2147483647;
+}
+.phx-auth-entry {
+  color-scheme: dark;
+  color: #f5ebd6;
+  background: #100c10;
+  background-image: linear-gradient(175deg, #100c1066, #100c10 70%), url("./home-v41/command-gate.webp");
+  background-position: top center;
+  background-size: cover;
+  margin: 0;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: clamp(14px, 5vw, 48px);
+  box-sizing: border-box;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+.phx-auth-entry *, .phx-auth-entry *::before, .phx-auth-entry *::after { box-sizing: inherit; }
+.phx-auth-entry main {
+  width: min(100%, 28rem);
+  padding: clamp(18px, 5vw, 34px);
+  background: linear-gradient(160deg, #291a20, #100e12 70%);
+  border: 1px solid #bb9250;
+  border-top: 3px solid #d6aa59;
+  border-radius: 6px;
+  box-shadow: 0 16px 70px #000b, inset 0 0 0 4px #0f0b0e;
+}
+.phx-auth-wordmark { color: #e6bb6d; font-weight: 700; letter-spacing: .16em; font-size: .88rem; }
+.phx-auth-entry h1 { margin: .35em 0 .55em; font: 700 clamp(1.55rem, 5.7vw, 2.2rem)/1.2 Georgia, serif; }
+.phx-auth-entry form { display: grid; gap: .55rem; }
+.phx-auth-entry [hidden], #phx-auth-gate [hidden] { display: none !important; }
+.phx-auth-entry input:not([type=checkbox]), .phx-auth-entry select, .phx-auth-entry button, #phx-auth-gate button {
+  min-height: 44px;
+  padding: .5rem .75rem;
+  color: #fff2d6;
+  border: 1px solid #a48a61;
+  border-radius: 4px;
+  background: #211a1b;
+  font: inherit;
+}
+.phx-auth-entry :focus-visible, #phx-auth-gate :focus-visible { outline: 2px solid #ffe6aa; outline-offset: 3px; }
+.phx-auth-entry button { cursor: pointer; }
+.phx-auth-entry button:disabled { opacity: .65; cursor: wait; }
+.phx-auth-password { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; }
+.phx-auth-entry input:not([type=checkbox]) { min-width: 0; width: 100%; }
+.phx-auth-entry .phx-auth-submit { color: #160f0c; background: #e1b467; font-weight: 750; }
+.phx-auth-remember, .phx-auth-language { display: flex; align-items: center; gap: .55rem; min-height: 44px; }
+.phx-auth-language { justify-content: space-between; flex-wrap: wrap; }
+.phx-auth-remember input { accent-color: #e1b467; flex: none; width: 1.1rem; height: 1.1rem; }
+#phx-auth-status { overflow-wrap: anywhere; }
+.phx-auth-settings { margin-top: .75rem; }
+.phx-auth-settings [data-auth-email] { overflow-wrap: anywhere; }
+.phx-auth-settings button { min-height: 44px; }
+.phx-auth-settings [hidden] { display: none !important; }

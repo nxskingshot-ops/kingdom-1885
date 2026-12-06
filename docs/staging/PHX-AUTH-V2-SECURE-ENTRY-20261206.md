@@ -2,7 +2,7 @@
 
 Approved 2026-12-06. Isolated branch from 4d6c1e45161ee1a3e7d6567851e3a2a1558b009c; existing V4.1 preview remains rollback target. Branch is not a new independent backup.
 
-## Requirements (all implementation/test gates open)
+## Approved requirements at branch baseline
 - Standalone Royal Obsidian commander login before HOME; existing issuer and account controller retained.
 - Validate restored session server-side, block unauthenticated direct routes; distinguish network outage from invalid session.
 - Trusted-device persistence opt-in only after token rotation, cross-tab logout and storage risks reviewed; never persist passwords.
@@ -12,5 +12,32 @@ Approved 2026-12-06. Isolated branch from 4d6c1e45161ee1a3e7d6567851e3a2a1558b00
 - Preserve server-side identity, roles, GOD MODE, RLS, all freezes and existing modules. Client gate is not authorization.
 - Test failed login, session restore/expiration/refresh, offline retry, logout, direct links, navigation, all roles, physical Android, data and module regression. No real data writes or role changes.
 
-## Evidence
+## Evidence at branch baseline
 Source review: android-stage/www/phx-war-room-live.js and phx-war-room-session.js, build-home-auth-preview.sh and integrate-war-room-live-v28.py. Existing controller uses sessionStorage, refresh rotation and server logout; reuse it. Current status: branch and requirement register only; implementation, build, deployment, backup integrity and restore not verified.
+
+## Implementierung vom 06.12.2026
+
+- `build-home-auth-preview.sh <new-dir> regular cleanup-v1 v41 v2` erzeugt die zusätzliche HTTPS-Testvariante aus dem vorhandenen V4.1-Build. `/auth-v2/login/` ist der eigene Royal-Obsidian-Einstieg. Authentifizierte Direktlinks und Reloads behalten den Modulpfad. Eine neue Anmeldung führt zu HOME. Die bisherigen Buildargumente bleiben gültig.
+- Das Zugangsgate prüft die Sitzung über `/auth/v1/user` und verwendet den etablierten Supabase-Controller zur Token-Rotation. Bei Verbindungsfehlern bleibt die Sitzung für einen erneuten Prüfversuch erhalten. Eine abgelaufene, nicht erneuerbare Sitzung führt zum Login. BACK/FORWARD aus dem Browsercache prüft den Zugang erneut.
+- Settings zeigt die vom Auth-Server bestätigte E-Mail und bietet Abmeldung. Der War Room behält Dossier, Profilaktualisierung und seine bestehenden Einstellungen. Zugangsdaten und Logout befinden sich außerhalb des War Room. Login und Kontoaktionen unterstützen EN, DE und FR.
+- „Angemeldet bleiben“ ist standardmäßig ausgeschaltet und setzt einen sicheren Browserkontext und Web Locks voraus. Standard-Sitzungen liegen pro Tab in `sessionStorage`. Bei aktiviertem Angemeldetbleiben enthält `localStorage` nur die Zugangstokens und ihren Ablaufzeitpunkt. Rotation und Logout werden zwischen AUTH-V2-Tabs serialisiert. Der lokale Logout sperrt die V2-Tabs auch bei einem Serverfehler. Der UI-Status weist dann auf die fehlende Serverbestätigung hin. V2 nutzt eigene Storage-Schlüssel. Nutzer melden sich für V2 einmal neu an.
+- Browser-Speicher ist für Skripte derselben Origin lesbar. Die Vorschau verwendet wegen des exakt erlaubten Profil-Origins die bestehende HTTPS-Test-Origin. Der neue Login setzt eine eigene restriktive Content Security Policy. Die Tokens werden weder als URL-Parameter übertragen noch zusammen mit Passwörtern oder Profilwerten gespeichert. Vor einer Produktionsfreigabe bleibt eine gesonderte Prüfung des gemeinsamen Origins erforderlich.
+- Für Passwort-Wiederherstellung nutzt V2 den vorhandenen Supabase-Issuer und PKCE. Der zeitbegrenzte Verifier ermöglicht den Link in einem neuen Tab desselben Browsers. Die Recovery-Sitzung wird ausschließlich für die Änderung des Passworts verwendet. Der Testworkflow liest die Redirect-Konfiguration und schaltet den Link in Login und Settings nur bei bestätigter HTTPS-Rückleitung frei. E-Mail-Layout und Versand werden dabei nicht verändert.
+- Supabase-Rollen, Spielerzuordnungen, GOD MODE, RLS, Edge Functions, Daten und FREEZE-Dateien werden durch diese Änderung weder migriert noch umkonfiguriert. Das UI-Gate ersetzt keine serverseitige Berechtigungsprüfung. Der isolierte Workflow vergleicht V4 und V4.1 vor dem Deployment byteweise mit der laufenden Testbereitstellung und prüft, dass der Zielalias keine Production Branch ist.
+
+## Prüf- und Sicherungsnachweise
+
+| Prüfung | Ergebnis |
+|---|---|
+| Ausgangsstand | **BESTANDEN**. GitHub-Branch bei `caa3bfde63a0a67b24a21ad3a572415155ac15b8`. Der bestehende V4.1-Einstieg hatte vor der Änderung die dokumentierte SHA-256 `6992eb76ade1d88787011294f92f9f4189053bae309e38195a1e59f524ab0a04`. |
+| Originalgrafiken | **BESTANDEN**. Beide vorhandenen SHA-256-Listen vollständig geprüft. |
+| Bestehende Session-, Profil-Handler- und Identitätsprüfungen | **BESTANDEN**. 27 Tests, einschließlich Spielerzuordnung in einer isolierten PostgreSQL-Testinstanz und serverseitiger Ablehnung anonymer Profilabfragen. |
+| Quellstand vor Änderung | **BACKUP ERSTELLT, INTEGRITÄT GEPRÜFT, WIEDERHERSTELLUNG GETESTET**. Git-Bundle lokal erzeugt, mit `git bundle verify` geprüft, separat geklont, mit `git fsck --full` geprüft und exakten Ausgangscommit verifiziert. SHA-256 `073f225f5883d791e45b22d939e6b740a3a7f747a69879427b02f974442e4389`. Der CI-Workflow sichert zusätzlich einen Quell-Snapshot als Artefakt. |
+| Login und mobile Eingabe | **BESTANDEN**. Chromium bei 320, 393, 768 und 1440 CSS-Pixeln. Tab-Reihenfolge, Touchfläche, EN/DE/FR, Passwortanzeige und generischer Fehler bei falschem Passwort. |
+| Sitzung und Settings | **BESTANDEN**. Direktaufrufe ohne Sitzung, Reload, Retry nach simuliertem Ausfall, Refresh und Ablauf, Opt-in-Wiederaufnahme, parallele Rotation, serverseitiger Logout und Bereinigung eines zweiten Tabs, jeweils mit simuliertem Issuer. |
+| Module und Daten | **BESTANDEN**. HOME, War Room ohne Login, Territory → Map und Reports → HOME, PYLON IX → Transfer sowie Navigation zum Hero Shard Calculator. Karte mit 74 lesend aus Supabase abgerufenen Datensätzen. Nordfilter, Vollbild, Zoom und JSON-/CSV-Export geprüft. Live-Spieler und Rollen mit Testdaten. |
+| Wiederherstellung des Passworts | **BESTANDEN** im Browser mit simuliertem Issuer. PKCE-Challenge und Callback, neuer Tab, Reload, Prüfung der Passwortbestätigung und Änderung am Auth-Endpunkt. Echter E-Mail-Versand: **NICHT GETESTET**. |
+| Echte Nutzerkonten, Passwort-E-Mail, physisches Android, reale Rollen einschließlich GOD MODE | **NICHT GETESTET**. Lokale HTTP-Testantworten und Browser-Viewport ersetzen diese Abnahme nicht. |
+| Wiederherstellung von Supabase-/Edge-Daten | **NICHT GETESTET**. Diese Änderung betrifft Frontend und den isolierten Testworkflow. |
+
+Der Rückweg für Tester ist der bestehende [V4.1-Testeinstieg](https://phx-home-v4-english-final-20.nexus-phalanx-kvk-test.pages.dev/royal-obsidian/). Der Ausgangscommit bleibt im Entwicklungsbranch erreichbar.

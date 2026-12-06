@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <title>PHALANX · Commander sign-in</title>
+  <link rel="stylesheet" href="./phx-auth-v2.css">
+</head>
+<body class="phx-auth-entry">
+  <main>
+    <div class="phx-auth-wordmark">NEXUS PHALANX</div>
+    <h1 data-auth-text="entry">Commander sign-in</h1>
+    <label class="phx-auth-language">
+      <span data-auth-text="language">Language</span>
+      <select id="phx-auth-language">
+        <option value="en">English</option>
+        <option value="de">Deutsch</option>
+        <option value="fr">Français</option>
+      </select>
+    </label>
+    <p id="phx-auth-status" role="status">Checking your session…</p>
+    <button id="phx-auth-retry" type="button" data-auth-text="retry" hidden>Try again</button>
+    <form id="phx-sign-in" hidden>
+      <label for="phx-entry-email" data-auth-text="email">PHALANX email</label>
+      <input id="phx-entry-email" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <label for="phx-entry-password" data-auth-text="password">Password</label>
+      <div class="phx-auth-password">
+        <input id="phx-entry-password" name="password" type="password" autocomplete="current-password" required>
+        <button type="button" data-password-toggle aria-controls="phx-entry-password" aria-pressed="false">Show</button>
+      </div>
+      <label class="phx-auth-remember"><input name="remember" type="checkbox" autocomplete="off"><span data-auth-text="remember">Keep me signed in on this device</span></label>
+      <button class="phx-auth-submit" type="submit" data-auth-text="signIn">Sign in</button>
+      <button id="phx-forgot" type="button" data-auth-text="forgot" hidden>Send password reset link</button>
+    </form>
+    <form id="phx-reset" hidden>
+      <label for="phx-reset-password" data-auth-text="newPassword">New password</label>
+      <div class="phx-auth-password">
+        <input id="phx-reset-password" name="password" type="password" autocomplete="new-password" required>
+        <button type="button" data-password-toggle aria-controls="phx-reset-password" aria-pressed="false">Show</button>
+      </div>
+      <label for="phx-reset-confirm" data-auth-text="confirm">Confirm new password</label>
+      <input id="phx-reset-confirm" name="confirm" type="password" autocomplete="new-password" required>
+      <button class="phx-auth-submit" type="submit" data-auth-text="save">Save password</button>
+    </form>
+    <noscript>JavaScript is required to sign in to PHALANX.</noscript>
+  </main>
+  <!-- PHX_AUTH_SCRIPTS -->
+</body>
+</html>

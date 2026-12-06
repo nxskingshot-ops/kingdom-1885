@@ -5,6 +5,7 @@ output_dir="${1:?Provide a new output directory}"
 profile_backend="${2:-isolated}"
 home_navigation="${3:-original}"
 home_header="${4:-original}"
+auth_entry="${5:-legacy}"
 case "$profile_backend" in
   isolated|regular) ;;
   *) exit 2 ;;
@@ -16,6 +17,11 @@ esac
 case "$home_header" in
   original) ;;
   v3|v4|v41) [[ "$home_navigation" == cleanup-v1 ]] || exit 2 ;;
+  *) exit 2 ;;
+esac
+case "$auth_entry" in
+  legacy) ;;
+  v2) [[ "$home_header" == v41 ]] || exit 2 ;;
   *) exit 2 ;;
 esac
 mkdir "$output_dir"
@@ -52,4 +58,8 @@ if [[ "$home_header" == v4 || "$home_header" == v41 ]]; then
 fi
 if [[ "$home_header" == v41 ]]; then
   python3 android-stage/scripts/integrate-home-v41.py "$output_dir"
+fi
+
+if [[ "$auth_entry" == v2 ]]; then
+  python3 android-stage/scripts/integrate-auth-v2.py "$output_dir"
 fi

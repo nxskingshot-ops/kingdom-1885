@@ -1,0 +1,127 @@
+"""Add the approved entry to a generated V4.1 test build."""
+import argparse
+from pathlib import Path
+import shutil
+
+from importlib import import_module
+
+replace_once = import_module('integrate-home-v41').replace_once
+ASSETS = Path(__file__).with_name('auth-v2')
+APP_MARKER = '<html lang='
+GATE = '''<div id="phx-auth-gate">
+  <p role="status">Checking your session…</p>
+  <button type="button" data-auth-text="retry" hidden>Try again</button>
+  <noscript>JavaScript is required to sign in to PHALANX.</noscript>
+</div>'''
+
+
+def scripts(prefix='./', standalone=False):
+    names = ['phx-auth-config.js', 'phx-auth-text.js', 'phx-auth-v2.js']
+    if standalone:
+        names.insert(0, 'phx-war-room-session.js')
+    return '\n'.join(f'<script src="{prefix}{name}" defer></script>' for name in names)
+
+
+def protect_document(html, prefix):
+    html = replace_once(html, APP_MARKER, '<html data-phx-locked lang=')
+    html = replace_once(html, '</head>',
+                        f'<link rel="stylesheet" href="{prefix}phx-auth-v2.css">\n</head>')
+    return html
+
+
+def strip_between(text, first, last):
+    start = text.index(first)
+    end = text.index(last, start)
+    return text[:start] + text[end:]
+
+
+def integrate(root):
+    index = root / 'index.html'
+    html = protect_document(index.read_text(encoding='utf-8'), './')
+    live = root / 'phx-war-room-live.js'
+    js = live.read_text(encoding='utf-8')
+    config = js[js.index('  const regular ='):js.index('  const account =')]
+    regular = 'data-phx-auth="regular"' in html
+    config = replace_once(config, "document.currentScript?.dataset.phxAuth === 'regular'", str(regular).lower())
+    (root / 'phx-auth-config.js').write_text(
+        "(() => {\n  'use strict';\n" + config +
+        "  window.PhxAuthConfig = Object.freeze({ projectRef, project, apiKey, recoveryRedirect: '' });\n})();\n",
+        encoding='utf-8')
+    for name in ('phx-auth-v2.js', 'phx-auth-v2.css', 'phx-auth-text.js'):
+        shutil.copyfile(ASSETS / name, root / name)
+    login = root / 'login'
+    login.mkdir()
+    entry = (ASSETS / 'login.html').read_text(encoding='utf-8')
+    entry = replace_once(entry, 'href="./phx-auth-v2.css"', 'href="../phx-auth-v2.css"')
+    (login / 'index.html').write_text(replace_once(entry, '<!-- PHX_AUTH_SCRIPTS -->',
+                                                 scripts('../', standalone=True)), encoding='utf-8')
+
+    anchor = '<script src="./phx-war-room-session.js" defer></script>'
+    html = replace_once(html, anchor, anchor + '\n' + scripts())
+    html = replace_once(html, '</body>', GATE + '\n</body>')
+    index.write_text(html, encoding='utf-8')
+
+    js = strip_between(js, '  // The generated build', '  const account =')
+    js = strip_between(js, '    <form data-live-login>', '    <dl data-live-values hidden>')
+    js = replace_once(js, "${regular ? 'Sign in with your PHALANX account.' : 'Sign in with your approved PHALANX test account.'}", 'Checking live data')
+    js = replace_once(js, '    <div data-live-actions hidden>', '    <div data-live-actions>')
+    js = replace_once(js, '      <button type="button" data-live-logout>Sign out</button>\n', '')
+    js = strip_between(js, '  // HOME entry uses', '  const homeSection')
+    js = replace_once(js, 'accountBar.append(homeDataStatus, homeLogin)', 'accountBar.append(homeDataStatus)')
+    js = strip_between(js, "  homeLogin.addEventListener('click'", '  accountPanel.id')
+    js = replace_once(js, '(form.hidden ? refresh : form.elements.email).focus', 'refresh.focus')
+    js = replace_once(js, "  const form = el('login');\n", '')
+    js = replace_once(js, "  const actions = el('actions');\n", '')
+    js = strip_between(js, '  let tabStorage;', '  function renderIdentity')
+    js = replace_once(js, '  function renderIdentity', """  const { request, token: accessToken, endAccess } = window.PhxAuthV2;
+  let operation = 0;
+
+  function renderIdentity""")
+    js = strip_between(js, '  function showSignedOut', '  const timeFormat')
+    js = replace_once(js, '    if (!session.currentToken()) return;\n', '')
+    js = js.replace('await session.token(', 'await accessToken(')
+    js = js.replace("showSignedOut('Session expired. Sign in again.')", "endAccess('expired')")
+    js = replace_once(js, 'if (token && session.currentToken())', 'if (token)')
+    js = strip_between(js, "  form.addEventListener('submit'", '})();')
+    js = replace_once(js, '})();', """  let userId;
+  document.addEventListener('phx:auth-verified', event => {
+    if (userId === event.detail.id) return;
+    userId = event.detail.id;
+    void loadProfile();
+  });
+  document.addEventListener('phx:auth-ended', () => {
+    ++operation;
+    userId = undefined;
+    clearProfile();
+    setDataStatus('Checking live data');
+  });
+  refresh.addEventListener('click', loadProfile);
+})();""")
+    live.write_text(js, encoding='utf-8')
+
+    v4 = root / 'phx-home-v4.js'
+    js = v4.read_text(encoding='utf-8')
+    js = replace_once(js, "  const login = bar.querySelector('.phx-home-live-login');\n", '')
+    js = replace_once(js, '  login.hidden = true;\n', '')
+    js = replace_once(js, '  // Settings reuses the established account form and session controller.', '  // Settings and the War Room have separate account and dossier controls.')
+    js = replace_once(js, '    dialog.append(account);\n    account.hidden = false;\n', '')
+    js = replace_once(js, "    if (account.parentElement !== dialog) return;\n", '')
+    js = replace_once(js, '  const accountOrigin = account.parentElement;\n', '')
+    js = strip_between(js, "    translateAccountText(0);", '    settings.focus();')
+    v4.write_text(js, encoding='utf-8')
+
+    for tool in (root / 'preview').glob('*.html'):
+        html = tool.read_text(encoding='utf-8')
+        if '</head>' not in html:
+            html = replace_once(html, '<meta charset=', '<head><meta charset=')
+            html = replace_once(html, '</style><h1>', '</style></head><body><h1>')
+            html = replace_once(html, '</html>', '</body></html>')
+        html = protect_document(html, '../')
+        html = replace_once(html, '</body>', GATE + '\n' + scripts('../', standalone=True) + '\n</body>')
+        tool.write_text(html, encoding='utf-8')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('web_root', type=Path)
+    integrate(parser.parse_args().web_root)
