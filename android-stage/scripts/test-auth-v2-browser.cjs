@@ -259,9 +259,16 @@ async function homeVisualLayout(browser) {
             home: document.querySelector('#phx-r6-home').scrollHeight,
             lastCard: document.querySelector('.phx-home-cards').getBoundingClientRect().bottom + scrollY,
             bannerWidth: document.querySelector('.phx-home-gate').getBoundingClientRect().width,
-            gridWidth: document.querySelector('.phx-home-cards').getBoundingClientRect().width
+            bannerHeight: document.querySelector('.phx-home-gate').getBoundingClientRect().height,
+            gridWidth: document.querySelector('.phx-home-cards').getBoundingClientRect().width,
+            gap: document.querySelector('.phx-home-cards').getBoundingClientRect().top -
+              document.querySelector('.phx-home-gate').getBoundingClientRect().bottom
           }));
           assert.ok(Math.abs(screen.bannerWidth - screen.gridWidth) < 1, 'Banner spans the card grid');
+          assert.ok(screen.gap >= 0 && screen.gap <= 2, 'Banner aligns closely with the card grid');
+          if (locale === 'en') {
+            assert.ok(screen.bannerHeight >= 0.23 * width, 'Banner grows into the available height');
+          }
           assert.ok(Math.max(screen.document, screen.home, screen.lastCard) <= screen.viewport + 1,
             `HOME must fit at ${width}×${height} in ${locale}: ${JSON.stringify(screen)}`);
         }

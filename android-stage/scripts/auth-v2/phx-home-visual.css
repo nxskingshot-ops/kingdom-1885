@@ -165,12 +165,22 @@
 [data-home-layout="v4"] .phx-home-card-arrow { bottom: 3px; }
 
 @media (max-width: 600px) and (orientation: portrait) {
+  [data-home-layout="v4"] .phx-home-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
   #phx-r6-home[data-home-layout="v4"] .phx-home-command {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
     padding-bottom: max(4px, env(safe-area-inset-bottom));
   }
   .phx-home-gate {
+    flex: 1 0 auto;
     aspect-ratio: 848 / 140;
-    margin-bottom: 4px;
+    max-height: 28cqi;
+    margin-bottom: 2px;
   }
   .phx-home-gate::before {
     background-image: url('./home-v41/command-gate-wide.webp');
