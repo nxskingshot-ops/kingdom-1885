@@ -1,0 +1,63 @@
+name: PHALANX HOME visual recovery - test only
+on:
+  push:
+    branches: [work/phx-home-visual-regression-20261207]
+permissions:
+  contents: read
+concurrency:
+  group: phx-home-visual-regression-20261207
+  cancel-in-progress: false
+
+jobs:
+  verify-and-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PREVIEW_ORIGIN: https://phx-home-v4-english-final-20.nexus-phalanx-kvk-test.pages.dev
+      PREVIEW_BRANCH: phx-home-v4-english-final-20261201
+      PROFILE_ENDPOINT: https://hcjrdofkdkasznywvcxo.supabase.co/functions/v1/phx-war-room-own-profile
+      TRANSFER_STAGE: https://stage-transfer-live-rankings.nexus-phalanx-kvk-test.pages.dev/pylon-ix/transfer-pr42/transfer-scouting-id-stage-20261030.html
+      PHX_AUTH_TEST_EVIDENCE: /tmp/phx-auth-v2-evidence
+      NODE_PATH: /tmp/phx-auth-v2-tools/node_modules
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and verify the frozen artwork and app surfaces
+        run: |
+          command -v convert || (sudo apt-get update && sudo apt-get install -y imagemagick)
+          node android-stage/scripts/verify.cjs
+          sha256sum -c android-stage/artwork/home-v4/assets.sha256
+          sha256sum -c docs/project-control/freezes/royal-obsidian-v1.0/SHA256SUMS
+          bash android-stage/scripts/build-home-auth-preview.sh /tmp/phx-v4 regular cleanup-v1 v4
+          bash android-stage/scripts/build-home-auth-preview.sh /tmp/phx-v41 regular cleanup-v1 v41
+          bash android-stage/scripts/build-home-auth-preview.sh /tmp/phx-auth-v2 regular cleanup-v1 v41 v2
+      - name: Test sessions, identity, authorization boundaries and navigation
+        run: |
+          npm install --no-save --prefix /tmp/phx-auth-v2-tools @playwright/test@1.58.2 @electric-sql/pglite@0.3.15
+          node --test android-stage/scripts/test-war-room-session.cjs integration/war-room-live-profile/handler.test.mjs integration/war-room-live-profile/current-player-link-existing-accounts.test.cjs
+          /tmp/phx-auth-v2-tools/node_modules/.bin/playwright install --with-deps chromium
+          mkdir /tmp/phx-auth-v2-browser
+          cp -a /tmp/phx-auth-v2 /tmp/phx-auth-v2-browser/auth-v2
+          sed -i "s|recoveryRedirect: ''|recoveryRedirect: 'http://127.0.0.1:8767/auth-v2/login/'|" /tmp/phx-auth-v2-browser/auth-v2/phx-auth-config.js
+          curl -fsS 'https://hcjrdofkdkasznywvcxo.supabase.co/rest/v1/public_outposts_verified_20261002?select=*' -H 'apikey: sb_publishable_hkqBaMme70g2f3wcxvaTKg_FczqkpCh' -o /tmp/phx-auth-outposts.json
+          python3 -m http.server 8767 --bind 127.0.0.1 --directory /tmp/phx-auth-v2-browser &
+          curl --retry 5 --retry-connrefused -fsS -o /dev/null http://127.0.0.1:8767/auth-v2/
+          PHX_AUTH_OUTPOSTS=/tmp/phx-auth-outposts.json node android-stage/scripts/test-auth-v2-browser.cjs
+      - name: Archive browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phx-auth-v2-browser-evidence
+          path: /tmp/phx-auth-v2-evidence/
+          if-no-files-found: ignore
+      - name: Save candidate as test artifact only
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phx-home-visual-candidate
+          path: /tmp/phx-auth-v2/
+          if-no-files-found: error
