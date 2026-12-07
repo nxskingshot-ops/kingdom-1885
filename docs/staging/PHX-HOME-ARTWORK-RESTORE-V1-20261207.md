@@ -115,3 +115,8 @@ Nach Sichtprüfung auf Android wurde das schmale mittige Banner korrigiert. Das 
 ## Command Center nutzt den freien Platz im Hochformat
 
 Nach dem Android-Vergleich wird der vorhandene Platz im sichtbaren Fenster dem Command-Center-Banner zugeteilt. Das Banner bleibt bündig mit dem Kachelraster. Die erste Reihe folgt nach zwei CSS-Pixeln Abstand. Die Höhe wächst ausgehend vom bisherigen kompakten Format bis zu einer Obergrenze von 28 Prozent der HOME-Breite. Größere Kartentexte erhalten Vorrang. Die Browserprüfung verlangt die bündige Breite und den Zwei-Pixel-Abstand, eine größere Bannerhöhe in EN und vollständige Kachelsichtbarkeit bei 393×725 und 420×774 CSS-Pixeln in EN, DE und FR. Der kleinere Viewport 320×568 bleibt scrollbar. Der Buildvergleich bestätigt, dass sich nur die HOME-CSS und deren Verweis unterscheiden.
+
+
+## Command Center · Ornament Fix · 07.12.2026
+
+Android-Sichtprüfung zeigt eine Verzerrung des Löwenkopfes durch background-size 100% 100%. Freigegeben ist ausschließlich die proportionale Korrektur. Ausgangscommit `2f08db23f95a22da8a6a4b143aea8f1ff52b2357`; Git-Rückkehrpunkt `backup/phx-home-before-ornament-fix-20261207`. Originalmotiv Royal Obsidian C, unveränderte fünf Quellausschnitte; im mobilen Hochformat werden Mittelteil und Flaggen proportional skaliert, nur die Bogenschultern füllen den Rest. Bannergeometrie und Karten bleiben unverändert. Neue Browserassertionen prüfen die drei Seitenverhältnisse und nahtlose Panelgeometrie; vorhandene Fit-, Sprach- und Navigationsprüfungen bleiben erhalten. Status: Implementierungskandidat; CI, HTTPS und physische Sichtabnahme noch offen. Git-Rückkehrpunkt ist kein vollständiges Backup oder Restore-Nachweis.

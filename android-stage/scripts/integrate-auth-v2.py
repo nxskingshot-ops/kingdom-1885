@@ -63,6 +63,11 @@ def integrate_home_art(root, html):
         command.extend(['(', str(banner), '-crop', crop, '+repage', '-resize', f'{width}x140!', ')'])
     subprocess.run(command + ['+append', '-quality', '91', str(art / 'command-gate-wide.webp')], check=True)
 
+    # Preserve crest and flags at their source aspect ratios; stretch shoulders only.
+    for i, (crop, _) in enumerate(panels):
+        subprocess.run(['convert', str(banner), '-crop', crop, '+repage',
+                        '-quality', '95', str(art / f'command-gate-panel-{i}.webp')], check=True)
+
     cards = iter(HOME_CARDS)
 
     def replace_card_art(match):
@@ -86,11 +91,14 @@ def integrate_home_art(root, html):
     )
     if count != len(HOME_CARDS):
         raise ValueError(f'Expected {len(HOME_CARDS)} HOME cards, found {count}')
-    stylesheet = 'phx-home-fit-v41.css'
+    stylesheet = 'phx-home-ornament-v41.css'
     shutil.copyfile(ASSETS / 'phx-home-visual.css', root / stylesheet)
     html = replace_once(html, '</head>', f'<link rel="stylesheet" href="./{stylesheet}">\n</head>')
     heading = '<h2 id="phx-home-command-heading" tabindex="-1" data-v4-text="command">Command Center</h2>'
-    return replace_once(html, heading, '<div class="phx-home-gate">' + heading + '</div>')
+    panels_html = '<span class="phx-home-gate-panels" aria-hidden="true">' + ''.join(
+        f'<img src="./home-v41/command-gate-panel-{i}.webp" alt="">' for i in range(5)
+    ) + '</span>'
+    return replace_once(html, heading, '<div class="phx-home-gate">' + panels_html + heading + '</div>')
 
 
 def integrate(root):

@@ -252,6 +252,25 @@ async function homeVisualLayout(browser) {
         assert.ok(Math.abs(role.x - status.x) <= 1 && Math.abs(role.width - status.width) <= 1);
         assert.ok(status.y >= role.y);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+        if (width <= 600 && height > width) {
+          const panels = await page.locator('.phx-home-gate-panels img').evaluateAll(async images => {
+            await Promise.all(images.map(image => image.decode()));
+            return images.map(image => {
+              const r = image.getBoundingClientRect();
+              return { width: r.width, height: r.height, x: r.x,
+                       ratio: image.naturalWidth / image.naturalHeight };
+            });
+          });
+          assert.equal(panels.length, 5);
+          for (const i of [0, 2, 4]) {
+            assert.ok(Math.abs(panels[i].width - panels[i].height * panels[i].ratio) < 1,
+              'Gate crest and flags must preserve source proportions');
+          }
+          for (let i = 1; i < panels.length; i++) {
+            assert.ok(panels[i].width > 0 && Math.abs(panels[i].x - panels[i-1].x - panels[i-1].width) < 1,
+              'Gate panels must be contiguous');
+          }
+        }
         if (fits) {
           const screen = await page.evaluate(() => ({
             viewport: window.visualViewport.height,

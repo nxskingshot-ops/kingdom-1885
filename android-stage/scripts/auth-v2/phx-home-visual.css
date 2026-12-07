@@ -54,6 +54,7 @@
   background: url('./home-v41/command-gate-full.webp') center / 100% 100% no-repeat;
   mask-image: linear-gradient(#000 90%, transparent);
 }
+ .phx-home-gate-panels { display: none; }
 #phx-r6-home[data-home-layout="v4"] .phx-home-gate #phx-home-command-heading {
   position: absolute;
   top: 48%;
@@ -182,8 +183,28 @@
     max-height: 28cqi;
     margin-bottom: 2px;
   }
-  .phx-home-gate::before {
-    background-image: url('./home-v41/command-gate-wide.webp');
+  .phx-home-gate::before { content: none; }
+  .phx-home-gate-panels {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: stretch;
+    overflow: hidden;
+    mask-image: linear-gradient(#000 90%, transparent);
+    pointer-events: none;
+  }
+  .phx-home-gate-panels > img {
+    display: block;
+    height: 100%;
+    width: auto;
+    max-width: none;
+    min-width: 0;
+    flex: 0 0 auto;
+    object-fit: fill;
+  }
+  .phx-home-gate-panels > img:nth-child(even) {
+    width: 0;
+    flex: 1 1 0;
   }
   #phx-r6-home[data-home-layout="v4"] .phx-home-gate #phx-home-command-heading {
     font-size: clamp(11px, 3.8cqi, 22px);
