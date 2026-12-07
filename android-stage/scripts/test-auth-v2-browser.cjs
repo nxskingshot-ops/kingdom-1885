@@ -186,12 +186,23 @@ async function loginLayout(browser) {
 }
 
 async function homeVisualLayout(browser) {
-  for (const width of [320, 393, 768, 1440]) {
+  const layouts = [
+    { width: 320, height: 760, mobile: true },
+    { width: 393, height: 852, mobile: true },
+    { width: 852, height: 393, mobile: true },
+    { width: 768, height: 900, mobile: false },
+    { width: 1440, height: 900, mobile: false }
+  ];
+  for (const { width, height, mobile } of layouts) {
     const { context } = await fixture(browser, {
-      viewport: { width, height: 900 }, isMobile: width <= 393, hasTouch: width <= 393
+      viewport: { width, height }, isMobile: mobile, hasTouch: mobile
     });
     try {
       const page = await context.newPage();
+      const failedArtwork = [];
+      page.on('response', response => {
+        if (response.url().includes('/home-v41/') && !response.ok()) failedArtwork.push(response.url());
+      });
       await page.goto(entry);
       await signIn(page);
       const cards = page.locator('#phx-r6-home .phx-home-card');
@@ -214,6 +225,24 @@ async function homeVisualLayout(browser) {
         }));
         assert.ok(Math.max(...geometry.heights) - Math.min(...geometry.heights) < 1);
         assert.deepEqual(geometry.clipped, []);
+        const artwork = await cards.evaluateAll(async elements => {
+          return Promise.all(elements.map(async card => {
+            const images = Array.from(card.querySelectorAll('img'));
+            await Promise.all(images.map(image => image.decode()));
+            return {
+              key: card.dataset.homeCard,
+              assets: images.map(image => new URL(image.src).pathname.split('/').pop()),
+              frame: getComputedStyle(card).clipPath.startsWith('polygon('),
+              labelsFit: Array.from(card.querySelector('.phx-home-card-copy').children)
+                .every(label => label.scrollWidth <= label.clientWidth)
+            };
+          }));
+        });
+        for (const { key, assets, frame, labelsFit } of artwork) {
+          assert.deepEqual(assets, [key + '-scene.webp', key + '-emblem.webp']);
+          assert.ok(frame && labelsFit, key + ' frame and label fit');
+        }
+        assert.deepEqual(failedArtwork, []);
         const accountBar = page.locator('.phx-home-accountbar');
         const role = await accountBar.locator('.phx-v4-role').boundingBox();
         const status = await accountBar.locator('.phx-v4-live').boundingBox();
@@ -221,10 +250,11 @@ async function homeVisualLayout(browser) {
         assert.ok(status.y >= role.y);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
       }
+      await page.locator('.phx-home-cards').screenshot({ path: evidence + '/home-tiles-' + width + '.png' });
       if (width === 393) await page.screenshot({ path: evidence + '/home-royal-obsidian-393.png', fullPage: true });
     } finally { await context.close(); }
   }
-  console.log('BESTANDEN: HOME banner geometry, artwork heading and control bar at four widths in EN/DE/FR.');
+  console.log('BESTANDEN: HOME card geometry, artwork, headings and controls at five widths in EN/DE/FR, including landscape mobile.');
 }
 
 async function temporarySession(browser) {
@@ -275,6 +305,25 @@ async function temporarySession(browser) {
     assert.ok(storage[0] && !storage[0].includes(email) && !storage[0].includes('fixture-password'));
     assert.equal(storage[1], null);
     await navigation(page, outposts);
+    for (const card of ['kvk', 'alliance', 'player']) {
+      const tile = page.locator(`[data-home-card=${card}]`);
+      await expect(tile.locator('[data-v4-text=pending]')).toBeVisible();
+      assert.equal(await tile.getAttribute('href'), null);
+    }
+    const scout = 'https://kvk-operations-v2-20261129.nexus-phalanx-kvk-test.pages.dev/';
+    await context.route(scout, route => route.fulfill({ contentType: 'text/html', body: '<h1>Scout target</h1>' }));
+    await page.locator('[data-home-card=kingdom]').click();
+    await expect(page).toHaveURL(scout);
+    await page.goBack();
+    await expect(page.locator('#phx-r10-name')).toHaveText(profileResponse.player.name);
+    await page.locator('[data-home-card=battle]').click();
+    await expect(page.getByRole('heading', { name: /PHALANX · Robust Optimizer/ })).toBeVisible();
+    await page.goBack();
+    await expect(page.locator('#phx-r10-name')).toHaveText(profileResponse.player.name);
+    await page.locator('[data-home-card=transfer]').click();
+    await expect(page).toHaveURL(app + '#transfer');
+    await page.getByRole('button', { name: '← PYLON IX', exact: true }).click();
+    await page.locator('#phx-pylon-close').click();
     await page.locator('[data-home-card=development]').click();
     await expect(page.locator('#result')).toContainText('shards still needed');
     await page.goBack();

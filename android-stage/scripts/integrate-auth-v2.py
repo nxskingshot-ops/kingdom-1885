@@ -1,6 +1,7 @@
 """Add the approved entry to a generated V4.1 test build."""
 import argparse
 from pathlib import Path
+import re
 import shutil
 import subprocess
 
@@ -9,6 +10,8 @@ from importlib import import_module
 home_v41 = import_module('integrate-home-v41')
 replace_once = home_v41.replace_once
 ASSETS = Path(__file__).with_name('auth-v2')
+CARD_ART = ASSETS.parents[1] / 'artwork' / 'home-v41-original'
+HOME_CARDS = ('kvk', 'territory', 'transfer', 'alliance', 'kingdom', 'player', 'battle', 'development')
 APP_MARKER = '<html lang='
 GATE = '''<div id="phx-auth-gate">
   <p role="status">Checking your session…</p>
@@ -49,10 +52,28 @@ def integrate_home_art(root, html):
         '-alpha', 'off', '-compose', 'CopyOpacity', '-composite', '-quality', '91',
         str(art / 'command-gate-full.webp')
     ], check=True)
-    subprocess.run([
-        'convert', str(reference), '-crop', '78x76+1067+579', '+repage',
-        '-quality', '90', str(art / 'transfer-helmet.webp')
-    ], check=True)
+    cards = iter(HOME_CARDS)
+
+    def replace_card_art(match):
+        key = match['key']
+        if key != next(cards, None):
+            raise ValueError(f'Unexpected HOME card order at {key}')
+        for layer in ('scene', 'emblem'):
+            asset = f'{key}-{layer}.webp'
+            shutil.copyfile(CARD_ART / asset, art / asset)
+        return (
+            match['card'] +
+            f'<img class="phx-home-card-scene" src="./home-v41/{key}-scene.webp" alt="">' +
+            f'<img class="phx-home-card-emblem" src="./home-v41/{key}-emblem.webp" alt="">'
+        )
+
+    html, count = re.subn(
+        r'(?P<card><(?:a|button|div) [^>]*?class="phx-home-card(?: [^"]*)?" '
+        r'data-home-card="(?P<key>[a-z]+)"[^>]*>).*?(?=<span class="phx-home-card-copy">)',
+        replace_card_art, html, flags=re.S,
+    )
+    if count != len(HOME_CARDS):
+        raise ValueError(f'Expected {len(HOME_CARDS)} HOME cards, found {count}')
     shutil.copyfile(ASSETS / 'phx-home-visual.css', root / 'phx-home-visual.css')
     html = replace_once(html, '</head>', '<link rel="stylesheet" href="./phx-home-visual.css">\n</head>')
     heading = '<h2 id="phx-home-command-heading" tabindex="-1" data-v4-text="command">Command Center</h2>'

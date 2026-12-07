@@ -1,0 +1,78 @@
+# PHX-HOME-ARTWORK-RESTORE-V1
+
+Date: 2026-12-07. Status: DESIGN REJECTED / RESTORE OPEN.
+
+Owner rejected backgrounds of all eight HOME cards in physical Android screenshots at 16:43 CET. Isolated restoration authorized; no production release authorized.
+
+Base commit: f028bb39b39cb830ebde978ec6c8e6e933b8dc10. Reference retrieved visually via GitHub base64 file read: docs/project-control/freezes/royal-obsidian-v1.0/a_wide_high_detail_comparison_image_with_three_ve.png, blob 076df2d14c6bf1835aaa0107ca40e2fc6c1b77e2. Variant C only. SHA256 not independently recomputed in this session.
+
+All eight card backgrounds FAILED owner acceptance: KvK Preparation, Territory Control, Transfer Scouting, Alliance Comparison, Kingdom Scout, Player Intelligence, Battle Operations, Development Center. Reference contains baked text, frames and status badges; hidden image regions cannot be recovered exactly by cropping. Search for clean originals before reconstruction; any reconstructed art must be distinguished from originals and visually approved. Do not mask old text with new text or present upscaled fragments as original high-resolution art.
+
+Protect original header, command table, PYLON IX, Command Center, AUTH V2, role and live profile, navigation, module order, existing links and pending statuses, data and all freezes. Do not alter production or database.
+
+Open: locate eight clean artwork sources; visual compare; prepare text-free coherent banners; isolated integration; verify backup integrity and restore; browser regressions at 320/393/768/1440 EN/DE/FR, navigation, auth, reload, roles, data integrity; HTTPS preview; physical Android acceptance. No implementation or new tests yet. Branch is a source rollback reference, not a complete backup.
+
+## Quellenabgleich und Integration
+
+Der Arbeitsbranch `work/phx-auth-v2-secure-entry-20261206` stand vor der Änderung auf `f028bb39b39cb830ebde978ec6c8e6e933b8dc10`. Letzter dokumentierter App-Deploy: `0b38c2b88006a3374f98412d1fdf817cf834a629`, [Actions 47833303378](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/47833303378). Die von der HTTPS-Vorschau geladene HOME-CSS entsprach dem wiederhergestellten Ausgangsbuild (SHA-256 `db8d6717f771791f9e6f125b4f9e6efdfd51986af4bbb352b345728b5dd00883`).
+
+Das [RC5-HTML](https://chatgpt.com/library?file_id=libfile_2ef8bcdb40908191af00c804d279ceaa&account_id=personal) ist bytegleich mit beiden HTML-Kopien im geprüften [Freeze-Archiv](https://chatgpt.com/library?file_id=libfile_b90fdb78fb9c81919d4083f5547fc220&account_id=personal). SHA-256 `635053c7bd5c846ef66a941d71c4915ce1dba95bc1198e56d27904be19b6d505`. Das Manifest bestätigt die Freigabe am 15.10.2026. RC5 enthält Command Center, KvK Operations, Kingdom Intelligence, Territory Control, Transfer Command, PHALANX Lab, Reports & Data und Settings & About. Das ältere V2-HTML vom Quellenregister wurde ebenfalls gehasht (`a7f015ec6efebabc0038754b5c9f94524be7bfc1b2f6cc13b436dd905526d8f5`).
+
+Für die aktuelle HOME-Kachelreihe ist die jüngere [freigegebene Royal-Obsidian-Variante C](../project-control/freezes/royal-obsidian-v1.0/) maßgeblich. Das Vergleichsbild hat die im FREEZE hinterlegte SHA-256 `32e6e12a8ad3803f59ecfcaa798e5bd0d64075cd8faccd06aae472d0896541c5`. Die vorhandenen acht V4.1-Kacheln und ihre Texte, Reihenfolge, Datenattribute und Ziele wurden beibehalten. In Git und den gezielt geprüften gespeicherten Referenzen lagen keine separaten deckungsgleichen, schriftfreien C-Landschaften vor. Alle Embleme verwenden freigestellte Pixel aus C in nativer Auflösung. Die durch Beschriftung, Rahmen und Embleme verdeckten Szenen wurden als schriftfreie Hintergründe anhand von C rekonstruiert. Die Rekonstruktion ist keine pixelidentische Wiederherstellung der verdeckten Originalbereiche.
+
+| Kachel | Wiederhergestelltes Emblem | Rekonstruierter Hintergrund | Navigation im Ausgangsstand |
+|---|---|---|---|
+| KvK Preparation | Gekreuzte Schwerter und Lorbeer | Bergfestung bei Sonnenuntergang | Integration pending |
+| Territory Control | Goldener Turm mit Felsfuß | Blaues Gebirge | Territory → Outpost Map / Reports |
+| Transfer Scouting | Goldhelm mit rotem Helmbusch | Dunkles Gebirgstal | Direkter Einstieg und über PYLON IX |
+| Alliance Comparison | Drei rot-blau-grüne Banner | Befestigte Gebirgskulisse | Integration pending |
+| Kingdom Scout | Goldenes Fernrohr | Ferne Bergfestung bei Dämmerung | Scout-V2-Staging |
+| Player Intelligence | Goldhelm mit Lorbeer | Gebirge bei Dämmerung | Integration pending |
+| Battle Operations | Roter Lambda-Schild mit gekreuzten Speeren | Felsige Festung mit Truppensilhouetten | Robust Optimizer |
+| Development Center | Hammer und Amboss | Dunkle Schmiede | Hero Shard Calculator |
+
+Die 16 Bilddateien und ihre Prüfsummen liegen unter `android-stage/artwork/home-v41-original/`. Nur `integrate-auth-v2.py` übernimmt sie in den vorhandenen AUTH-V2-Build. `phx-home-visual.css` verwendet eine achteckige CSS-Kontur mit zwei Bronzekanten und ohne radiale Bildmasken an den Kacheln. Die Darstellung hängt nicht von `corner-shape` ab. Der wiederhergestellte und der geänderte Build unterscheiden sich lediglich in der generierten Kachel-Auszeichnung, der HOME-CSS und den Kachelgrafiken. Der Deploy-Workflow prüft zusätzlich die Asset-Prüfsummen und die ausgelieferten Grafikbytes.
+
+## Rückkehrpunkt und Quellsicherung
+
+- **BACKUP ERSTELLT.** Git-Archiv des Ausgangscommits, SHA-256 `ab9629c2fa0e0b37b9a4078b37765b230ef880803f7a690305d472f977f9beb3`. Dauerhafter [Git-Rückkehrpunkt](https://github.com/nxskingshot-ops/kingdom-1885/tree/backup/phx-home-before-original-restoration-20261207) auf demselben Ausgangscommit.
+- **INTEGRITÄT GEPRÜFT.** Alle 815 archivierten Dateien wurden nach dem Entpacken einzeln per SHA-256 mit den Archivdaten abgeglichen. Der RC5-Freeze-ZIP-Test und beide HTML-Prüfsummen sind bestanden.
+- **WIEDERHERSTELLUNG GETESTET.** Separat entpacktes Quellarchiv bis zum vollständigen AUTH-V2-Ausgangsbuild gebaut. Die zum Vergleich herangezogene HOME-CSS stimmt mit dem davor ausgelieferten HTTPS-Stand überein. Datenbank- und Edge-Restore einer aktuellen Sicherung: **NICHT GETESTET**.
+
+## Prüfmatrix des lokalen Kandidaten
+
+| Prüfung | Status und Nachweis |
+|---|---|
+| Build | **BESTANDEN**. Vorhandenes Buildskript, Baseline und Kandidat gebaut. |
+| Grafikdateien | **BESTANDEN**. 16 Soll-Prüfsummen geprüft und IMG-Dateien in Chromium dekodiert. |
+| Relevante Browserfehler | **BESTANDEN**. Keine JS-Seitenfehler im getesteten AUTH-/Navigationsfluss. |
+| Acht Embleme | **BESTANDEN**. Sichtabgleich der Freistellungen und Browser-Assets, visuelle Endabnahme offen. |
+| Acht Landschaften | **BESTANDEN** für Motivabgleich und Anzeige. Finale Designabnahme der Rekonstruktionen **NICHT GETESTET**. |
+| Acht Bronzerahmen | **BESTANDEN**. Einheitliche Polygonkontur und Browser-Sichtprüfung. |
+| Battle Operations mit Lambda-Schild | **BESTANDEN**. Emblem aus Variante C. |
+| Dynamische Beschriftung | **BESTANDEN**. Text aus HTML und vorhandener Übersetzung, alle acht Kacheln sichtbar. |
+| Mehrsprachigkeit | **BESTANDEN**. EN, DE und FR in Settings und HOME. |
+| Simuliertes Android-Hochformat | **BESTANDEN** in Chromium bei 320×760 und 393×852 CSS-Pixeln. |
+| Simuliertes Android-Querformat | **BESTANDEN** in Chromium bei 852×393 CSS-Pixeln. |
+| Physisches Android-Hochformat | **NICHT GETESTET**. |
+| Physisches Android-Querformat | **NICHT GETESTET**. |
+| Desktop | **BESTANDEN** bei 768 und 1440 CSS-Pixeln. |
+| Horizontale Überläufe | **BESTANDEN** bei allen fünf Viewports. |
+| Abgeschnittene Texte | **BESTANDEN** in allen drei Sprachen bei den fünf Viewports. |
+| Alle acht Navigationsziele | **FEHLGESCHLAGEN** als Gesamtkriterium. Fünf bestehende Einstiege geprüft. KvK Preparation, Alliance Comparison und Player Intelligence sind bereits im Ausgangsstand ohne Ziel. |
+| Rücknavigation | **BESTANDEN** im vorhandenen App-Router und Browser. |
+| Login | **BESTANDEN** mit simuliertem Auth-Issuer bei korrekten und falschen Daten. Echtes Konto im Kandidaten **NICHT GETESTET**. |
+| Session bei Reload | **BESTANDEN** mit Browser-Fixtures, Ablauf, Rotation und Offline-Retry. |
+| Logout | **BESTANDEN** mit simuliertem Server und zwei Tabs. |
+| Settings | **BESTANDEN**. |
+| War Room | **BESTANDEN** mit verifiziertem Testprofil und Rücklink. |
+| Dynamische Profildaten | **BESTANDEN** mit authentifiziertem Testprofil, Ablehnung und Fehlerfällen. Echter MightPulse-Datensatz im Kandidaten **NICHT GETESTET**. |
+| PYLON IX | **BESTANDEN**. Direkter Einstieg, Transfer und Rückkehr. |
+| Territory Control | **BESTANDEN**. |
+| Outpost Map 2.0 | **BESTANDEN**. 74 lesend abgerufene Datensätze, Nordfilter, Zoom, Vollbild-UI und JSON-/CSV-Export. |
+| Reports | **BESTANDEN**. Einstieg und Rückweg. |
+| Rollen und Berechtigungen | **BESTANDEN** für unveränderten App-/Backend-Code und getestete Rollen-Fixtures. Reale Rollen sämtlicher Konten und GOD MODE end-to-end **NICHT GETESTET**. |
+| Unbeabsichtigte Datenänderungen | **BESTANDEN** für Prüfumfang: lokale Fixtures, lesende HTTP-Abfragen und keine Schema-/Backend-Änderungen. |
+| Geschützte Module | **BESTANDEN** für geprüfte Routen und bytegleichen Modulcode. Fachliche Vollabnahme sämtlicher Module **NICHT GETESTET**. |
+
+27 bestehende Tests für Session, Identitätsauflösung und Profil-Handler sind bestanden. Scout und Transfer-Staging antworteten bei lesenden HTTPS-Aufrufen mit 200. Der Browser prüfte den Scout-Link mit einer abgefangenen Testantwort. Auth-, Rollen- und Profil-Fixtures sind keine Freigabe für Live-Konten. Die visuelle Freigabe erfolgt am Vergleich der acht Kacheln durch den Projektverantwortlichen.

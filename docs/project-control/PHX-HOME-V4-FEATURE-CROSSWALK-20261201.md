@@ -78,3 +78,7 @@ Basis ist das [historische Originalregister vom 13.10.2026](https://chatgpt.com/
 | SET-03 | Hilfe und Suche | Teilweise / geplant | Settings |
 | SET-04 | Update-Check | Teilweise / geplant | Settings |
 | SET-05 | Discord-Feedback | Teilweise / geplant | Settings |
+
+## Originalgestaltung HOME V4.1 · 07.12.2026
+
+Der [Restore-Nachweis](../staging/PHX-HOME-ARTWORK-RESTORE-V1-20261207.md) dokumentiert die acht vorhandenen HOME-Kacheln, den RC5-/Royal-Obsidian-Quellenabgleich, die visuelle Korrektur und die Prüfmatrix. Die offenen Moduleinträge KvK Preparation, Alliance Comparison und Player Intelligence bestehen fort.

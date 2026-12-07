@@ -31,6 +31,7 @@ jobs:
           command -v convert || (sudo apt-get update && sudo apt-get install -y imagemagick)
           node android-stage/scripts/verify.cjs
           sha256sum -c android-stage/artwork/home-v4/assets.sha256
+          sha256sum -c android-stage/artwork/home-v41-original/assets.sha256
           sha256sum -c docs/project-control/freezes/royal-obsidian-v1.0/SHA256SUMS
           bash android-stage/scripts/build-home-auth-preview.sh /tmp/phx-v4 regular cleanup-v1 v4
           bash android-stage/scripts/build-home-auth-preview.sh /tmp/phx-v41 regular cleanup-v1 v41
@@ -56,12 +57,15 @@ jobs:
           if-no-files-found: ignore
       - name: Save and verify the pre-change source snapshot
         run: |
-          baseline=caa3bfde63a0a67b24a21ad3a572415155ac15b8
-          git fetch --no-tags --depth=1 origin "$baseline"
+          auth_baseline=caa3bfde63a0a67b24a21ad3a572415155ac15b8
+          artwork_baseline=f028bb39b39cb830ebde978ec6c8e6e933b8dc10
+          git fetch --no-tags --depth=1 origin "$auth_baseline" "$artwork_baseline"
           mkdir /tmp/phx-auth-v2-rollback
-          git archive --format=tar.gz --output=/tmp/phx-auth-v2-rollback/PHALANX-AUTH-V2-baseline.tar.gz "$baseline"
-          gzip -t /tmp/phx-auth-v2-rollback/PHALANX-AUTH-V2-baseline.tar.gz
-          (cd /tmp/phx-auth-v2-rollback && sha256sum PHALANX-AUTH-V2-baseline.tar.gz > SHA256SUMS)
+          cd /tmp/phx-auth-v2-rollback
+          git -C "$GITHUB_WORKSPACE" archive --format=tar.gz --output="$PWD/PHALANX-AUTH-V2-baseline.tar.gz" "$auth_baseline"
+          git -C "$GITHUB_WORKSPACE" archive --format=tar.gz --output="$PWD/PHALANX-HOME-pre-restoration.tar.gz" "$artwork_baseline"
+          gzip -t PHALANX-{AUTH-V2-baseline,HOME-pre-restoration}.tar.gz
+          sha256sum PHALANX-{AUTH-V2-baseline,HOME-pre-restoration}.tar.gz > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: phx-auth-v2-rollback-source
@@ -117,7 +121,8 @@ jobs:
           command: pages deploy /tmp/phx-v4 --project-name=nexus-phalanx-kvk-test --branch=phx-home-v4-english-final-20261201
       - name: Verify the HTTPS login, app, and previous entries
         run: |
-          for asset in index.html royal-obsidian/index.html auth-v2/index.html auth-v2/login/index.html auth-v2/phx-auth-v2.js auth-v2/phx-auth-config.js auth-v2/phx-war-room-live.js auth-v2/phx-home-visual.css auth-v2/home-v41/command-gate-full.webp auth-v2/home-v41/transfer-helmet.webp; do
+          for asset in index.html royal-obsidian/index.html auth-v2/index.html auth-v2/login/index.html auth-v2/phx-auth-v2.js auth-v2/phx-auth-config.js auth-v2/phx-war-room-live.js auth-v2/phx-home-visual.css /tmp/phx-v4/auth-v2/home-v41/*.webp; do
+            asset=${asset#/tmp/phx-v4/}
             curl -fLsS --retry 5 --retry-all-errors "$PREVIEW_ORIGIN/$asset?build=$GITHUB_SHA" -o /tmp/phx-deployed
             cmp /tmp/phx-deployed "/tmp/phx-v4/$asset"
           done
