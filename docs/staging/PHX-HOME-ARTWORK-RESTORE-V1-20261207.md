@@ -80,3 +80,16 @@ Die 16 Bilddateien und ihre Prüfsummen liegen unter `android-stage/artwork/home
 ## Erste HTTPS-Bereitstellung
 
 [Actions 47862333978](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/47862333978) hat Commit `057e237bca4ff2f8c057f8df0e57f077caf8769f` gebaut, die Regressionstests bestanden und den Kandidaten in Cloudflare hochgeladen. Der sofortige Bytevergleich am Testalias war bei der bestehenden CSS-Adresse zunächst **FEHLGESCHLAGEN**. Die Hash-Adresse lieferte bereits die neue CSS. Am Alias war die alte CSS ohne Query noch abrufbar, während die Abfrage mit Commit-Query die neue CSS lieferte. Die Folgekorrektur gibt der generierten CSS eine eigene URL und wiederholt den Bytevergleich bei verzögerter Verteilung. AUTH-Code und Grafikbytes sind identisch mit dem ersten Kandidaten.
+
+
+## Isolierte HTTPS-Testbereitstellung · 07.12.2026
+
+**BESTANDEN** für App-Commit `c864ab59773a35be8bfd5ede07714cc0627c73e1`. [Teststand öffnen](https://phx-home-v4-english-final-20.nexus-phalanx-kvk-test.pages.dev/auth-v2/?build=c864ab59773a35be8bfd5ede07714cc0627c73e1). [Actions 47863098951](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/47863098951) hat Build, Regression, Quellsicherung, Vergleich der bisherigen V4-/V4.1-Einstiege, Pages-Deploy und die anschließenden HTTPS-Bytevergleiche einschließlich Kachelgrafiken bestanden. Am HTTPS-Einstieg wurde die Weiterleitung vom War Room zur Anmeldung ohne Sitzung sowie der sichtbare Passwort-Reset geprüft. Der bestehende Preview-Host ist für Profil-CORS und Reset-Rückleitung autorisiert. Die technische Cloudflare-Deployment-ID lautet `7558fa33`.
+
+Ein unabhängiger Abruf vom Preview-Host bestätigte die HOME-Seite mit und ohne Versionsparameter, das neue Stylesheet und alle 16 Kachelgrafiken bytegenau. Drei auch vor dieser Änderung im Build aus den Referenzen erzeugte Gate-/PYLON-WebP-Dateien unterscheiden sich beim Vergleich mit dem lokalen Build. Der jeweilige HTTPS-Bytevergleich mit den Dateien aus demselben CI-Build war erfolgreich.
+
+- [Browser-Screenshots und Prüfartefakt](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/47863098951/artifacts/16079616044), SHA-256 `1f23ec56b540b592f110b368672d0bf47c0b50e111ad16b012b453ed368b2465`.
+- [Quellarchive und Prüfsummen](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/47863098951/artifacts/16080160414), ZIP-SHA-256 `52b95d3313181cd05d646261406bdacc5e97a7289b4729a3c2a36fb20998fc3c`.
+- [Vergleich aller acht Kacheln](https://chatgpt.com/library?file_id=libfile_a1f6c46f08488191948618850e58cb27&account_id=personal).
+
+**Abnahmestatus:** technisch bereitgestellt. Sichtprüfung auf einem physischen Android-Gerät mit FaQu und visuelle Freigabe offen. Die drei bereits vor der Änderung fehlenden Modulanschlüsse bleiben als offene Punkte registriert.
