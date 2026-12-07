@@ -76,3 +76,7 @@ Die 16 Bilddateien und ihre Prüfsummen liegen unter `android-stage/artwork/home
 | Geschützte Module | **BESTANDEN** für geprüfte Routen und bytegleichen Modulcode. Fachliche Vollabnahme sämtlicher Module **NICHT GETESTET**. |
 
 27 bestehende Tests für Session, Identitätsauflösung und Profil-Handler sind bestanden. Scout und Transfer-Staging antworteten bei lesenden HTTPS-Aufrufen mit 200. Der Browser prüfte den Scout-Link mit einer abgefangenen Testantwort. Auth-, Rollen- und Profil-Fixtures sind keine Freigabe für Live-Konten. Die visuelle Freigabe erfolgt am Vergleich der acht Kacheln durch den Projektverantwortlichen.
+
+## Erste HTTPS-Bereitstellung
+
+[Actions 47862333978](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/47862333978) hat Commit `057e237bca4ff2f8c057f8df0e57f077caf8769f` gebaut, die Regressionstests bestanden und den Kandidaten in Cloudflare hochgeladen. Der sofortige Bytevergleich am Testalias war bei der bestehenden CSS-Adresse zunächst **FEHLGESCHLAGEN**. Die Hash-Adresse lieferte bereits die neue CSS. Am Alias war die alte CSS ohne Query noch abrufbar, während die Abfrage mit Commit-Query die neue CSS lieferte. Die Folgekorrektur gibt der generierten CSS eine eigene URL und wiederholt den Bytevergleich bei verzögerter Verteilung. AUTH-Code und Grafikbytes sind identisch mit dem ersten Kandidaten.

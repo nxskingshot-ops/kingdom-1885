@@ -74,8 +74,9 @@ def integrate_home_art(root, html):
     )
     if count != len(HOME_CARDS):
         raise ValueError(f'Expected {len(HOME_CARDS)} HOME cards, found {count}')
-    shutil.copyfile(ASSETS / 'phx-home-visual.css', root / 'phx-home-visual.css')
-    html = replace_once(html, '</head>', '<link rel="stylesheet" href="./phx-home-visual.css">\n</head>')
+    stylesheet = 'phx-home-original-v41.css'
+    shutil.copyfile(ASSETS / 'phx-home-visual.css', root / stylesheet)
+    html = replace_once(html, '</head>', f'<link rel="stylesheet" href="./{stylesheet}">\n</head>')
     heading = '<h2 id="phx-home-command-heading" tabindex="-1" data-v4-text="command">Command Center</h2>'
     return replace_once(html, heading, '<div class="phx-home-gate">' + heading + '</div>')
 
