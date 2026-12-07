@@ -134,7 +134,7 @@ jobs:
             echo "::error::Preview did not serve the expected bytes for $asset"
             return 1
           }
-          for asset in index.html royal-obsidian/index.html auth-v2/index.html auth-v2/login/index.html auth-v2/phx-auth-v2.js auth-v2/phx-auth-config.js auth-v2/phx-war-room-live.js auth-v2/phx-home-original-v41.css /tmp/phx-v4/auth-v2/home-v41/*.webp; do
+          for asset in index.html royal-obsidian/index.html auth-v2/index.html auth-v2/login/index.html auth-v2/phx-auth-v2.js auth-v2/phx-auth-config.js auth-v2/phx-war-room-live.js auth-v2/phx-home-compact-v41.css /tmp/phx-v4/auth-v2/home-v41/*.webp; do
             verify_asset "$asset"
           done
           curl -fsS -D /tmp/phx-login-headers -o /dev/null "$PREVIEW_ORIGIN/auth-v2/login/"

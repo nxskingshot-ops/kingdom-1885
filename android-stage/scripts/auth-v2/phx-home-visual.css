@@ -163,3 +163,25 @@
   font-size: clamp(8px, 2.15cqi, 12px);
 }
 [data-home-layout="v4"] .phx-home-card-arrow { bottom: 3px; }
+
+@media (max-width: 600px) and (orientation: portrait) {
+  #phx-r6-home[data-home-layout="v4"] .phx-home-command {
+    padding-bottom: max(4px, env(safe-area-inset-bottom));
+  }
+  .phx-home-gate {
+    width: 59%;
+    margin-bottom: 4px;
+  }
+  #phx-r6-home[data-home-layout="v4"] .phx-home-gate #phx-home-command-heading {
+    font-size: clamp(10px, 3.2cqi, 19px);
+  }
+  [data-home-layout="v4"] .phx-home-cards {
+    row-gap: clamp(4px, 1.05cqi, 6px);
+  }
+  [data-home-layout="v4"] .phx-home-card-copy {
+    padding-block: 2px;
+  }
+  #phx-r6-home[data-home-layout="v4"] .phx-home-card {
+    min-height: clamp(62px, 19.5cqi, 116px);
+  }
+}

@@ -188,12 +188,14 @@ async function loginLayout(browser) {
 async function homeVisualLayout(browser) {
   const layouts = [
     { width: 320, height: 760, mobile: true },
-    { width: 393, height: 852, mobile: true },
+    { width: 320, height: 568, mobile: true, scrolls: true },
+    { width: 393, height: 725, mobile: true, fits: true },
+    { width: 420, height: 774, mobile: true, fits: true },
     { width: 852, height: 393, mobile: true },
     { width: 768, height: 900, mobile: false },
     { width: 1440, height: 900, mobile: false }
   ];
-  for (const { width, height, mobile } of layouts) {
+  for (const { width, height, mobile, fits, scrolls } of layouts) {
     const { context } = await fixture(browser, {
       viewport: { width, height }, isMobile: mobile, hasTouch: mobile
     });
@@ -250,12 +252,27 @@ async function homeVisualLayout(browser) {
         assert.ok(Math.abs(role.x - status.x) <= 1 && Math.abs(role.width - status.width) <= 1);
         assert.ok(status.y >= role.y);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+        if (fits) {
+          const screen = await page.evaluate(() => ({
+            viewport: window.visualViewport.height,
+            document: document.scrollingElement.scrollHeight,
+            home: document.querySelector('#phx-r6-home').scrollHeight,
+            lastCard: document.querySelector('.phx-home-cards').getBoundingClientRect().bottom + scrollY
+          }));
+          assert.ok(Math.max(screen.document, screen.home, screen.lastCard) <= screen.viewport + 1,
+            `HOME must fit at ${width}×${height} in ${locale}: ${JSON.stringify(screen)}`);
+        }
       }
-      await page.locator('.phx-home-cards').screenshot({ path: evidence + '/home-tiles-' + width + '.png' });
+      if (scrolls) {
+        const lastCard = cards.last();
+        await lastCard.scrollIntoViewIfNeeded();
+        await expect(lastCard).toBeInViewport({ ratio: 0.99 });
+      }
+      await page.locator('.phx-home-cards').screenshot({ path: evidence + '/home-tiles-' + width + 'x' + height + '.png' });
       if (width === 393) await page.screenshot({ path: evidence + '/home-royal-obsidian-393.png', fullPage: true });
     } finally { await context.close(); }
   }
-  console.log('BESTANDEN: HOME card geometry, artwork, headings and controls at five widths in EN/DE/FR, including landscape mobile.');
+  console.log('BESTANDEN: HOME card geometry, artwork, headings and controls at seven viewport sizes in EN/DE/FR, including landscape mobile. Portrait HOME fits the Android reference proportions without scrolling.');
 }
 
 async function temporarySession(browser) {
