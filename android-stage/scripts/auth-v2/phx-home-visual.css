@@ -1,81 +1,112 @@
-/* Royal Obsidian artwork and framing for the AUTH V2 HOME build. */
-[data-home-layout="v4"] .phx-v4-table {
-  position: relative;
-  margin-top: clamp(-10px, -1.35cqi, -4px);
-}
-
-#phx-r6-home[data-home-layout="v4"] .phx-home-accountbar {
-  grid-template-areas: "pylon role settings" "pylon status settings";
-  gap: 0 clamp(3px, 1cqi, 8px);
-  margin-top: 0;
-  border-radius: 10px 5px;
-  corner-shape: bevel;
-  background: linear-gradient(160deg, #253749, var(--phx-obsidian) 70%);
-  box-shadow: inset 0 0 0 1px #b58c4866, 0 2px 6px #000b;
-}
-[data-home-layout="v4"] .phx-home-accountbar button {
-  border-radius: 8px 4px;
-  corner-shape: bevel;
-  box-shadow: inset 0 0 0 1px #b58c4833;
-}
-[data-home-layout="v4"] .phx-home-accountbar [data-home-action="pylon"] { grid-area: pylon; }
-[data-home-layout="v4"] .phx-v4-role {
-  grid-area: role;
-  align-self: end;
-}
-[data-home-layout="v4"] .phx-v4-settings-trigger {
-  grid-area: settings;
-  flex-direction: column;
-  gap: 1px;
-  line-height: 1.05;
-}
-[data-home-layout="v4"] .phx-v4-live {
-  grid-area: status;
-  align-self: start;
-  font-size: clamp(9px, 2.45cqi, 13px);
-}
-
+/* Unified HOME artwork, aligned to the coordinates of the approved reference. */
 #phx-r6-home[data-home-layout="v4"] .phx-home-command {
   background: none;
   padding-top: 0;
+  margin-top: -4px;
 }
 .phx-home-gate {
   position: relative;
   width: 100%;
-  aspect-ratio: 500 / 140;
-  max-width: 860px;
-  margin: 0 auto clamp(4px, 1.1cqi, 10px);
-  background: radial-gradient(ellipse at 50% 57%, #192b3b, #0d141b 70%);
+  margin: 0 0 2px;
 }
-.phx-home-gate::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url('./home-v41/command-gate-full.webp') center / 100% 100% no-repeat;
-  mask-image: linear-gradient(#000 90%, transparent);
+.phx-home-gate-art {
+  display: block;
+  width: 100%;
+  height: auto;
 }
- .phx-home-gate-panels { display: none; }
-#phx-r6-home[data-home-layout="v4"] .phx-home-gate #phx-home-command-heading {
+#phx-r6-home[data-home-layout="v4"] .phx-home-accountbar {
   position: absolute;
-  top: 48%;
-  left: 19%;
-  width: 62%;
-  height: 23%;
+  inset: 27% 2.8% auto;
+  height: 20%;
+  grid-template-areas: "pylon role settings" "pylon status settings";
+  grid-template-columns: 30.8% minmax(0, 1fr) 16%;
+  grid-template-rows: 1fr 1fr;
+  gap: 0;
   margin: 0;
-  padding: 0 3px;
-  justify-content: center;
-  text-align: center;
-  font-size: clamp(11px, 4.1cqi, 28px);
-  line-height: 1.03;
-  color: #f1e3c5;
+  padding: 0;
   border: 0;
-  border-radius: 0;
   background: none;
   box-shadow: none;
+  color: #ffe4ab;
+}
+#phx-r6-home[data-home-layout="v4"] .phx-home-accountbar button {
+  align-self: center;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  line-height: 1.05;
+}
+[data-home-layout="v4"] .phx-home-accountbar [data-home-action="pylon"] {
+  grid-area: pylon;
+  justify-content: flex-start;
+  gap: 1cqi;
+  padding-inline: 1.7cqi 0;
+  white-space: nowrap;
+}
+[data-home-layout="v4"] .phx-v41-pylon-icon { width: clamp(24px, 9.3cqi, 67px); }
+[data-home-layout="v4"] .phx-v4-role {
+  grid-area: role;
+  align-self: end;
+  gap: .75cqi;
+  font: 700 clamp(8px, 2.53cqi, 19px)/1.02 Georgia, serif;
+}
+[data-home-layout="v4"] .phx-v4-led {
+  width: clamp(5px, 1.48cqi, 11px);
+  height: clamp(5px, 1.48cqi, 11px);
+}
+#phx-r6-home[data-home-layout="v4"] .phx-v4-settings-trigger {
+  grid-area: settings;
+  align-self: stretch;
+  align-items: flex-end;
+  min-width: 0;
+  padding: 0 0 clamp(8px, 2.8cqi, 13px);
+  font-size: clamp(7px, 2.17cqi, 16px);
+  overflow-wrap: anywhere;
+}
+[data-home-layout="v4"] .phx-v4-gear { display: none; }
+[data-home-layout="v4"] .phx-v4-live {
+  grid-area: status;
+  align-self: start;
+  min-width: 0;
+  padding: 0 1.5cqi;
+  font-size: clamp(8px, 2.16cqi, 16px);
+  line-height: 1.08;
+}
+#phx-r6-home[data-home-layout="v4"] .phx-home-gate #phx-home-command-heading {
+  position: absolute;
+  top: 74.941%;
+  left: 25.085%;
+  width: 49.887%;
+  height: 11.059%;
+  margin: 0;
+  padding: 0;
+  justify-content: center;
+  text-align: center;
+  font: 700 clamp(8px, 2.75cqi, 22px)/1.02 Georgia, serif;
+  text-transform: uppercase;
+  color: #ffe4ab;
+  border: 0;
+  border-radius: 0;
+  background: url('./home-v41/command-center-localized.webp') center / 100% 100% no-repeat;
+  box-shadow: none;
+  text-shadow: 0 1px 2px #000;
+}
+#phx-r6-home[data-home-layout="v4"] .phx-home-gate:lang(en) #phx-home-command-heading {
+  color: transparent;
+  background: none;
+  text-shadow: none;
 }
 #phx-r6-home[data-home-layout="v4"] .phx-home-gate #phx-home-command-heading::before,
 #phx-r6-home[data-home-layout="v4"] .phx-home-gate #phx-home-command-heading::after {
   content: none;
+}
+@media (forced-colors: active) {
+  #phx-r6-home[data-home-layout="v4"] .phx-home-gate:lang(en) #phx-home-command-heading {
+    color: CanvasText;
+    background: Canvas;
+  }
 }
 
 #phx-r6-home[data-home-layout="v4"] .phx-home-card {
@@ -177,47 +208,28 @@
     flex-direction: column;
     padding-bottom: max(4px, env(safe-area-inset-bottom));
   }
-  .phx-home-gate {
-    flex: 1 0 auto;
-    aspect-ratio: 848 / 140;
-    max-height: 28cqi;
-    margin-bottom: 2px;
-  }
-  .phx-home-gate::before { content: none; }
-  .phx-home-gate-panels {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: stretch;
-    overflow: hidden;
-    mask-image: linear-gradient(#000 90%, transparent);
-    pointer-events: none;
-  }
-  .phx-home-gate-panels > img {
-    display: block;
-    height: 100%;
-    width: auto;
-    max-width: none;
-    min-width: 0;
-    flex: 0 0 auto;
-    object-fit: fill;
-  }
-  .phx-home-gate-panels > img:nth-child(even) {
-    width: 0;
-    flex: 1 1 0;
-  }
-  #phx-r6-home[data-home-layout="v4"] .phx-home-gate #phx-home-command-heading {
-    font-size: clamp(11px, 3.8cqi, 22px);
-    border-radius: 5px;
-    background: linear-gradient(#172838, #111e2a);
-  }
   [data-home-layout="v4"] .phx-home-cards {
+    flex: 1 0 auto;
     row-gap: clamp(4px, 1.05cqi, 6px);
   }
   [data-home-layout="v4"] .phx-home-card-copy {
-    padding-block: 2px;
+    padding: 2px 4px 2px 2px;
   }
+  [data-home-layout="v4"] .phx-home-card-copy strong {
+    font-size: clamp(11px, 3.12cqi, 17px);
+    line-height: 1.04;
+  }
+  [data-home-layout="v4"] .phx-home-card-copy small,
+  [data-home-layout="v4"] .phx-home-pending {
+    font-size: clamp(9px, 2.32cqi, 12px);
+    line-height: 1.1;
+  }
+  [data-home-layout="v4"] .phx-home-pending { margin-top: 2px; }
   #phx-r6-home[data-home-layout="v4"] .phx-home-card {
-    min-height: clamp(62px, 19.5cqi, 116px);
+    min-height: clamp(62px, 17.4cqi, 105px);
+    grid-template-columns: 30% minmax(0, 1fr);
+  }
+  [data-home-layout="v4"] .phx-home-card-emblem {
+    max-height: clamp(52px, 16cqi, 92px);
   }
 }

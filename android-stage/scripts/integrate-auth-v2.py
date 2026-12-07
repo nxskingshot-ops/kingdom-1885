@@ -3,7 +3,6 @@ import argparse
 from pathlib import Path
 import re
 import shutil
-import subprocess
 
 from importlib import import_module
 
@@ -11,6 +10,7 @@ home_v41 = import_module('integrate-home-v41')
 replace_once = home_v41.replace_once
 ASSETS = Path(__file__).with_name('auth-v2')
 CARD_ART = ASSETS.parents[1] / 'artwork' / 'home-v41-original'
+COMMAND_ART = CARD_ART.with_name('home-v41-command-center')
 HOME_CARDS = ('kvk', 'territory', 'transfer', 'alliance', 'kingdom', 'player', 'battle', 'development')
 APP_MARKER = '<html lang='
 GATE = '''<div id="phx-auth-gate">
@@ -42,31 +42,8 @@ def strip_between(text, first, last):
 
 def integrate_home_art(root, html):
     art = root / 'home-v41'
-    reference = home_v41.FREEZE / 'a_wide_high_detail_comparison_image_with_three_ve.png'
-    subprocess.run([
-        'convert', str(reference), '-crop', '500x140+1031+342', '+repage',
-        # Feather the transparent areas around the baked title and badge fragment.
-        '(', '-size', '500x140', 'xc:white', '-fill', 'black',
-        '-draw', 'rectangle 110,68 390,98 rectangle 8,0 90,8',
-        '-blur', '0x2', ')',
-        '-alpha', 'off', '-compose', 'CopyOpacity', '-composite', '-quality', '91',
-        str(art / 'command-gate-full.webp')
-    ], check=True)
-    # Keep the flags and crest proportional. Widen only the two arch shoulders.
-    banner = art / 'command-gate-full.webp'
-    panels = [
-        ('77x140+0+0', 77), ('101x140+77+0', 275), ('145x140+178+0', 145),
-        ('100x140+323+0', 274), ('77x140+423+0', 77),
-    ]
-    command = ['convert']
-    for crop, width in panels:
-        command.extend(['(', str(banner), '-crop', crop, '+repage', '-resize', f'{width}x140!', ')'])
-    subprocess.run(command + ['+append', '-quality', '91', str(art / 'command-gate-wide.webp')], check=True)
-
-    # Preserve crest and flags at their source aspect ratios; stretch shoulders only.
-    for i, (crop, _) in enumerate(panels):
-        subprocess.run(['convert', str(banner), '-crop', crop, '+repage',
-                        '-quality', '95', str(art / f'command-gate-panel-{i}.webp')], check=True)
+    for asset in ('command-center.webp', 'command-center-localized.webp'):
+        shutil.copyfile(COMMAND_ART / asset, art / asset)
 
     cards = iter(HOME_CARDS)
 
@@ -91,14 +68,13 @@ def integrate_home_art(root, html):
     )
     if count != len(HOME_CARDS):
         raise ValueError(f'Expected {len(HOME_CARDS)} HOME cards, found {count}')
-    stylesheet = 'phx-home-ornament-v41.css'
+    stylesheet = 'phx-home-command-center-v41.css'
     shutil.copyfile(ASSETS / 'phx-home-visual.css', root / stylesheet)
     html = replace_once(html, '</head>', f'<link rel="stylesheet" href="./{stylesheet}">\n</head>')
     heading = '<h2 id="phx-home-command-heading" tabindex="-1" data-v4-text="command">Command Center</h2>'
-    panels_html = '<span class="phx-home-gate-panels" aria-hidden="true">' + ''.join(
-        f'<img src="./home-v41/command-gate-panel-{i}.webp" alt="">' for i in range(5)
-    ) + '</span>'
-    return replace_once(html, heading, '<div class="phx-home-gate">' + panels_html + heading + '</div>')
+    artwork = ('<img class="phx-home-gate-art" src="./home-v41/command-center.webp" '
+               'alt="" width="1774" height="850">')
+    return replace_once(html, heading, '<div class="phx-home-gate">' + artwork + heading + '</div>')
 
 
 def integrate(root):
@@ -174,6 +150,11 @@ def integrate(root):
 
     v4 = root / 'phx-home-v4.js'
     js = v4.read_text(encoding='utf-8')
+    js = strip_between(js, '  const table = document.createElement', '  // Settings reuses')
+    js = replace_once(js, "  bar.setAttribute('role', 'group');",
+                      "  bar.setAttribute('role', 'group');\n  home.querySelector('.phx-home-gate').prepend(bar);")
+    js = replace_once(js, '  function localize() {',
+                      "  function localize() {\n    home.querySelector('.phx-home-gate').lang = language.value;")
     js = replace_once(js, "  const login = bar.querySelector('.phx-home-live-login');\n", '')
     js = replace_once(js, '  login.hidden = true;\n', '')
     js = replace_once(js, '  // Settings reuses the established account form and session controller.', '  // Settings and the War Room have separate account and dossier controls.')

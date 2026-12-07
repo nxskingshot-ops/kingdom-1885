@@ -32,6 +32,7 @@ jobs:
           node android-stage/scripts/verify.cjs
           sha256sum -c android-stage/artwork/home-v4/assets.sha256
           sha256sum -c android-stage/artwork/home-v41-original/assets.sha256
+          sha256sum -c android-stage/artwork/home-v41-command-center/assets.sha256
           sha256sum -c docs/project-control/freezes/royal-obsidian-v1.0/SHA256SUMS
           bash android-stage/scripts/build-home-auth-preview.sh /tmp/phx-v4 regular cleanup-v1 v4
           bash android-stage/scripts/build-home-auth-preview.sh /tmp/phx-v41 regular cleanup-v1 v41
@@ -59,13 +60,18 @@ jobs:
         run: |
           auth_baseline=caa3bfde63a0a67b24a21ad3a572415155ac15b8
           artwork_baseline=f028bb39b39cb830ebde978ec6c8e6e933b8dc10
-          git fetch --no-tags --depth=1 origin "$auth_baseline" "$artwork_baseline"
+          command_center_baseline=021f14b808dbecbf5daacca6830901dfb3ac3cc3
+          git fetch --no-tags --depth=1 origin "$auth_baseline" "$artwork_baseline" "$command_center_baseline"
           mkdir /tmp/phx-auth-v2-rollback
           cd /tmp/phx-auth-v2-rollback
           git -C "$GITHUB_WORKSPACE" archive --format=tar.gz --output="$PWD/PHALANX-AUTH-V2-baseline.tar.gz" "$auth_baseline"
           git -C "$GITHUB_WORKSPACE" archive --format=tar.gz --output="$PWD/PHALANX-HOME-pre-restoration.tar.gz" "$artwork_baseline"
-          gzip -t PHALANX-{AUTH-V2-baseline,HOME-pre-restoration}.tar.gz
-          sha256sum PHALANX-{AUTH-V2-baseline,HOME-pre-restoration}.tar.gz > SHA256SUMS
+          git -C "$GITHUB_WORKSPACE" archive --format=tar.gz --output="$PWD/PHALANX-HOME-pre-command-center.tar.gz" "$command_center_baseline"
+          gzip -t PHALANX-{AUTH-V2-baseline,HOME-pre-restoration,HOME-pre-command-center}.tar.gz
+          sha256sum PHALANX-{AUTH-V2-baseline,HOME-pre-restoration,HOME-pre-command-center}.tar.gz > SHA256SUMS
+          mkdir /tmp/phx-command-center-restore
+          tar -xzf PHALANX-HOME-pre-command-center.tar.gz -C /tmp/phx-command-center-restore
+          (cd /tmp/phx-command-center-restore && bash android-stage/scripts/build-home-auth-preview.sh /tmp/phx-command-center-rollback regular cleanup-v1 v41 v2)
       - uses: actions/upload-artifact@v4
         with:
           name: phx-auth-v2-rollback-source
@@ -134,7 +140,7 @@ jobs:
             echo "::error::Preview did not serve the expected bytes for $asset"
             return 1
           }
-          for asset in index.html royal-obsidian/index.html auth-v2/index.html auth-v2/login/index.html auth-v2/phx-auth-v2.js auth-v2/phx-auth-config.js auth-v2/phx-war-room-live.js auth-v2/phx-home-ornament-v41.css /tmp/phx-v4/auth-v2/home-v41/*.webp; do
+          for asset in index.html royal-obsidian/index.html auth-v2/index.html auth-v2/login/index.html auth-v2/phx-auth-v2.js auth-v2/phx-auth-config.js auth-v2/phx-war-room-live.js auth-v2/phx-home-v4.js auth-v2/phx-home-command-center-v41.css /tmp/phx-v4/auth-v2/home-v41/*.webp; do
             verify_asset "$asset"
           done
           curl -fsS -D /tmp/phx-login-headers -o /dev/null "$PREVIEW_ORIGIN/auth-v2/login/"
