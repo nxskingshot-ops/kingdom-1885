@@ -29,4 +29,14 @@ Die [genehmigte Vorlage](PHX-HOME-V41-COMMAND-CENTER-DESIGN-FREEZE-20261207.md) 
 | Echtes FaQu-Konto, MightPulse-Profilabruf, sämtliche realen Rollen und GOD MODE | **NICHT GETESTET**. |
 | Physische Android-Sichtprüfung | **NICHT GETESTET**. |
 
-HTTPS-, Workflow- und Artefaktnachweise folgen nach dem Preview-Lauf.
+## Isolierte HTTPS-Testbereitstellung
+
+**BESTANDEN** für App-Commit `a1d8f46ddecfa5fac1e2f0b6610ddb75816617dd`. [HTTPS-Testversion](https://phx-home-v4-english-final-20.nexus-phalanx-kvk-test.pages.dev/auth-v2/?build=a1d8f46ddecfa5fac1e2f0b6610ddb75816617dd) · [GitHub Actions](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/47887650024)
+
+- CI hat Build, Regressionen, Quellarchive, Restore, Schutz der bisherigen Einstiege sowie den isolierten Cloudflare-Deploy bestanden. Anschließend wurden HTTPS-Dateien byteweise, Login-Weiterleitung und Passwort-Reset-Einstieg geprüft.
+- Ein unabhängiger Abruf hat den Bytevergleich für elf Dateien bestätigt. Dazu gehören die drei HOME-Einstiege, Login und Auth, HOME-CSS sowie beide Command-Center-WebPs. Der Profil-Endpunkt erlaubt die CORS-Vorabprüfung des Testorigins und antwortet ohne Sitzung mit HTTP 401. Transfer und Kingdom Scout antworteten nach Weiterleitung mit HTTP 200.
+- Zusätzliche lokale Belege am geprüften Commit. Die letzte Kachel endet in allen drei Sprachen bei y=721 im 393×725-Fenster und bei y=770 im 420×774-Fenster. Die gesetzte HOME-Sprache und das authentifizierte Testprofil blieben beim Reload erhalten.
+- [Browser-Evidenz](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/47887650024/artifacts/16089932695), ZIP-SHA-256 `e22d4b7357523d9c2948d3feaf24c22f97dcbd09d8dd4a53a5b554d8c26fe172`.
+- [Quellarchive und Prüfsummen](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/47887650024/artifacts/16091545235), ZIP-SHA-256 `28518dd75e115cb33d09382ef5eb5bb932fac3e06365a4c144963252bd854f3b`.
+
+Abnahmestatus: isoliert technisch bereitgestellt. Sichtprüfung auf physischem Android und Prüfung mit echtem FaQu-Konto offen.
