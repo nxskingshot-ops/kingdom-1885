@@ -239,7 +239,8 @@ async function homeVisualLayout(browser) {
           }));
         });
         for (const { key, assets, frame, labelsFit } of artwork) {
-          assert.deepEqual(assets, [key + '-scene.webp', key + '-emblem.webp']);
+          const emblem = key === 'territory' ? 'territory-tower-emblem.webp' : key + '-emblem.webp';
+          assert.deepEqual(assets, [key + '-scene.webp', emblem]);
           assert.ok(frame && labelsFit, key + ' frame and label fit');
         }
         assert.deepEqual(failedArtwork, []);

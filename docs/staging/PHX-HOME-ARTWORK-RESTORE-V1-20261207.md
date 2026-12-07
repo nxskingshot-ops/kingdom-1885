@@ -93,3 +93,7 @@ Ein unabhängiger Abruf vom Preview-Host bestätigte die HOME-Seite mit und ohne
 - [Vergleich aller acht Kacheln](https://chatgpt.com/library?file_id=libfile_a1f6c46f08488191948618850e58cb27&account_id=personal).
 
 **Abnahmestatus:** technisch bereitgestellt. Sichtprüfung auf einem physischen Android-Gerät mit FaQu und visuelle Freigabe offen. Die drei bereits vor der Änderung fehlenden Modulanschlüsse bleiben als offene Punkte registriert.
+
+## Territory Control · einheitliches Metallemblem
+
+Der Projektverantwortliche hat den malerischen Turmausschnitt zur Korrektur benannt. Das Etappenziel ist ein einzelner freistehender Bronzeturm, der im Material und in der Tiefenwirkung zu Helm, Fernrohr und Amboss passt. Dafür wurde ein neues Motiv mit transparentem Hintergrund erstellt. `territory-tower-emblem.webp` ersetzt den bisherigen Ausschnitt. Die Prüfsumme ist im Artwork-Manifest hinterlegt. Der lokale Buildvergleich gegen `c864ab59773a35be8bfd5ede07714cc0627c73e1` bestätigt, dass sich nur die Turmdatei und ihr Bildpfad im HOME-HTML unterscheiden. Der vorangegangene App-Stand bleibt als Rückkehrpunkt in Git erhalten.

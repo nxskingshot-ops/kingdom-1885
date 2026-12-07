@@ -58,13 +58,14 @@ def integrate_home_art(root, html):
         key = match['key']
         if key != next(cards, None):
             raise ValueError(f'Unexpected HOME card order at {key}')
-        for layer in ('scene', 'emblem'):
-            asset = f'{key}-{layer}.webp'
+        scene = f'{key}-scene.webp'
+        emblem = 'territory-tower-emblem.webp' if key == 'territory' else f'{key}-emblem.webp'
+        for asset in (scene, emblem):
             shutil.copyfile(CARD_ART / asset, art / asset)
         return (
             match['card'] +
-            f'<img class="phx-home-card-scene" src="./home-v41/{key}-scene.webp" alt="">' +
-            f'<img class="phx-home-card-emblem" src="./home-v41/{key}-emblem.webp" alt="">'
+            f'<img class="phx-home-card-scene" src="./home-v41/{scene}" alt="">' +
+            f'<img class="phx-home-card-emblem" src="./home-v41/{emblem}" alt="">'
         )
 
     html, count = re.subn(
