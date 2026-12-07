@@ -42,9 +42,11 @@ def integrate_home_art(root, html):
     reference = home_v41.FREEZE / 'a_wide_high_detail_comparison_image_with_three_ve.png'
     subprocess.run([
         'convert', str(reference), '-crop', '500x140+1031+342', '+repage',
-        '-alpha', 'set', '-channel', 'alpha', '-region', '274x27+113+70',
-        '-evaluate', 'set', '0', '+region', '-region', '79x8+10+0',
-        '-evaluate', 'set', '0', '+region', '+channel', '-quality', '91',
+        # Feather the transparent areas around the baked title and badge fragment.
+        '(', '-size', '500x140', 'xc:white', '-fill', 'black',
+        '-draw', 'rectangle 110,68 390,98 rectangle 8,0 90,8',
+        '-blur', '0x2', ')',
+        '-alpha', 'off', '-compose', 'CopyOpacity', '-composite', '-quality', '91',
         str(art / 'command-gate-full.webp')
     ], check=True)
     subprocess.run([
