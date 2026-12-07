@@ -169,11 +169,16 @@
     padding-bottom: max(4px, env(safe-area-inset-bottom));
   }
   .phx-home-gate {
-    width: 59%;
+    aspect-ratio: 848 / 140;
     margin-bottom: 4px;
   }
+  .phx-home-gate::before {
+    background-image: url('./home-v41/command-gate-wide.webp');
+  }
   #phx-r6-home[data-home-layout="v4"] .phx-home-gate #phx-home-command-heading {
-    font-size: clamp(10px, 3.2cqi, 19px);
+    font-size: clamp(11px, 3.8cqi, 22px);
+    border-radius: 5px;
+    background: linear-gradient(#172838, #111e2a);
   }
   [data-home-layout="v4"] .phx-home-cards {
     row-gap: clamp(4px, 1.05cqi, 6px);

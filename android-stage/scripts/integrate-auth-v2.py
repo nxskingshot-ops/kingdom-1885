@@ -52,6 +52,17 @@ def integrate_home_art(root, html):
         '-alpha', 'off', '-compose', 'CopyOpacity', '-composite', '-quality', '91',
         str(art / 'command-gate-full.webp')
     ], check=True)
+    # Keep the flags and crest proportional. Widen only the two arch shoulders.
+    banner = art / 'command-gate-full.webp'
+    panels = [
+        ('77x140+0+0', 77), ('101x140+77+0', 275), ('145x140+178+0', 145),
+        ('100x140+323+0', 274), ('77x140+423+0', 77),
+    ]
+    command = ['convert']
+    for crop, width in panels:
+        command.extend(['(', str(banner), '-crop', crop, '+repage', '-resize', f'{width}x140!', ')'])
+    subprocess.run(command + ['+append', '-quality', '91', str(art / 'command-gate-wide.webp')], check=True)
+
     cards = iter(HOME_CARDS)
 
     def replace_card_art(match):
@@ -75,7 +86,7 @@ def integrate_home_art(root, html):
     )
     if count != len(HOME_CARDS):
         raise ValueError(f'Expected {len(HOME_CARDS)} HOME cards, found {count}')
-    stylesheet = 'phx-home-compact-v41.css'
+    stylesheet = 'phx-home-wide-v41.css'
     shutil.copyfile(ASSETS / 'phx-home-visual.css', root / stylesheet)
     html = replace_once(html, '</head>', f'<link rel="stylesheet" href="./{stylesheet}">\n</head>')
     heading = '<h2 id="phx-home-command-heading" tabindex="-1" data-v4-text="command">Command Center</h2>'
