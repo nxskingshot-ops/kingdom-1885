@@ -2,7 +2,12 @@
 #phx-r6-home[data-home-layout="v4"] .phx-home-command {
   background: none;
   padding-top: 0;
-  margin-top: -4px;
+  padding-inline: 0;
+  margin-top: calc(-4px - clamp(6px, 2.8cqi, 20px));
+}
+/* Keep a small touch-safe edge around the cards, but let the artwork reach the header edges. */
+#phx-r6-home[data-home-layout="v4"] .phx-home-cards {
+  margin-inline: clamp(4px, 1cqi, 8px);
 }
 .phx-home-gate {
   position: relative;
