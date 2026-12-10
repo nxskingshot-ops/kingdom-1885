@@ -1,7 +1,7 @@
 name: PHALANX AUTH V2 isolated HTTPS preview
 on:
   push:
-    branches: [work/phx-auth-v2-secure-entry-20261206]
+    branches: [work/phx-auth-v2-secure-entry-20261206, work/phx-home-v41-seam-fix-20261209]
 permissions:
   contents: read
 concurrency:
