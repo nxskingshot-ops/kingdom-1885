@@ -43,9 +43,9 @@ Ausgangspunkt `c506fa9697a98f3908c9c294f837e456707bb2da`. Der Rückkehrbranch `b
 | Regressionen | BESTANDEN · 27 vorhandene Session-, Identitäts- und Profiltests, AUTH-V2-Browserlauf des wiederhergestellten Ausgangsbuilds sowie 14 Live- und Speichertests |
 | Backup-Integrität | BESTANDEN · Git-Archiv und historischer Export geprüft. Historische Exportdatei SHA-256 `422a81824e7a2392aa14f5ab3cce1665895cd745a9b7ed19974cb6685ca2d407`. |
 | Isolierter Wiederherstellungstest | BESTANDEN · historischer Export in frischem PostgreSQL/PGlite einschließlich bytegleichem JSONB-Aggregat und gleicher DB-MD5. Git-Ausgangsbuild separat wiederhergestellt. |
-| Geplanter Zwei-Stunden-Abgleich | Job eingerichtet. Nachweis der planmäßigen Ausführung folgt. |
+| Geplanter Zwei-Stunden-Abgleich | BESTANDEN · Cron-Lauf um 11:05 MEZ, HTTP 200 (Abruf 750). Der wiederholte Quellstand wurde als `not_newer` erkannt. Der 74er-Snapshot blieb gültig und unverändert. |
 
-Alpha 23 hat 1.101.982 Bytes und SHA-256 `e8109617ef6d4578f4bfd7ca3a519bceedbae0850b432e6f27e24ef2d82fe0b0`. Alpha 24 hat SHA-256 `4a6481b8b85cc5d0e432961d129d77000b42a31479d7f0201243bed28b02f937`. Stylesheet und drei eingebettete Bilder sind in den beiden Referenzen bytegleich. Die 74 Alpha-24-Datensätze entsprechen dem geprüften Overlay bei Koordinaten, Level, Besitzer, Bonus und beiden ID-Systemen.
+Alpha 23 hat 1.101.982 Bytes und SHA-256 `e8109617ef6d4578f4bfd7ca3a519bceedbae0850b432e6f27e24ef2d82fe0b0`. Alpha 24 hat SHA-256 `4a6481b8b85cc5d0e432961d129d77000b42a31479d7f0201243bed28b02f937`. Stylesheet und drei eingebettete Bilder sind in den beiden Referenzen bytegleich. Die 74 Alpha-24-Datensätze entsprechen dem geprüften Overlay bei Koordinaten, Level, Besitzer, Bonus und beiden ID-Systemen. Eigenständiger Chromium-Test der gespeicherten Alpha 24 bei 393×852 bestanden, einschließlich Suche, Details, kombinierter Filter, MYM/MyM, Quadranten, Zoom, Vollbild, Leerzustand, JSON/CSV und JavaScript-Prüfung.
 
 ## Rückweg
 

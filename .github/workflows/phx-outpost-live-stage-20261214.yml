@@ -56,6 +56,7 @@ jobs:
           path: /tmp/phx-outpost-evidence
           if-no-files-found: ignore
       - name: Check Cloudflare isolation and the protected API
+        id: preflight
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -75,7 +76,17 @@ jobs:
             cmp /tmp/phx-existing "$file"
           done < <(find /tmp/phx-v4 -path /tmp/phx-v4/outpost-live -prune -o \
             -type f ! -name _headers -print0)
+          current=true
+          for asset in index.html login/index.html phx-outpost-live.js; do
+            if ! curl -fLsS --max-time 25 -o /tmp/phx-existing "$PREVIEW_ORIGIN/outpost-live/$asset?build=$GITHUB_SHA" \
+              || ! cmp -s /tmp/phx-existing "/tmp/phx-v4/outpost-live/$asset"; then
+              current=false
+              break
+            fi
+          done
+          printf 'current=%s\n' "$current" >> "$GITHUB_OUTPUT"
       - name: Deploy the verified preview with the isolated Outpost path
+        if: steps.preflight.outputs.current != 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -84,7 +95,7 @@ jobs:
       - name: Verify the deployed bytes and HTTPS login
         run: |
           for asset in index.html login/index.html phx-outpost-live.js; do
-            curl -fsS --retry 5 --retry-all-errors --max-time 25 -o /tmp/phx-deployed "$PREVIEW_ORIGIN/outpost-live/$asset?build=$GITHUB_SHA"
+            curl -fLsS --retry 5 --retry-all-errors --max-time 25 -o /tmp/phx-deployed "$PREVIEW_ORIGIN/outpost-live/$asset?build=$GITHUB_SHA"
             cmp /tmp/phx-deployed "/tmp/phx-v4/outpost-live/$asset"
           done
           PHX_OUTPOST_APP="$PREVIEW_ORIGIN/outpost-live/" node android-stage/scripts/test-outpost-live-browser.cjs
