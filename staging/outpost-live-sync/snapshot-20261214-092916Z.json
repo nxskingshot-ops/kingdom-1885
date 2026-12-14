@@ -1,0 +1,1193 @@
+{
+  "version": "PHX-OUTPOST-LIVE-SNAPSHOT-20261214-092916Z",
+  "kingdom": 1885,
+  "checked_at": "2026-12-14T09:29:16.494Z",
+  "cached_at": 1797240556.2,
+  "fresh": true,
+  "rows": [
+    {
+      "x": 588,
+      "y": 327,
+      "id": 22,
+      "buff": {
+        "pct": 8,
+        "name": "Squads' Defense",
+        "type": 10114,
+        "value": 800
+      },
+      "name": "Lv. 4 Armory",
+      "level": 4,
+      "owner": "NXS",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 816,
+      "y": 717,
+      "id": 23,
+      "buff": {
+        "pct": 8,
+        "name": "Squads' Defense",
+        "type": 10114,
+        "value": 800
+      },
+      "name": "Lv. 4 Armory",
+      "level": 4,
+      "owner": "MYM",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 387,
+      "y": 717,
+      "id": 24,
+      "buff": {
+        "pct": 8,
+        "name": "Squads' Defense",
+        "type": 10114,
+        "value": 800
+      },
+      "name": "Lv. 4 Armory",
+      "level": 4,
+      "owner": "OoO",
+      "verified": true,
+      "updated_at": 1797240556.2
+    },
+    {
+      "x": 387,
+      "y": 486,
+      "id": 25,
+      "buff": {
+        "pct": 8,
+        "name": "Squads' Attack",
+        "type": 10113,
+        "value": 800
+      },
+      "name": "Lv. 4 Arsenal",
+      "level": 4,
+      "owner": "OoO",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 816,
+      "y": 486,
+      "id": 26,
+      "buff": {
+        "pct": 8,
+        "name": "Squads' Attack",
+        "type": 10113,
+        "value": 800
+      },
+      "name": "Lv. 4 Arsenal",
+      "level": 4,
+      "owner": "NXS",
+      "verified": true,
+      "updated_at": 1797240556.2
+    },
+    {
+      "x": 588,
+      "y": 867,
+      "id": 27,
+      "buff": {
+        "pct": 8,
+        "name": "Squads' Attack",
+        "type": 10113,
+        "value": 800
+      },
+      "name": "Lv. 4 Arsenal",
+      "level": 4,
+      "owner": "MYM",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 486,
+      "y": 867,
+      "id": 28,
+      "buff": {
+        "pct": 15,
+        "name": "Squads' March Speed",
+        "type": 10423,
+        "value": 1500
+      },
+      "name": "Lv. 3 Frontier Lodge",
+      "level": 3,
+      "owner": "OoO",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 327,
+      "y": 567,
+      "id": 29,
+      "buff": {
+        "pct": 15,
+        "name": "Squads' March Speed",
+        "type": 10423,
+        "value": 1500
+      },
+      "name": "Lv. 3 Frontier Lodge",
+      "level": 3,
+      "owner": "MYM",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 768,
+      "y": 327,
+      "id": 30,
+      "buff": {
+        "pct": 15,
+        "name": "Squads' March Speed",
+        "type": 10423,
+        "value": 1500
+      },
+      "name": "Lv. 3 Frontier Lodge",
+      "level": 3,
+      "owner": "NXS",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 867,
+      "y": 666,
+      "id": 31,
+      "buff": {
+        "pct": 15,
+        "name": "Squads' March Speed",
+        "type": 10423,
+        "value": 1500
+      },
+      "name": "Lv. 3 Frontier Lodge",
+      "level": 3,
+      "owner": "FRA",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 327,
+      "y": 867,
+      "id": 32,
+      "buff": {
+        "pct": 8,
+        "name": "Research Speed",
+        "type": 10404,
+        "value": 800
+      },
+      "name": "Lv. 3 Scholar's Tower",
+      "level": 3,
+      "owner": "OoO",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 327,
+      "y": 327,
+      "id": 33,
+      "buff": {
+        "pct": 8,
+        "name": "Research Speed",
+        "type": 10404,
+        "value": 800
+      },
+      "name": "Lv. 3 Scholar's Tower",
+      "level": 3,
+      "owner": "oNo",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 867,
+      "y": 327,
+      "id": 34,
+      "buff": {
+        "pct": 8,
+        "name": "Research Speed",
+        "type": 10404,
+        "value": 800
+      },
+      "name": "Lv. 3 Scholar's Tower",
+      "level": 3,
+      "owner": "NXS",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 867,
+      "y": 867,
+      "id": 35,
+      "buff": {
+        "pct": 8,
+        "name": "Research Speed",
+        "type": 10404,
+        "value": 800
+      },
+      "name": "Lv. 3 Scholar's Tower",
+      "level": 3,
+      "owner": "MYM",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 327,
+      "y": 666,
+      "id": 36,
+      "buff": {
+        "pct": 8,
+        "name": "Construction Speed",
+        "type": 10406,
+        "value": 800
+      },
+      "name": "Lv. 3 Builder's Guild",
+      "level": 3,
+      "owner": "MYM",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 486,
+      "y": 327,
+      "id": 37,
+      "buff": {
+        "pct": 8,
+        "name": "Construction Speed",
+        "type": 10406,
+        "value": 800
+      },
+      "name": "Lv. 3 Builder's Guild",
+      "level": 3,
+      "owner": "OoO",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 867,
+      "y": 567,
+      "id": 38,
+      "buff": {
+        "pct": 8,
+        "name": "Construction Speed",
+        "type": 10406,
+        "value": 800
+      },
+      "name": "Lv. 3 Builder's Guild",
+      "level": 3,
+      "owner": "NXS",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 768,
+      "y": 867,
+      "id": 39,
+      "buff": {
+        "pct": 8,
+        "name": "Construction Speed",
+        "type": 10406,
+        "value": 800
+      },
+      "name": "Lv. 3 Builder's Guild",
+      "level": 3,
+      "owner": "FRA",
+      "verified": true,
+      "updated_at": 1797232019.5
+    },
+    {
+      "x": 768,
+      "y": 1038,
+      "id": 40,
+      "buff": {
+        "pct": 5,
+        "name": "Training Speed",
+        "type": 10410,
+        "value": 500
+      },
+      "name": "Lv. 2 Drill Camp",
+      "level": 2,
+      "owner": "MYM",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 486,
+      "y": 957,
+      "id": 41,
+      "buff": {
+        "pct": 5,
+        "name": "Training Speed",
+        "type": 10410,
+        "value": 500
+      },
+      "name": "Lv. 2 Drill Camp",
+      "level": 2,
+      "owner": "OoO",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 138,
+      "y": 747,
+      "id": 42,
+      "buff": {
+        "pct": 5,
+        "name": "Training Speed",
+        "type": 10410,
+        "value": 500
+      },
+      "name": "Lv. 2 Drill Camp",
+      "level": 2,
+      "owner": "MyM",
+      "verified": true,
+      "updated_at": 1797240556.2
+    },
+    {
+      "x": 237,
+      "y": 486,
+      "id": 43,
+      "buff": {
+        "pct": 5,
+        "name": "Training Speed",
+        "type": 10410,
+        "value": 500
+      },
+      "name": "Lv. 2 Drill Camp",
+      "level": 2,
+      "owner": "MYM",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 486,
+      "y": 138,
+      "id": 44,
+      "buff": {
+        "pct": 5,
+        "name": "Training Speed",
+        "type": 10410,
+        "value": 500
+      },
+      "name": "Lv. 2 Drill Camp",
+      "level": 2,
+      "owner": "oNo",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 768,
+      "y": 237,
+      "id": 45,
+      "buff": {
+        "pct": 5,
+        "name": "Training Speed",
+        "type": 10410,
+        "value": 500
+      },
+      "name": "Lv. 2 Drill Camp",
+      "level": 2,
+      "owner": "FRA",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 1068,
+      "y": 486,
+      "id": 46,
+      "buff": {
+        "pct": 5,
+        "name": "Training Speed",
+        "type": 10410,
+        "value": 500
+      },
+      "name": "Lv. 2 Drill Camp",
+      "level": 2,
+      "owner": "NXS",
+      "verified": true,
+      "updated_at": 1797240556.2
+    },
+    {
+      "x": 957,
+      "y": 747,
+      "id": 47,
+      "buff": {
+        "pct": 5,
+        "name": "Training Speed",
+        "type": 10410,
+        "value": 500
+      },
+      "name": "Lv. 2 Drill Camp",
+      "level": 2,
+      "owner": "FRA",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 738,
+      "y": 957,
+      "id": 48,
+      "buff": {
+        "pct": 5,
+        "name": "Squads' Defense",
+        "type": 10114,
+        "value": 500
+      },
+      "name": "Lv. 2 Armory",
+      "level": 2,
+      "owner": "MYM",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 537,
+      "y": 1038,
+      "id": 49,
+      "buff": {
+        "pct": 5,
+        "name": "Squads' Defense",
+        "type": 10114,
+        "value": 500
+      },
+      "name": "Lv. 2 Armory",
+      "level": 2,
+      "owner": "OoO",
+      "verified": true,
+      "updated_at": 1797240556.2
+    },
+    {
+      "x": 237,
+      "y": 768,
+      "id": 50,
+      "buff": {
+        "pct": 5,
+        "name": "Squads' Defense",
+        "type": 10114,
+        "value": 500
+      },
+      "name": "Lv. 2 Armory",
+      "level": 2,
+      "owner": "ARG",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 138,
+      "y": 537,
+      "id": 51,
+      "buff": {
+        "pct": 5,
+        "name": "Squads' Defense",
+        "type": 10114,
+        "value": 500
+      },
+      "name": "Lv. 2 Armory",
+      "level": 2,
+      "owner": "MyM",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 438,
+      "y": 267,
+      "id": 52,
+      "buff": {
+        "pct": 5,
+        "name": "Squads' Defense",
+        "type": 10114,
+        "value": 500
+      },
+      "name": "Lv. 2 Armory",
+      "level": 2,
+      "owner": "oNo",
+      "verified": true,
+      "updated_at": 1797240556.2
+    },
+    {
+      "x": 666,
+      "y": 138,
+      "id": 53,
+      "buff": {
+        "pct": 5,
+        "name": "Squads' Defense",
+        "type": 10114,
+        "value": 500
+      },
+      "name": "Lv. 2 Armory",
+      "level": 2,
+      "owner": "FRA",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 957,
+      "y": 438,
+      "id": 54,
+      "buff": {
+        "pct": 5,
+        "name": "Squads' Defense",
+        "type": 10114,
+        "value": 500
+      },
+      "name": "Lv. 2 Armory",
+      "level": 2,
+      "owner": "NXS",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 1068,
+      "y": 666,
+      "id": 55,
+      "buff": {
+        "pct": 5,
+        "name": "Squads' Defense",
+        "type": 10114,
+        "value": 500
+      },
+      "name": "Lv. 2 Armory",
+      "level": 2,
+      "owner": "NXS",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 867,
+      "y": 1068,
+      "id": 56,
+      "buff": {
+        "pct": 5,
+        "name": "Squads' Attack",
+        "type": 10113,
+        "value": 500
+      },
+      "name": "Lv. 2 Arsenal",
+      "level": 2,
+      "owner": "MYM",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 438,
+      "y": 1068,
+      "id": 57,
+      "buff": {
+        "pct": 5,
+        "name": "Squads' Attack",
+        "type": 10113,
+        "value": 500
+      },
+      "name": "Lv. 2 Arsenal",
+      "level": 2,
+      "owner": "OoO",
+      "verified": true,
+      "updated_at": 1797232019.5
+    },
+    {
+      "x": 138,
+      "y": 867,
+      "id": 58,
+      "buff": {
+        "pct": 5,
+        "name": "Squads' Attack",
+        "type": 10113,
+        "value": 500
+      },
+      "name": "Lv. 2 Arsenal",
+      "level": 2,
+      "owner": "INA",
+      "verified": true,
+      "updated_at": 1797240556.2
+    },
+    {
+      "x": 138,
+      "y": 438,
+      "id": 59,
+      "buff": {
+        "pct": 5,
+        "name": "Squads' Attack",
+        "type": 10113,
+        "value": 500
+      },
+      "name": "Lv. 2 Arsenal",
+      "level": 2,
+      "owner": "MyM",
+      "verified": true,
+      "updated_at": 1797240556.2
+    },
+    {
+      "x": 366,
+      "y": 138,
+      "id": 60,
+      "buff": {
+        "pct": 5,
+        "name": "Squads' Attack",
+        "type": 10113,
+        "value": 500
+      },
+      "name": "Lv. 2 Arsenal",
+      "level": 2,
+      "owner": "oNo",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 867,
+      "y": 138,
+      "id": 61,
+      "buff": {
+        "pct": 5,
+        "name": "Squads' Attack",
+        "type": 10113,
+        "value": 500
+      },
+      "name": "Lv. 2 Arsenal",
+      "level": 2,
+      "owner": "NXS",
+      "verified": true,
+      "updated_at": 1797240556.2
+    },
+    {
+      "x": 1068,
+      "y": 327,
+      "id": 62,
+      "buff": {
+        "pct": 5,
+        "name": "Squads' Attack",
+        "type": 10113,
+        "value": 500
+      },
+      "name": "Lv. 2 Arsenal",
+      "level": 2,
+      "owner": "Fra",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 1068,
+      "y": 867,
+      "id": 63,
+      "buff": {
+        "pct": 5,
+        "name": "Squads' Attack",
+        "type": 10113,
+        "value": 500
+      },
+      "name": "Lv. 2 Arsenal",
+      "level": 2,
+      "owner": "FRA",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 666,
+      "y": 1068,
+      "id": 64,
+      "buff": {
+        "pct": 5,
+        "name": "Construction Speed",
+        "type": 10406,
+        "value": 500
+      },
+      "name": "Lv. 1 Builder's Guild",
+      "level": 1,
+      "owner": "WAR",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 138,
+      "y": 1038,
+      "id": 65,
+      "buff": {
+        "pct": 5,
+        "name": "Construction Speed",
+        "type": 10406,
+        "value": 500
+      },
+      "name": "Lv. 1 Builder's Guild",
+      "level": 1,
+      "owner": "OoO",
+      "verified": true,
+      "updated_at": 1797240556.2
+    },
+    {
+      "x": 138,
+      "y": 666,
+      "id": 66,
+      "buff": {
+        "pct": 5,
+        "name": "Construction Speed",
+        "type": 10406,
+        "value": 500
+      },
+      "name": "Lv. 1 Builder's Guild",
+      "level": 1,
+      "owner": "MyM",
+      "verified": true,
+      "updated_at": 1797240556.2
+    },
+    {
+      "x": 138,
+      "y": 138,
+      "id": 67,
+      "buff": {
+        "pct": 5,
+        "name": "Construction Speed",
+        "type": 10406,
+        "value": 500
+      },
+      "name": "Lv. 1 Builder's Guild",
+      "level": 1,
+      "owner": "oNo",
+      "verified": true,
+      "updated_at": 1797240556.2
+    },
+    {
+      "x": 537,
+      "y": 138,
+      "id": 68,
+      "buff": {
+        "pct": 5,
+        "name": "Construction Speed",
+        "type": 10406,
+        "value": 500
+      },
+      "name": "Lv. 1 Builder's Guild",
+      "level": 1,
+      "owner": "Fra",
+      "verified": true,
+      "updated_at": 1797240556.2
+    },
+    {
+      "x": 1068,
+      "y": 138,
+      "id": 69,
+      "buff": {
+        "pct": 5,
+        "name": "Construction Speed",
+        "type": 10406,
+        "value": 500
+      },
+      "name": "Lv. 1 Builder's Guild",
+      "level": 1,
+      "owner": "FRA",
+      "verified": true,
+      "updated_at": 1797240556.2
+    },
+    {
+      "x": 1068,
+      "y": 567,
+      "id": 70,
+      "buff": {
+        "pct": 5,
+        "name": "Construction Speed",
+        "type": 10406,
+        "value": 500
+      },
+      "name": "Lv. 1 Builder's Guild",
+      "level": 1,
+      "owner": "NXS",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 1068,
+      "y": 1068,
+      "id": 71,
+      "buff": {
+        "pct": 5,
+        "name": "Construction Speed",
+        "type": 10406,
+        "value": 500
+      },
+      "name": "Lv. 1 Builder's Guild",
+      "level": 1,
+      "owner": "MYM",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 537,
+      "y": 936,
+      "id": 72,
+      "buff": {
+        "pct": 5,
+        "name": "Research Speed",
+        "type": 10404,
+        "value": 500
+      },
+      "name": "Lv. 1 Scholar's Tower",
+      "level": 1,
+      "owner": "WAR",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 237,
+      "y": 957,
+      "id": 73,
+      "buff": {
+        "pct": 5,
+        "name": "Research Speed",
+        "type": 10404,
+        "value": 500
+      },
+      "name": "Lv. 1 Scholar's Tower",
+      "level": 1,
+      "owner": "oOo",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 267,
+      "y": 537,
+      "id": 74,
+      "buff": {
+        "pct": 5,
+        "name": "Research Speed",
+        "type": 10404,
+        "value": 500
+      },
+      "name": "Lv. 1 Scholar's Tower",
+      "level": 1,
+      "owner": "OoO",
+      "verified": true,
+      "updated_at": 1797240556.2
+    },
+    {
+      "x": 237,
+      "y": 237,
+      "id": 75,
+      "buff": {
+        "pct": 5,
+        "name": "Research Speed",
+        "type": 10404,
+        "value": 500
+      },
+      "name": "Lv. 1 Scholar's Tower",
+      "level": 1,
+      "owner": "oNo",
+      "verified": true,
+      "updated_at": 1797240556.2
+    },
+    {
+      "x": 666,
+      "y": 267,
+      "id": 76,
+      "buff": {
+        "pct": 5,
+        "name": "Research Speed",
+        "type": 10404,
+        "value": 500
+      },
+      "name": "Lv. 1 Scholar's Tower",
+      "level": 1,
+      "owner": "Fra",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 957,
+      "y": 237,
+      "id": 77,
+      "buff": {
+        "pct": 5,
+        "name": "Research Speed",
+        "type": 10404,
+        "value": 500
+      },
+      "name": "Lv. 1 Scholar's Tower",
+      "level": 1,
+      "owner": "FRA",
+      "verified": true,
+      "updated_at": 1797240556.2
+    },
+    {
+      "x": 936,
+      "y": 537,
+      "id": 78,
+      "buff": {
+        "pct": 5,
+        "name": "Research Speed",
+        "type": 10404,
+        "value": 500
+      },
+      "name": "Lv. 1 Scholar's Tower",
+      "level": 1,
+      "owner": "NXS",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 957,
+      "y": 957,
+      "id": 79,
+      "buff": {
+        "pct": 5,
+        "name": "Research Speed",
+        "type": 10404,
+        "value": 500
+      },
+      "name": "Lv. 1 Scholar's Tower",
+      "level": 1,
+      "owner": "MYM",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 267,
+      "y": 1068,
+      "id": 80,
+      "buff": {
+        "pct": 5,
+        "name": "Resource Gathering Speed",
+        "type": 10418,
+        "value": 500
+      },
+      "name": "Lv. 1 Forager Grove",
+      "level": 1,
+      "owner": "OoO",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 87,
+      "y": 666,
+      "id": 81,
+      "buff": {
+        "pct": 5,
+        "name": "Resource Gathering Speed",
+        "type": 10418,
+        "value": 500
+      },
+      "name": "Lv. 1 Forager Grove",
+      "level": 1,
+      "owner": "MyM",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 138,
+      "y": 237,
+      "id": 82,
+      "buff": {
+        "pct": 5,
+        "name": "Resource Gathering Speed",
+        "type": 10418,
+        "value": 500
+      },
+      "name": "Lv. 1 Forager Grove",
+      "level": 1,
+      "owner": "oNo",
+      "verified": true,
+      "updated_at": 1797240556.2
+    },
+    {
+      "x": 537,
+      "y": 87,
+      "id": 83,
+      "buff": {
+        "pct": 5,
+        "name": "Resource Gathering Speed",
+        "type": 10418,
+        "value": 500
+      },
+      "name": "Lv. 1 Forager Grove",
+      "level": 1,
+      "owner": "Fra",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 957,
+      "y": 138,
+      "id": 84,
+      "buff": {
+        "pct": 5,
+        "name": "Resource Gathering Speed",
+        "type": 10418,
+        "value": 500
+      },
+      "name": "Lv. 1 Forager Grove",
+      "level": 1,
+      "owner": "FRA",
+      "verified": true,
+      "updated_at": 1797240556.2
+    },
+    {
+      "x": 1137,
+      "y": 567,
+      "id": 85,
+      "buff": {
+        "pct": 5,
+        "name": "Resource Gathering Speed",
+        "type": 10418,
+        "value": 500
+      },
+      "name": "Lv. 1 Forager Grove",
+      "level": 1,
+      "owner": "NXS",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 1068,
+      "y": 936,
+      "id": 86,
+      "buff": {
+        "pct": 5,
+        "name": "Resource Gathering Speed",
+        "type": 10418,
+        "value": 500
+      },
+      "name": "Lv. 1 Forager Grove",
+      "level": 1,
+      "owner": "MYM",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 636,
+      "y": 1137,
+      "id": 87,
+      "buff": {
+        "pct": 5,
+        "name": "Resource Gathering Speed",
+        "type": 10418,
+        "value": 500
+      },
+      "name": "Lv. 1 Forager Grove",
+      "level": 1,
+      "owner": "WAR",
+      "verified": true,
+      "updated_at": 1797240556.2
+    },
+    {
+      "x": 327,
+      "y": 1038,
+      "id": 88,
+      "buff": {
+        "pct": 5,
+        "name": "Resource Production Speed",
+        "type": 10412,
+        "value": 500
+      },
+      "name": "Lv. 1 Harvest Altar",
+      "level": 1,
+      "owner": "OoO",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 138,
+      "y": 957,
+      "id": 89,
+      "buff": {
+        "pct": 5,
+        "name": "Resource Production Speed",
+        "type": 10412,
+        "value": 500
+      },
+      "name": "Lv. 1 Harvest Altar",
+      "level": 1,
+      "owner": "INA",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 138,
+      "y": 327,
+      "id": 90,
+      "buff": {
+        "pct": 5,
+        "name": "Resource Production Speed",
+        "type": 10412,
+        "value": 500
+      },
+      "name": "Lv. 1 Harvest Altar",
+      "level": 1,
+      "owner": "MyM",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 237,
+      "y": 138,
+      "id": 91,
+      "buff": {
+        "pct": 5,
+        "name": "Resource Production Speed",
+        "type": 10412,
+        "value": 500
+      },
+      "name": "Lv. 1 Harvest Altar",
+      "level": 1,
+      "owner": "oNo",
+      "verified": true,
+      "updated_at": 1797240556.2
+    },
+    {
+      "x": 768,
+      "y": 138,
+      "id": 92,
+      "buff": {
+        "pct": 5,
+        "name": "Resource Production Speed",
+        "type": 10412,
+        "value": 500
+      },
+      "name": "Lv. 1 Harvest Altar",
+      "level": 1,
+      "owner": "NXS",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 1068,
+      "y": 237,
+      "id": 93,
+      "buff": {
+        "pct": 5,
+        "name": "Resource Production Speed",
+        "type": 10412,
+        "value": 500
+      },
+      "name": "Lv. 1 Harvest Altar",
+      "level": 1,
+      "owner": "FRA",
+      "verified": true,
+      "updated_at": 1797240556.2
+    },
+    {
+      "x": 1068,
+      "y": 747,
+      "id": 94,
+      "buff": {
+        "pct": 5,
+        "name": "Resource Production Speed",
+        "type": 10412,
+        "value": 500
+      },
+      "name": "Lv. 1 Harvest Altar",
+      "level": 1,
+      "owner": "FRA",
+      "verified": true,
+      "updated_at": 1797222618.1
+    },
+    {
+      "x": 957,
+      "y": 1068,
+      "id": 95,
+      "buff": {
+        "pct": 5,
+        "name": "Resource Production Speed",
+        "type": 10412,
+        "value": 500
+      },
+      "name": "Lv. 1 Harvest Altar",
+      "level": 1,
+      "owner": "MYM",
+      "verified": true,
+      "updated_at": 1797222618.1
+    }
+  ]
+}
