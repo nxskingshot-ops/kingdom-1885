@@ -1,0 +1,106 @@
+name: PHALANX Territory UI isolated HTTPS preview
+on:
+  push:
+    branches: [work/phx-territory-ui-harmonization-20261214]
+permissions:
+  contents: read
+concurrency:
+  group: phx-outpost-live-20261214
+  cancel-in-progress: false
+
+jobs:
+  verify-and-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PREVIEW_ORIGIN: https://phx-home-v4-english-final-20.nexus-phalanx-kvk-test.pages.dev
+      PREVIEW_BRANCH: phx-home-v4-english-final-20261201
+      TRANSFER_STAGE: https://stage-transfer-live-rankings.nexus-phalanx-kvk-test.pages.dev/pylon-ix/transfer-pr42/transfer-scouting-id-stage-20261030.html
+      NODE_PATH: /tmp/phx-outpost-tools/node_modules
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build preview and check protection hashes
+        run: |
+          command -v convert || (sudo apt-get update && sudo apt-get install -y imagemagick)
+          node android-stage/scripts/verify.cjs
+          sha256sum -c android-stage/artwork/{home-v4,home-v41-original,home-v41-command-center}/assets.sha256
+          sha256sum -c docs/project-control/freezes/royal-obsidian-v1.0/SHA256SUMS
+          bash android-stage/scripts/build-home-auth-preview.sh /tmp/phx-v4 regular cleanup-v1 v4
+          bash android-stage/scripts/build-home-auth-preview.sh /tmp/phx-v41 regular cleanup-v1 v41
+          bash android-stage/scripts/build-home-auth-preview.sh /tmp/phx-auth-v2 regular cleanup-v1 v41 v2
+          python android-stage/scripts/auth-v2/prepare-preview.py /tmp/phx-v4 /tmp/phx-v41 /tmp/phx-auth-v2 \
+            --dashboard-confirmed-redirect "$PREVIEW_ORIGIN/auth-v2/login/"
+          cp -a /tmp/phx-v4/auth-v2 /tmp/phx-v4/outpost-live
+          python android-stage/scripts/integrate-outpost-live.py /tmp/phx-v4/outpost-live
+          sed -n '/^\/auth-v2/,$p' /tmp/phx-v4/_headers | sed 's#^/auth-v2#/outpost-live#' > /tmp/phx-outpost-headers
+          cat /tmp/phx-outpost-headers >> /tmp/phx-v4/_headers
+          # Preserve the deployed encoding of two artwork crops produced by ImageMagick.
+          while read -r sha asset; do
+            curl -fsSL --retry 2 --max-time 25 "$PREVIEW_ORIGIN/outpost-live/home-v41/$asset" -o "/tmp/$asset"
+            printf '%s  /tmp/%s\n' "$sha" "$asset" | sha256sum -c -
+            for surface in auth-v2 royal-obsidian outpost-live; do
+              cp "/tmp/$asset" "/tmp/phx-v4/$surface/home-v41/$asset"
+            done
+          done <<'ASSETS'
+          9abb8b5d3be90093e9356763e1bfb4d08a89776915dbbd6db4a82b21a4131432 command-gate.webp
+          47c02234b3976823915851bd248feb277323429cb01deb9d35471e8ff564962b pylon-original.webp
+          ASSETS
+          python android-stage/scripts/territory-ui.py /tmp/phx-v4/outpost-live /tmp/phx-v4/territory-ui
+          python android-stage/scripts/check-territory-ui-freeze.py /tmp/phx-v4/{outpost-live,territory-ui}
+          sed 's#^/outpost-live#/territory-ui#' /tmp/phx-outpost-headers >> /tmp/phx-v4/_headers
+      - name: Verify the browser and data regressions
+        run: |
+          npm install --no-save --prefix /tmp/phx-outpost-tools @playwright/test@1.58.2 @electric-sql/pglite@0.3.15
+          node --test staging/outpost-live-sync/live.test.cjs android-stage/scripts/test-war-room-session.cjs integration/war-room-live-profile/handler.test.mjs integration/war-room-live-profile/current-player-link-existing-accounts.test.cjs
+          /tmp/phx-outpost-tools/node_modules/.bin/playwright install --with-deps chromium --only-shell
+          python3 -m http.server 8768 --bind 127.0.0.1 --directory /tmp/phx-v4 &
+          curl --retry 5 --retry-connrefused -fsS -o /dev/null http://127.0.0.1:8768/territory-ui/
+          PHX_OUTPOST_EVIDENCE=/tmp/phx-territory-evidence/baseline PHX_OUTPOST_APP=http://127.0.0.1:8768/outpost-live/ node android-stage/scripts/test-outpost-live-browser.cjs
+          PHX_OUTPOST_EVIDENCE=/tmp/phx-territory-evidence/candidate PHX_OUTPOST_APP=http://127.0.0.1:8768/territory-ui/ PHX_TERRITORY_UI=1 node android-stage/scripts/test-outpost-live-browser.cjs
+          for width in 393 1440; do
+            for view in territory map-frame; do
+              compare -metric AE "/tmp/phx-territory-evidence/"{baseline,candidate}"/$view-$width.png" null:
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phx-territory-ui-browser
+          path: /tmp/phx-territory-evidence
+          if-no-files-found: ignore
+      - name: Verify the Cloudflare destination and all existing preview files
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CF_TOKEN" && test -n "$CF_ACCOUNT"
+          curl -fsS --max-time 20 -H "Authorization: Bearer $CF_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects/nexus-phalanx-kvk-test" \
+            | jq -e --arg branch "$PREVIEW_BRANCH" '.success and (.result.production_branch | type == "string" and length > 0 and . != $branch)' > /dev/null
+          find /tmp/phx-v4 -path /tmp/phx-v4/territory-ui -prune -o \
+            -type f ! -name _headers -print0 | xargs -0 -P 8 -n 1 bash -e -c '
+              asset=${1#/tmp/phx-v4/}
+              body=$(mktemp)
+              trap '\''rm -f "$body"'\'' EXIT
+              curl -fsSL --retry 2 --max-time 40 "$PREVIEW_ORIGIN/$asset" -o "$body"
+              cmp "$body" "$1"
+            ' phx-check
+      - name: Deploy the additional isolated path
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy /tmp/phx-v4 --project-name=nexus-phalanx-kvk-test --branch=phx-home-v4-english-final-20261201
+      - name: Verify HTTPS bytes and navigation
+        run: |
+          for asset in index.html login/index.html phx-outpost-live.js territory-ui.css territory-function-helm.webp; do
+            curl -fsSL --retry 5 --retry-all-errors --max-time 25 -o /tmp/phx-deployed "$PREVIEW_ORIGIN/territory-ui/$asset?build=$GITHUB_SHA"
+            cmp /tmp/phx-deployed "/tmp/phx-v4/territory-ui/$asset"
+          done
+          PHX_OUTPOST_APP="$PREVIEW_ORIGIN/territory-ui/" PHX_TERRITORY_UI=1 node android-stage/scripts/test-outpost-live-browser.cjs
+          printf '### [Territory UI HTTPS preview](%s/territory-ui/)\n' "$PREVIEW_ORIGIN" >> "$GITHUB_STEP_SUMMARY"

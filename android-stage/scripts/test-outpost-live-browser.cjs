@@ -7,10 +7,24 @@ const overlay = require('../../staging/outpost-live-sync/map-overlay-20261214.js
 
 const app = process.env.PHX_OUTPOST_APP || 'http://127.0.0.1:8768/auth-v2/';
 const evidence = process.env.PHX_OUTPOST_EVIDENCE;
+const harmonized = process.env.PHX_TERRITORY_UI === '1';
 const profile = {
   playerId: '123456789', freshness: 'fresh',
   player: { name: 'Outpost Fixture', kingdom: 1885, alliance: 'MyM', power: '12345678' }
 };
+
+async function assertNavFits(page, id) {
+  const overlap = await page.evaluate(id => {
+    const panel = document.getElementById(id).getBoundingClientRect();
+    const nav = document.getElementById('phx-r3-nav').getBoundingClientRect();
+    return nav.top < panel.bottom - 1 || document.documentElement.scrollWidth > innerWidth;
+  }, id);
+  assert.equal(overlap, false, 'navigation remains outside ' + id + ' with no horizontal scrolling');
+  const header = page.locator('#' + id + ' .territory-function-header');
+  const title = await header.locator('.territory-function-title').boundingBox();
+  const bar = await header.boundingBox();
+  assert.ok(title.y >= bar.y && title.y + title.height <= bar.y + bar.height, 'title fits inside ' + id + ' header');
+}
 
 async function verify(browser, snapshot, viewport, isMobile) {
   const page = await browser.newPage({ viewport, isMobile, hasTouch: isMobile, acceptDownloads: true });
@@ -67,6 +81,23 @@ async function verify(browser, snapshot, viewport, isMobile) {
   await expect(page.locator('#sum-all')).toHaveText('74');
   await expect(page.locator('#outpost-live-status')).toContainText('Last successful sync');
   const report = page.locator('#report');
+  if (harmonized) {
+    await expect(report.locator('.territory-function-header h2')).toHaveText('Outpost Reports');
+    const menu = page.locator('#territory-function-menu');
+    const toggle = report.getByRole('button', { name: 'Menu' });
+    await toggle.click();
+    await expect(menu.getByRole('button', { name: 'Outpost Reports' })).toHaveAttribute('aria-pressed', 'true');
+    await menu.getByRole('button', { name: 'Outpost Map', exact: true }).click();
+    await expect(page).toHaveURL(app + '#map');
+    await expect(menu).toBeHidden();
+    await page.locator('#phx-r3-nav').getByRole('button', { name: 'Reports' }).click();
+    await expect(page).toHaveURL(app + '#report');
+    await expect(toggle).toBeVisible();
+    await assertNavFits(page, 'report');
+    if (evidence) {
+      await page.screenshot({ path: evidence + '/reports-' + viewport.width + '.png' });
+    }
+  }
   await expect(report.locator('#report-quadrant option').filter({ hasText: /^E$/ })).toHaveCount(1);
   await expect(page.locator('#matrix-table thead th')).toHaveText(['Alliance', 'N', 'E', 'S', 'W', '?', 'Σ']);
   const filter = report.locator('#report-alliance');
@@ -95,6 +126,16 @@ async function verify(browser, snapshot, viewport, isMobile) {
   await expect(map.locator('#quad option')).toHaveText(['All quadrants', 'North', 'East', 'South', 'West']);
   await expect(page.locator('#phx-r3-nav button')).toHaveText(['Fortress', 'Map', 'Reports', 'PYLON IX']);
   await expect(map.locator('#rows > button')).toHaveCount(74);
+  if (harmonized) {
+    await expect(page.locator('#map .territory-function-header strong')).toHaveText('Outpost Map 2.0');
+    await assertNavFits(page, 'map');
+  }
+  if (evidence) {
+    await page.locator('#map-frame').screenshot({
+      path: evidence + '/map-frame-' + viewport.width + '.png',
+      style: '#phx-r3-nav, #map > .context {visibility: hidden !important}'
+    });
+  }
   assert.equal(reads, 1, 'map and reports share the same validated request');
   const mine = snapshot.rows.filter(row => row.observed_owner === 'MyM');
   for (const tag of ['MYM', 'MyM']) {
@@ -170,5 +211,9 @@ async function verify(browser, snapshot, viewport, isMobile) {
   try {
     await verify(browser, snapshot, { width: 393, height: 852 }, true);
     await verify(browser, snapshot, { width: 1440, height: 900 }, false);
+    if (harmonized) {
+      await verify(browser, snapshot, { width: 320, height: 720 }, true);
+      await verify(browser, snapshot, { width: 852, height: 393 }, true);
+    }
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
