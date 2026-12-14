@@ -1,0 +1,454 @@
+{
+  "freeze": "PHX-OUTPOST-COORDINATE-FREEZE-V1-20261214",
+  "kingdom": 1885,
+  "source_checked_at": "2026-12-14T07:06:59.722Z",
+  "canonical_table": "public.public_outposts_verified_20261002",
+  "coordinate_level_md5": "d3e498a60d0aa1ff95de84c754255ea0",
+  "hash_format": "x,y,level joined by semicolon ordered by numeric x,y",
+  "rows": [
+    {
+      "source_id": "81",
+      "x": 87,
+      "y": 666,
+      "level": 1
+    },
+    {
+      "source_id": "67",
+      "x": 138,
+      "y": 138,
+      "level": 1
+    },
+    {
+      "source_id": "82",
+      "x": 138,
+      "y": 237,
+      "level": 1
+    },
+    {
+      "source_id": "90",
+      "x": 138,
+      "y": 327,
+      "level": 1
+    },
+    {
+      "source_id": "59",
+      "x": 138,
+      "y": 438,
+      "level": 2
+    },
+    {
+      "source_id": "51",
+      "x": 138,
+      "y": 537,
+      "level": 2
+    },
+    {
+      "source_id": "66",
+      "x": 138,
+      "y": 666,
+      "level": 1
+    },
+    {
+      "source_id": "42",
+      "x": 138,
+      "y": 747,
+      "level": 2
+    },
+    {
+      "source_id": "58",
+      "x": 138,
+      "y": 867,
+      "level": 2
+    },
+    {
+      "source_id": "89",
+      "x": 138,
+      "y": 957,
+      "level": 1
+    },
+    {
+      "source_id": "65",
+      "x": 138,
+      "y": 1038,
+      "level": 1
+    },
+    {
+      "source_id": "91",
+      "x": 237,
+      "y": 138,
+      "level": 1
+    },
+    {
+      "source_id": "75",
+      "x": 237,
+      "y": 237,
+      "level": 1
+    },
+    {
+      "source_id": "43",
+      "x": 237,
+      "y": 486,
+      "level": 2
+    },
+    {
+      "source_id": "50",
+      "x": 237,
+      "y": 768,
+      "level": 2
+    },
+    {
+      "source_id": "73",
+      "x": 237,
+      "y": 957,
+      "level": 1
+    },
+    {
+      "source_id": "74",
+      "x": 267,
+      "y": 537,
+      "level": 1
+    },
+    {
+      "source_id": "80",
+      "x": 267,
+      "y": 1068,
+      "level": 1
+    },
+    {
+      "source_id": "33",
+      "x": 327,
+      "y": 327,
+      "level": 3
+    },
+    {
+      "source_id": "29",
+      "x": 327,
+      "y": 567,
+      "level": 3
+    },
+    {
+      "source_id": "36",
+      "x": 327,
+      "y": 666,
+      "level": 3
+    },
+    {
+      "source_id": "32",
+      "x": 327,
+      "y": 867,
+      "level": 3
+    },
+    {
+      "source_id": "88",
+      "x": 327,
+      "y": 1038,
+      "level": 1
+    },
+    {
+      "source_id": "60",
+      "x": 366,
+      "y": 138,
+      "level": 2
+    },
+    {
+      "source_id": "25",
+      "x": 387,
+      "y": 486,
+      "level": 4
+    },
+    {
+      "source_id": "24",
+      "x": 387,
+      "y": 717,
+      "level": 4
+    },
+    {
+      "source_id": "52",
+      "x": 438,
+      "y": 267,
+      "level": 2
+    },
+    {
+      "source_id": "57",
+      "x": 438,
+      "y": 1068,
+      "level": 2
+    },
+    {
+      "source_id": "44",
+      "x": 486,
+      "y": 138,
+      "level": 2
+    },
+    {
+      "source_id": "37",
+      "x": 486,
+      "y": 327,
+      "level": 3
+    },
+    {
+      "source_id": "28",
+      "x": 486,
+      "y": 867,
+      "level": 3
+    },
+    {
+      "source_id": "41",
+      "x": 486,
+      "y": 957,
+      "level": 2
+    },
+    {
+      "source_id": "83",
+      "x": 537,
+      "y": 87,
+      "level": 1
+    },
+    {
+      "source_id": "68",
+      "x": 537,
+      "y": 138,
+      "level": 1
+    },
+    {
+      "source_id": "72",
+      "x": 537,
+      "y": 936,
+      "level": 1
+    },
+    {
+      "source_id": "49",
+      "x": 537,
+      "y": 1038,
+      "level": 2
+    },
+    {
+      "source_id": "22",
+      "x": 588,
+      "y": 327,
+      "level": 4
+    },
+    {
+      "source_id": "27",
+      "x": 588,
+      "y": 867,
+      "level": 4
+    },
+    {
+      "source_id": "87",
+      "x": 636,
+      "y": 1137,
+      "level": 1
+    },
+    {
+      "source_id": "53",
+      "x": 666,
+      "y": 138,
+      "level": 2
+    },
+    {
+      "source_id": "76",
+      "x": 666,
+      "y": 267,
+      "level": 1
+    },
+    {
+      "source_id": "64",
+      "x": 666,
+      "y": 1068,
+      "level": 1
+    },
+    {
+      "source_id": "48",
+      "x": 738,
+      "y": 957,
+      "level": 2
+    },
+    {
+      "source_id": "92",
+      "x": 768,
+      "y": 138,
+      "level": 1
+    },
+    {
+      "source_id": "45",
+      "x": 768,
+      "y": 237,
+      "level": 2
+    },
+    {
+      "source_id": "30",
+      "x": 768,
+      "y": 327,
+      "level": 3
+    },
+    {
+      "source_id": "39",
+      "x": 768,
+      "y": 867,
+      "level": 3
+    },
+    {
+      "source_id": "40",
+      "x": 768,
+      "y": 1038,
+      "level": 2
+    },
+    {
+      "source_id": "26",
+      "x": 816,
+      "y": 486,
+      "level": 4
+    },
+    {
+      "source_id": "23",
+      "x": 816,
+      "y": 717,
+      "level": 4
+    },
+    {
+      "source_id": "61",
+      "x": 867,
+      "y": 138,
+      "level": 2
+    },
+    {
+      "source_id": "34",
+      "x": 867,
+      "y": 327,
+      "level": 3
+    },
+    {
+      "source_id": "38",
+      "x": 867,
+      "y": 567,
+      "level": 3
+    },
+    {
+      "source_id": "31",
+      "x": 867,
+      "y": 666,
+      "level": 3
+    },
+    {
+      "source_id": "35",
+      "x": 867,
+      "y": 867,
+      "level": 3
+    },
+    {
+      "source_id": "56",
+      "x": 867,
+      "y": 1068,
+      "level": 2
+    },
+    {
+      "source_id": "78",
+      "x": 936,
+      "y": 537,
+      "level": 1
+    },
+    {
+      "source_id": "84",
+      "x": 957,
+      "y": 138,
+      "level": 1
+    },
+    {
+      "source_id": "77",
+      "x": 957,
+      "y": 237,
+      "level": 1
+    },
+    {
+      "source_id": "54",
+      "x": 957,
+      "y": 438,
+      "level": 2
+    },
+    {
+      "source_id": "47",
+      "x": 957,
+      "y": 747,
+      "level": 2
+    },
+    {
+      "source_id": "79",
+      "x": 957,
+      "y": 957,
+      "level": 1
+    },
+    {
+      "source_id": "95",
+      "x": 957,
+      "y": 1068,
+      "level": 1
+    },
+    {
+      "source_id": "69",
+      "x": 1068,
+      "y": 138,
+      "level": 1
+    },
+    {
+      "source_id": "93",
+      "x": 1068,
+      "y": 237,
+      "level": 1
+    },
+    {
+      "source_id": "62",
+      "x": 1068,
+      "y": 327,
+      "level": 2
+    },
+    {
+      "source_id": "46",
+      "x": 1068,
+      "y": 486,
+      "level": 2
+    },
+    {
+      "source_id": "70",
+      "x": 1068,
+      "y": 567,
+      "level": 1
+    },
+    {
+      "source_id": "55",
+      "x": 1068,
+      "y": 666,
+      "level": 2
+    },
+    {
+      "source_id": "94",
+      "x": 1068,
+      "y": 747,
+      "level": 1
+    },
+    {
+      "source_id": "63",
+      "x": 1068,
+      "y": 867,
+      "level": 2
+    },
+    {
+      "source_id": "86",
+      "x": 1068,
+      "y": 936,
+      "level": 1
+    },
+    {
+      "source_id": "71",
+      "x": 1068,
+      "y": 1068,
+      "level": 1
+    },
+    {
+      "source_id": "85",
+      "x": 1137,
+      "y": 567,
+      "level": 1
+    }
+  ]
+}
