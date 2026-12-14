@@ -141,5 +141,21 @@ html = replace(html, "if(!counts.size)lines.push('Keine Treffer');",
 
 anchor = '<script src="./phx-auth-v2.js" defer></script>'
 html = replace(html, anchor, anchor + '\n<script src="./phx-outpost-live.js" defer></script>')
-index.write_text(module_english(html), encoding='utf-8')
+html = module_english(html)
+# Keep the original status text for reports, exports and stale-data warnings.
+html = replace(html, '<p id="outpost-live-status" role="status"></p>', '''<div id="phx-report-sync" aria-label="Update status">
+  <div><span>Since last update</span><strong data-since>--:--:--</strong></div>
+  <span data-led data-state="unknown" role="img" aria-label="Sync status unknown"></span>
+  <div><span>Until next update</span><strong data-until>--:--:--</strong></div>
+</div><p id="outpost-live-status" role="status"></p>''')
+html = replace(html, '</head>', '''<style id="phx-report-v31">
+#report #phx-report-sync {display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);align-items:center;gap:8px;padding:12px 8px;margin:12px 0;border:1px solid #97743e;border-radius:8px;background:linear-gradient(180deg,#172b3b,#081521);color:#e8c98c;text-align:center;box-shadow:inset 0 0 0 2px #101c25}
+#report #phx-report-sync div{min-width:0;display:grid;gap:5px}
+#report #phx-report-sync div span{font-size:clamp(10px,2.8vw,13px);line-height:1.2}
+#report #phx-report-sync strong{font:700 clamp(15px,4vw,24px)/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#report #phx-report-sync [data-led]{width:14px;height:14px;box-sizing:content-box;border:3px solid #997441;border-radius:50%;background:#343a40;justify-self:center}
+#report #phx-report-sync [data-state="success"]{background:#35dc6c;box-shadow:0 0 8px #35dc6c88}
+#report #phx-report-sync [data-state="failed"]{background:#ef4444;box-shadow:0 0 8px #ef444488}
+</style></head>''')
+index.write_text(html, encoding='utf-8')
 shutil.copyfile(Path(__file__).parent / 'auth-v2/phx-outpost-live.js', root / 'phx-outpost-live.js')
