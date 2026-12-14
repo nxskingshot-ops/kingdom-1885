@@ -149,6 +149,16 @@ html = replace(html, '<p id="outpost-live-status" role="status"></p>', '''<div i
   <div><span>Until next update</span><strong data-until>--:--:--</strong></div>
 </div><p id="outpost-live-status" role="status"></p>''')
 html = replace(html, '</head>', '''<style id="phx-report-v31">
+#report {background:radial-gradient(ellipse at 50% 0%,#263849 0%,#101e2b 40%,#09141e 100%);color:#e8dfce;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+#report :is(h2,h3,h4){color:#e8c98c;font-family:Georgia,serif;letter-spacing:.035em}
+#report :is(details,fieldset){border:1px solid #80653f;border-radius:6px;background:linear-gradient(180deg,#172735d9,#0d1822d9);margin-block:10px;padding:10px}
+#report summary{color:#e8c98c;cursor:pointer}
+#report :is(button,select){border-color:#97743e;color:#ead6aa;background-color:#172735}
+#report :is(button,select):focus-visible{outline:2px solid #e8c98c;outline-offset:2px}
+#report table{border-collapse:collapse}
+#report :is(th,td){border-color:#5e5038}
+#report th{color:#e8c98c}
+#report #report-groups > *{border:1px solid #80653f;background:linear-gradient(180deg,#182b39,#101b26);border-radius:6px}
 #report #phx-report-sync {display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);align-items:center;gap:8px;padding:12px 8px;margin:12px 0;border:1px solid #97743e;border-radius:8px;background:linear-gradient(180deg,#172b3b,#081521);color:#e8c98c;text-align:center;box-shadow:inset 0 0 0 2px #101c25}
 #report #phx-report-sync div{min-width:0;display:grid;gap:5px}
 #report #phx-report-sync div span{font-size:clamp(10px,2.8vw,13px);line-height:1.2}
