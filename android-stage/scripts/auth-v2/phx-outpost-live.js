@@ -26,7 +26,7 @@
   setInterval(renderSyncClock, 1000);
 
   function publish() {
-    document.getElementById('outpost-live-status').textContent = status;
+    document.getElementById('outpost-live-status').textContent = status.replaceAll('MightPulse · ', '').replaceAll('MightPulse data', 'Outpost data');
     for (const render of subscribers) render(previous, status);
   }
 
