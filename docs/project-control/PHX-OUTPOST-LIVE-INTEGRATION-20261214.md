@@ -50,3 +50,7 @@ Alpha 23 hat 1.101.982 Bytes und SHA-256 `e8109617ef6d4578f4bfd7ca3a519bceedbae0
 ## Rückweg
 
 Cron bei Rücknahme mit `cron.alter_job(2, active := false)` pausieren. Die Vorschau auf den früheren Cloudflare-Deploy zurücksetzen oder den isolierten Pfad durch erneute Auslieferung der gesicherten Vorschau entfernen. Beide Datenbestände und das Prüfprotokoll aufbewahren. Die unveränderte AUTH-V2-Vorschau bleibt der Rückweg für den App-Betrieb. Eine produktive Backend- oder Frontend-Rücknahme ist in diesem Testumfang nicht erforderlich.
+
+## HTTPS-Bereitstellung
+
+**BESTANDEN.** App-Commit `34af68d7415614b2c4cc903191177271866ea2a8`. [Isolierte HTTPS-Testversion](https://phx-home-v4-english-final-20.nexus-phalanx-kvk-test.pages.dev/outpost-live/). Der [ursprüngliche Cloudflare-Deploy](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/49260850398) war erfolgreich. Der erste Dateivergleich musste für Cloudflares kanonische Weiterleitungen korrigiert werden. Der [korrigierte Lauf](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/49261407093) verglich die vorhandene Vorschau bytegenau, übersprang eine identische Neuveröffentlichung und bestand die Browserprüfungen direkt auf HTTPS bei 393×852 und 1440×900. [Browser-Evidenz](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/49261407093/artifacts/16738346763).
