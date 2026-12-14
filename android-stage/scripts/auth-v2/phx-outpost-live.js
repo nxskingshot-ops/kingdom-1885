@@ -3,7 +3,7 @@
   const subscribers = new Set();
   const maxAge = 3 * 60 * 60 * 1000;
   let previous, activeRequest, checked = 0, ended = false;
-  let status = 'MightPulse-Daten werden geladen …';
+  let status = 'Loading MightPulse data…';
 
   function publish() {
     document.getElementById('outpost-live-status').textContent = status;
@@ -11,14 +11,14 @@
   }
 
   function describe(state, unreachable = false) {
-    const format = new Intl.DateTimeFormat('de-DE', {
+    const format = new Intl.DateTimeFormat('en-GB', {
       dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Berlin'
     });
     const outdated = unreachable || state.stale || Date.now() - Date.parse(state.captured_at) > maxAge;
-    return 'MightPulse · Letzter erfolgreicher Abruf: ' + format.format(new Date(state.checked_at))
-      + ' (Berlin) · Datenstand: ' + format.format(new Date(state.captured_at)) + ' (Berlin)'
-      + (outdated ? ' · Veraltete Daten' : ' · Aktuell')
-      + (unreachable || state.sync_failed ? ' · Abgleich fehlgeschlagen' : '');
+    return 'MightPulse · Last successful sync: ' + format.format(new Date(state.checked_at))
+      + ' (Berlin) · Data as of: ' + format.format(new Date(state.captured_at)) + ' (Berlin)'
+      + (outdated ? ' · Stale data' : ' · Up to date')
+      + (unreachable || state.sync_failed ? ' · Sync failed' : '');
   }
 
   async function load() {
@@ -39,11 +39,11 @@
       }
       previous = {
         ...data,
-        rows: data.rows.map(row => ({ ...row, alliance: row.observed_owner ?? 'Unbekannt', bonus: row.observed_bonus }))
+        rows: data.rows.map(row => ({ ...row, alliance: row.observed_owner ?? 'Unknown', bonus: row.observed_bonus }))
       };
       status = describe(previous);
     } catch {
-      status = previous ? describe(previous, true) : 'MightPulse-Daten sind derzeit nicht erreichbar.';
+      status = previous ? describe(previous, true) : 'MightPulse data is currently unavailable.';
     }
     checked = Date.now();
     publish();
@@ -52,7 +52,7 @@
   function refresh() {
     if (ended || activeRequest || Date.now() - checked < 60_000 || document.documentElement.hasAttribute('data-phx-locked')) return;
     activeRequest = load().catch(() => {
-      status = previous ? describe(previous, true) : 'MightPulse-Daten sind derzeit nicht erreichbar.';
+      status = previous ? describe(previous, true) : 'MightPulse data is currently unavailable.';
       publish();
     }).finally(() => { activeRequest = undefined; });
   }

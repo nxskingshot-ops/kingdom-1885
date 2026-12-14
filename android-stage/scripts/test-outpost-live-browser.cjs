@@ -47,32 +47,45 @@ async function verify(browser, snapshot, viewport, isMobile) {
   await page.locator('#phx-sign-in [type=submit]').click();
   await expect(page).toHaveURL(app);
 
+  await page.locator('#phx-r11-language-select').evaluate(select => {
+    select.value = 'de';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  });
   const territory = () => page.locator('[data-home-card=territory]').click();
   await territory();
+  await expect(page.locator('#open-map')).toHaveAccessibleName('Open Outpost Map 2.0');
   await page.locator('#hall-open-report').click();
   await expect(page).toHaveURL(app + '#report');
   await expect(page.locator('#sum-all')).toHaveText('74');
-  await expect(page.locator('#outpost-live-status')).toContainText('Letzter erfolgreicher Abruf');
+  await expect(page.locator('#outpost-live-status')).toContainText('Last successful sync');
   const report = page.locator('#report');
+  await expect(report.locator('#report-quadrant option').filter({ hasText: /^E$/ })).toHaveCount(1);
+  await expect(page.locator('#matrix-table thead th')).toHaveText(['Alliance', 'N', 'E', 'S', 'W', '?', 'Σ']);
   const filter = report.locator('#report-alliance');
   await filter.selectOption('MyM');
   await expect(report.locator('#report-groups h3')).toHaveText('MyM');
   await filter.selectOption('MYM');
   await expect(report.locator('#report-groups h3')).toHaveText('MYM');
   const armory = report.locator('#report-groups details').first();
-  await armory.locator('summary').click();
+  await armory.getByText('Current bonuses', { exact: true }).click();
   const reportFile = page.waitForEvent('download');
   await report.locator('#report-download').click();
   const reportText = await fs.readFile(await (await reportFile).path(), 'utf8');
   assert.match(reportText, /MYM · .* · \+\d+%/);
   const matrix = page.waitForEvent('download');
   await report.locator('#matrix-csv').click();
-  assert.match(await fs.readFile(await (await matrix).path(), 'utf8'), /MYM/);
+  const matrixText = await fs.readFile(await (await matrix).path(), 'utf8');
+  assert.match(matrixText.trimStart(), /^"Alliance";"North";"East";"South";"West";"Unknown";"Total"/);
+  assert.match(matrixText, /MYM/);
   await page.locator('#report-back').click();
   await expect(page.locator('#open-map')).toBeVisible();
 
   await page.locator('#open-map').click();
   const map = page.frameLocator('#map-frame');
+  await expect(map.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(map.locator('#camera text').filter({ hasText: /^E$/ })).toHaveCount(1);
+  await expect(map.locator('#quad option')).toHaveText(['All quadrants', 'North', 'East', 'South', 'West']);
+  await expect(page.locator('#phx-r3-nav button')).toHaveText(['Fortress', 'Map', 'Reports', 'PYLON IX']);
   await expect(map.locator('#rows > button')).toHaveCount(74);
   assert.equal(reads, 1, 'map and reports share the same validated request');
   const mine = snapshot.rows.filter(row => row.observed_owner === 'MyM');
@@ -86,11 +99,11 @@ async function verify(browser, snapshot, viewport, isMobile) {
   await expect(map.locator('#rows > button')).toHaveCount(1);
   await map.locator('#rows > button').click();
   await expect(map.locator('#detail')).toContainText(mine[0].observed_bonus);
-  const details = map.getByRole('button', { name: 'Outpost-Details aufklappen' });
+  const details = map.getByRole('button', { name: 'Expand outpost details' });
   await details.evaluate(button => button.scrollIntoView({ block: 'center' }));
   await details.click();
-  await expect(map.locator('#detail')).toContainText('Offizielle Zuweisung: Unbekannt');
-  await map.getByRole('button', { name: 'Outpost-Details schließen' }).click();
+  await expect(map.locator('#detail')).toContainText('Official assignment: Unknown');
+  await map.getByRole('button', { name: 'Close outpost details' }).click();
   for (const format of ['json', 'csv']) {
     const exportButton = map.locator('#export-' + format);
     await exportButton.evaluate(button => button.scrollIntoView({ block: 'center' }));
@@ -105,7 +118,7 @@ async function verify(browser, snapshot, viewport, isMobile) {
   await map.locator('#q').fill('NO_MATCH_FIXTURE');
   await expect(map.locator('#noMatches')).toBeVisible();
   await map.locator('#reset').click();
-  await map.locator('#quad').selectOption('Nord');
+  await map.locator('#quad').selectOption('North');
   await expect(map.locator('#rows > button')).toHaveCount(snapshot.rows.filter(row => row.coord_x < 600 && row.coord_y < 600).length);
   await map.locator('#zin').click();
   await expect(map.locator('#camera')).toHaveAttribute('transform', /scale\(1\.5\)/);
@@ -120,14 +133,22 @@ async function verify(browser, snapshot, viewport, isMobile) {
   }
   unavailable = true;
   await page.clock.fastForward(61_000);
-  await expect(map.locator('#status')).toContainText('Veraltete Daten');
+  await expect(map.locator('#status')).toContainText('Stale data');
   await page.locator('#map button[data-back=home]').click();
   await expect(page.locator('#hall-open-report')).toBeVisible();
   await page.locator('#hall-open-report').click();
-  await expect(page.locator('#outpost-live-status')).toContainText('Veraltete Daten');
+  await expect(page.locator('#outpost-live-status')).toContainText('Stale data');
   await expect(page.locator('#sum-all')).toHaveText('74');
+  await report.locator('#report-file').setInputFiles({
+    name: 'legacy.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify([{ allianz: 'FRA', sektor: 'Ost' }, { alliance: 'MyM', quadrant: 'O' }]))
+  });
+  await report.locator('#report-quadrant').selectOption('E');
+  await expect(report.locator('#report-groups h3')).toHaveText(['FRA', 'MyM']);
+  await expect(report.locator('#report-output')).toContainText('MANUAL JSON IMPORT');
   await page.locator('#report-back').click();
-  await page.getByRole('link', { name: 'Zurück zu HOME', exact: true }).click();
+  await page.getByRole('link', { name: 'Back to HOME', exact: true }).click();
   await expect(page).toHaveURL(app + '#phalanx-home');
   assert.deepEqual(errors, []);
   await page.close();

@@ -5,6 +5,8 @@ import re
 import shutil
 import sys
 
+from outpost_english import map_english, module_english
+
 
 def replace(text, old, new):
     assert text.count(old) == 1, old[:100]
@@ -80,7 +82,7 @@ embedded = replace(embedded, ' extra.append(id,copy);', """ for (const text of [
  extra.prepend(id);extra.append(copy);""")
 # Object prototype properties are never valid palette entries.
 embedded = replace(embedded, "fam[r.alliance]||['#a1adb8',0]", "(Object.hasOwn(fam,r.alliance)?fam[r.alliance]:['#a1adb8',0])")
-html = html[:frame.start()] + frame[1] + escape(embedded) + frame[3] + 'Outpost Map 2.0' + frame[4] + html[frame.end():]
+html = html[:frame.start()] + frame[1] + escape(map_english(embedded)) + frame[3] + 'Outpost Map 2.0' + frame[4] + html[frame.end():]
 html, removed = re.subn(r'<div class="warning">Bestehende eingebettete Karte;[\s\S]*?</div>', '', html, count=1)
 assert removed == 1
 
@@ -139,5 +141,5 @@ html = replace(html, "if(!counts.size)lines.push('Keine Treffer');",
 
 anchor = '<script src="./phx-auth-v2.js" defer></script>'
 html = replace(html, anchor, anchor + '\n<script src="./phx-outpost-live.js" defer></script>')
-index.write_text(html, encoding='utf-8')
+index.write_text(module_english(html), encoding='utf-8')
 shutil.copyfile(Path(__file__).parent / 'auth-v2/phx-outpost-live.js', root / 'phx-outpost-live.js')
