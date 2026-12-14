@@ -45,21 +45,27 @@ Entwicklungsbranch `work/phx-outpost-reports-v31-20261214` · Prüfbasis `b805d8
 | Benutzerrollen | BESTANDEN für RPC-Berechtigungen | Anon und Authenticated ohne direkten RPC-Zugriff; Service-Rolle erlaubt. Persönliche App-Rollenprüfung ausstehend. |
 | Authentifizierung | BESTANDEN im Prüfkonto und bei Anonym-/Origin-Abweisung | Echtes FaQu-Konto NICHT GETESTET. |
 | Speicherung und Datenintegrität | BESTANDEN | Transaktionaler Snapshot, konkurrierender Schreibversuch und unveränderter historischer Datenbestand in isolierter Datenbank. |
-| Grüne LED | BESTANDEN mit Prüfdaten | Echt protokollierter Erfolg des neuen Stage-Backends um 17:05 MEZ bestätigt. Darstellung mit FaQu NICHT GETESTET. |
+| Grüne LED | BESTANDEN mit Prüfdaten | Grüne LED auf physischem Android bestätigt. Die Identität des aktiven Kontos ist im Screenshot nicht sichtbar. |
 | Rote LED | BESTANDEN mit Prüfdaten | Echter Fehler nach dem Rollout NICHT GETESTET. |
 | Neutrale LED | BESTANDEN mit Prüfdaten | Unbestätigter Status und unerreichbare Schnittstelle. |
-| Hochzählender Timer | BESTANDEN mit Prüfdaten | Aufwärtsbewegung im mobilen und Desktop-Browser geprüft, mit Edge-Zeit plus monoton verstrichener Browserzeit. Darstellung mit FaQu NICHT GETESTET. |
-| Countdown | BESTANDEN mit Prüfdaten | Abwärtsbewegung, planmäßiger UTC-Termin, beide Zeitumstellungen und HH:MM:SS geprüft. Ein abgelaufener Countdown änderte den Status nicht. Darstellung mit FaQu NICHT GETESTET. |
+| Hochzählender Timer | BESTANDEN mit Prüfdaten | Aufwärtsbewegung im mobilen und Desktop-Browser geprüft, mit Edge-Zeit plus monoton verstrichener Browserzeit. Anzeige im korrekten Format auf physischem Android bestätigt. Zeitverlauf am Gerät NICHT GETESTET. |
+| Countdown | BESTANDEN mit Prüfdaten | Abwärtsbewegung, planmäßiger UTC-Termin, beide Zeitumstellungen und HH:MM:SS geprüft. Ein abgelaufener Countdown änderte den Status nicht. Anzeige im korrekten Format auf physischem Android bestätigt. Zeitverlauf am Gerät NICHT GETESTET. |
 | Erfolgreicher Abgleich ohne Datenänderungen | BESTANDEN live und isoliert | Planmäßiger Lauf um 17:05 MEZ ohne Besitz-/Bonusänderungen. Separater Test für denselben Quellzeitpunkt mit identischem Snapshot. |
 | Fehlgeschlagener Abgleich | BESTANDEN isoliert | Letzter Erfolg und gültiger Snapshot bleiben erhalten. |
 | Wiederherstellung der Verbindung | BESTANDEN im HTTPS-Browserlauf | Simulierter Ausfall, Fehlerstatus und anschließende erfolgreiche Antwort. |
 | Erhalt des letzten gültigen Snapshots | BESTANDEN | SQL- und HTTPS-Browserprüfung mit simuliertem Ausfall. |
-| Mobile Darstellung | BESTANDEN in Chromium 393 × 852 | Header bleibt sichtbar, letzter Report-Button liegt oberhalb der Navigation. Physisches Android NICHT GETESTET. |
+| Mobile Darstellung | BESTANDEN in Chromium 393 × 852 | Header bleibt sichtbar, letzter Report-Button liegt oberhalb der Navigation. Android im Hochformat per Screenshot bestätigt. Querformat und Scrollende am Gerät NICHT GETESTET. |
 | Desktop-Darstellung | BESTANDEN in Chromium 1440 × 900 | Gleiche Regressionsprüfungen wie mobil. |
 | HTTPS-Dateiintegrität | BESTANDEN | 296/296 an Deployment-Origin und Alias, einschließlich Login-CSP. |
 | Bestehende Testpfade | BESTANDEN | 175 Bestandspfade geprüft und 60 Territory-UI-Dateien wiederhergestellt. |
 | Backup-Integrität | BESTANDEN | Git-Rückkehrbranch zeigt auf Ausgangscommit; Paket und sieben Edge-Dateien geprüft. |
 | Wiederherstellbarkeit | BESTANDEN isoliert | Historischer Export und RPC-Wiederherstellung in PostgreSQL; Territory-Build gegen Original-Origin verglichen. Backend-Rollback auf der laufenden Stage NICHT GETESTET. |
+
+## Android-Gerätenachweis
+
+**BESTANDEN im Hochformat, per Screenshot.** Outpost Map 2.0 zeigt 74/74 Außenposten, den frischen Datenstand um 19:05 MEZ, Allianzlegende, Filter und Kartensteuerung. Outpost Reports zeigt den kompakten Funktionsheader, die grüne LED, beide Timer im Format HH:MM:SS (01:05:04 / 00:54:50), 74 Außenposten, 11 Allianzen und 74/74 zugeordnete Quadranten. Die aktive Ansicht ist in beiden Screens hervorgehoben. Die sichtbare Reports-Statusleiste enthält keinen Anbieternamen.
+
+**NICHT GETESTET am Gerät anhand dieser Bilder.** FaQu-Kontoidentität und Anmeldevorgang, Querformat, Menü- und Zurück-Aktion, Verhalten beim Scrollen bis zum letzten Report-Element, Export sowie rote und neutrale LED.
 
 ## Android und Rückweg
 
