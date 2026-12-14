@@ -23,6 +23,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -61,3 +62,43 @@ jobs:
           name: phx-reports-v31-tested-preview
           path: /tmp/phx-v4
           retention-days: 7
+      - name: Assemble additional preview path without replacing the existing build
+        run: |
+          cp -a /tmp/phx-v4/outpost-live /tmp/phx-v4/outpost-reports-v31
+          rm -rf /tmp/phx-v4/outpost-live
+          cp -a /tmp/phx-v4/auth-v2 /tmp/phx-v4/outpost-live
+          mkdir -p /tmp/phx-baseline
+          git archive e21dc09bc482b7d4ca897c4c6d6ee497cafe3988 android-stage/scripts | tar -x -C /tmp/phx-baseline
+          python /tmp/phx-baseline/android-stage/scripts/integrate-outpost-live.py /tmp/phx-v4/outpost-live
+          sed -n '/^\/auth-v2/,/^\/outpost-live/{ /^\/outpost-live/d; p; }' /tmp/phx-v4/_headers | sed 's#^/auth-v2#/outpost-reports-v31#' >> /tmp/phx-v31-headers
+          cat /tmp/phx-v31-headers >> /tmp/phx-v4/_headers
+          python3 -m http.server 8769 --bind 127.0.0.1 --directory /tmp/phx-v4 &
+          curl --retry 5 --retry-connrefused -fsS -o /dev/null http://127.0.0.1:8769/outpost-reports-v31/
+          PHX_OUTPOST_APP=http://127.0.0.1:8769/outpost-reports-v31/ node android-stage/scripts/test-outpost-live-browser.cjs
+      - name: Fail closed unless existing HTTPS assets match the pinned baseline
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CF_TOKEN" && test -n "$CF_ACCOUNT"
+          curl -fsS --max-time 20 -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects/nexus-phalanx-kvk-test" | jq -e --arg branch "$PREVIEW_BRANCH" '.success and (.result.production_branch | type == "string" and length > 0 and . != $branch)' > /dev/null
+          while IFS= read -r -d '' file; do
+            asset=${file#/tmp/phx-v4/}
+            curl -fsSL --max-time 40 "$PREVIEW_ORIGIN/$asset" -o /tmp/phx-existing
+            cmp /tmp/phx-existing "$file"
+          done < <(find /tmp/phx-v4 -path /tmp/phx-v4/outpost-reports-v31 -prune -o -type f ! -name _headers -print0)
+      - name: Deploy additional V3.1 path to existing nonproduction test branch
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy /tmp/phx-v4 --project-name=nexus-phalanx-kvk-test --branch=phx-home-v4-english-final-20261201
+      - name: Verify old and new HTTPS assets and preview navigation
+        run: |
+          while IFS= read -r -d '' file; do
+            asset=${file#/tmp/phx-v4/}
+            curl -fsSL --retry 5 --retry-all-errors --max-time 40 "$PREVIEW_ORIGIN/$asset?build=$GITHUB_SHA" -o /tmp/phx-existing
+            cmp /tmp/phx-existing "$file"
+          done < <(find /tmp/phx-v4 -type f ! -name _headers -print0)
+          PHX_OUTPOST_APP="$PREVIEW_ORIGIN/outpost-reports-v31/" node android-stage/scripts/test-outpost-live-browser.cjs
+          printf '### [Reports V3.1 HTTPS candidate](%s/outpost-reports-v31/)\n' "$PREVIEW_ORIGIN" >> "$GITHUB_STEP_SUMMARY"
