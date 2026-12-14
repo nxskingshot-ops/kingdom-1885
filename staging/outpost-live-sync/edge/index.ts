@@ -88,7 +88,22 @@ Deno.serve(async req => {
         return reply({ error: 'unauthorized' }, 401);
       }
       const state = await rpc('phx_outpost_stage_read', {});
-      return reply(model.read(state.snapshot, Date.now(), state.attempt));
+      const now = Date.now();
+      const modelState = model.read(state.snapshot, now, state.attempt);
+      // UTC cron: minute 05 of each even hour. Do not infer success from a GET.
+      const period = 2 * 60 * 60 * 1000;
+      const offset = 5 * 60 * 1000;
+      const next = (Math.floor((now - offset) / period) + 1) * period + offset;
+      const successAt = state.last_success_at ?? null;
+      const result = state.attempt?.result ?? null;
+      return reply({
+        ...modelState,
+        sync_status: result === null ? 'unknown' :
+          ['ok', 'not_newer'].includes(result) ? 'success' : 'failed',
+        last_success_at: successAt,
+        next_sync_at: new Date(next).toISOString(),
+        server_now: new Date(now).toISOString()
+      });
     }
 
     if (req.method === 'POST' && !origin) {
