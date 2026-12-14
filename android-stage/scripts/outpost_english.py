@@ -79,6 +79,9 @@ def module_english(source):
     main_end = source.index('</main>', main_start)
     main = translate(source[main_start:main_end], {
         '<main>': '<main lang="en">',
+        '<a class="phx-v25-territory-back"':
+            '<p class="phx-territory-caption"><span>Keep track of outposts.<br>Explore the map or open the reports.</span></p>'
+            '<a class="phx-v25-territory-back"',
         'Territory Control – freigegebene Festungsszene mit goldenem Lambda, Outpost Map und Outpost Reports':
             'Territory Control fortress with a golden lambda, Outpost Map and Outpost Reports',
         'Zurück zu HOME': 'Back to HOME',
@@ -136,6 +139,29 @@ def module_english(source):
         'Zurück zu Outposts &amp; Reports': 'Back to Outposts &amp; Reports',
     })
     source = source[:main_start] + main + source[main_end:]
+
+    # The canonical 1024 × 1536 art contains the German caption as pixels.
+    # Place the localized text over that strip without modifying the source image.
+    source = translate(source, {'</head>': '''<style id="phx-territory-caption-style">
+.phx-cinematic {
+  container-type: inline-size;
+}
+.phx-territory-caption {
+  position: absolute;
+  inset: 67.75% 12% auto;
+  height: 4.9%;
+  display: grid;
+  place-content: center;
+  z-index: 1;
+  margin: 0;
+  background: linear-gradient(90deg, transparent, #04090d 8%, #04090d 92%, transparent);
+  mask-image: linear-gradient(transparent, black 10%, black 92%, transparent);
+  color: #eee7dc;
+  font: normal 2.55cqw/1.2 Georgia, serif;
+  text-align: center;
+  pointer-events: none;
+}
+</style></head>'''})
 
     report_start = source.rindex('<script>', 0, source.index('function explicitQuadrant(row)'))
     report_end = source.index('</script>', report_start)

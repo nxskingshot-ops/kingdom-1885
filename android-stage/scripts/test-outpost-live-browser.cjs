@@ -54,6 +54,14 @@ async function verify(browser, snapshot, viewport, isMobile) {
   const territory = () => page.locator('[data-home-card=territory]').click();
   await territory();
   await expect(page.locator('#open-map')).toHaveAccessibleName('Open Outpost Map 2.0');
+  const territoryCaption = page.locator('#home .phx-territory-caption');
+  await expect(territoryCaption).toBeVisible();
+  await expect(territoryCaption).toHaveText(/Keep track of outposts\.\s*Explore the map or open the reports\./);
+  await expect(territoryCaption).toHaveCSS('pointer-events', 'none');
+  if (evidence) {
+    await fs.mkdir(evidence, { recursive: true });
+    await page.locator('#home .phx-cinematic').screenshot({ path: evidence + '/territory-' + viewport.width + '.png' });
+  }
   await page.locator('#hall-open-report').click();
   await expect(page).toHaveURL(app + '#report');
   await expect(page.locator('#sum-all')).toHaveText('74');
