@@ -90,7 +90,20 @@ jobs:
               curl -fsSL --retry 2 --max-time 40 "$PREVIEW_ORIGIN/$asset" -o "$body"
               cmp "$body" "$1"
             ' phx-check
+      - name: Check whether the candidate is already served
+        id: candidate
+        run: |
+          current=true
+          for asset in index.html login/index.html phx-outpost-live.js territory-ui.css territory-function-helm.webp; do
+            if ! curl -fsSL --max-time 25 -o /tmp/phx-current "$PREVIEW_ORIGIN/territory-ui/$asset?candidate=$GITHUB_SHA" \
+              || ! cmp -s /tmp/phx-current "/tmp/phx-v4/territory-ui/$asset"; then
+              current=false
+              break
+            fi
+          done
+          printf 'current=%s\n' "$current" >> "$GITHUB_OUTPUT"
       - name: Deploy the additional isolated path
+        if: steps.candidate.outputs.current != 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -99,8 +112,17 @@ jobs:
       - name: Verify HTTPS bytes and navigation
         run: |
           for asset in index.html login/index.html phx-outpost-live.js territory-ui.css territory-function-helm.webp; do
-            curl -fsSL --retry 5 --retry-all-errors --max-time 25 -o /tmp/phx-deployed "$PREVIEW_ORIGIN/territory-ui/$asset?build=$GITHUB_SHA"
-            cmp /tmp/phx-deployed "/tmp/phx-v4/territory-ui/$asset"
+            for attempt in 1 2 3 4 5 6; do
+              if curl -fsSL --max-time 25 -o /tmp/phx-deployed "$PREVIEW_ORIGIN/territory-ui/$asset?build=$GITHUB_SHA&attempt=$attempt" \
+                && cmp -s /tmp/phx-deployed "/tmp/phx-v4/territory-ui/$asset"; then
+                break
+              fi
+              if [ "$attempt" -eq 6 ]; then
+                printf 'Deployment did not serve the expected bytes for %s\n' "$asset" >&2
+                exit 1
+              fi
+              sleep 10
+            done
           done
           PHX_OUTPOST_APP="$PREVIEW_ORIGIN/territory-ui/" PHX_TERRITORY_UI=1 node android-stage/scripts/test-outpost-live-browser.cjs
           printf '### [Territory UI HTTPS preview](%s/territory-ui/)\n' "$PREVIEW_ORIGIN" >> "$GITHUB_STEP_SUMMARY"
