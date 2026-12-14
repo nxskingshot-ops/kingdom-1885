@@ -4,6 +4,26 @@
   const maxAge = 3 * 60 * 60 * 1000;
   let previous, activeRequest, checked = 0, ended = false;
   let status = 'Loading MightPulse data…';
+  let syncClock = null;
+  let syncUnavailable = false;
+  function renderSyncClock() {
+    const panel = document.getElementById('phx-report-sync');
+    if (!panel) return;
+    const now = syncClock ? syncClock.server + (performance.now() - syncClock.received) : NaN;
+    const format = (ms) => {
+      if (!Number.isFinite(ms)) return '--:--:--';
+      const n = Math.max(0, Math.floor(ms / 1000));
+      return [Math.floor(n / 3600), Math.floor(n / 60) % 60, n % 60].map(v => String(v).padStart(2, '0')).join(':');
+    };
+    panel.querySelector('[data-since]').textContent = format(now - (syncClock?.last ?? NaN));
+    panel.querySelector('[data-until]').textContent = format((syncClock?.next ?? NaN) - now);
+    const outcome = syncUnavailable ? 'unknown' : syncClock?.outcome ?? 'unknown';
+    const led = panel.querySelector('[data-led]');
+    led.dataset.state = outcome;
+    led.setAttribute('aria-label', outcome === 'success' ? 'Last sync successful' : outcome === 'failed' ? 'Last sync failed' : 'Sync status unknown');
+    led.title = led.getAttribute('aria-label');
+  }
+  setInterval(renderSyncClock, 1000);
 
   function publish() {
     document.getElementById('outpost-live-status').textContent = status;
@@ -42,7 +62,15 @@
         rows: data.rows.map(row => ({ ...row, alliance: row.observed_owner ?? 'Unknown', bonus: row.observed_bonus }))
       };
       status = describe(previous);
+      syncUnavailable = false;
+      const server = Date.parse(data.server_now), next = Date.parse(data.next_sync_at);
+      syncClock = Number.isFinite(server) && Number.isFinite(next) && ['success','failed','unknown'].includes(data.sync_status)
+        ? { server, next, last: Date.parse(data.last_success_at), received: performance.now(), outcome: data.sync_status }
+        : null;
+      renderSyncClock();
     } catch {
+      syncUnavailable = true;
+      renderSyncClock();
       status = previous ? describe(previous, true) : 'MightPulse data is currently unavailable.';
     }
     checked = Date.now();
@@ -52,6 +80,8 @@
   function refresh() {
     if (ended || activeRequest || Date.now() - checked < 60_000 || document.documentElement.hasAttribute('data-phx-locked')) return;
     activeRequest = load().catch(() => {
+      syncUnavailable = true;
+      renderSyncClock();
       status = previous ? describe(previous, true) : 'MightPulse data is currently unavailable.';
       publish();
     }).finally(() => { activeRequest = undefined; });
@@ -71,6 +101,9 @@
   document.addEventListener('phx:auth-ended', () => {
     ended = true;
     previous = null;
+    syncClock = null;
+    syncUnavailable = false;
+    renderSyncClock();
     status = '';
     publish();
   });
