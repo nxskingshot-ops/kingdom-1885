@@ -2,12 +2,17 @@
 
 Entwicklungsbranch `work/phx-outpost-reports-v31-20261214` · Prüfbasis `b805d87b67226258dd28ff265a497edb990e36a1` · Schutzbasis `e21dc09bc482b7d4ca897c4c6d6ee497cafe3988`.
 
+[HTTPS-Testversion](https://phx-home-v4-english-final-20.nexus-phalanx-kvk-test.pages.dev/outpost-reports-v31/) · App-Commit `79abcc0e2ccaf25d6be3b81084881403e2222836` · [CI-Lauf](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/49326199934) · [Browsernachweis auf HTTPS](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/49326199934/artifacts/16772059799) · [Geprüftes Build-Paket](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/49326199934/artifacts/16773469573)
+
 ## Release-Register
 
 - Der [vorherige Lauf](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/49322481207) meldete eine Byteabweichung beim neuen Auth-Skript. Das erneut abgerufene Skript am [Deployment-Origin](https://af17fc61.nexus-phalanx-kvk-test.pages.dev/outpost-reports-v31/phx-auth-v2.js) und [Alias](https://phx-home-v4-english-final-20.nexus-phalanx-kvk-test.pages.dev/outpost-reports-v31/phx-auth-v2.js) entspricht dem Laufartefakt: HTTP 200, JavaScript, SHA-256 `8a91c1696e50e318e2ab2dd010ffa4fcf60db1ae0c5177468d3f62a99c14f62e`. Eine fehlende Datei liefert HTTP 200 mit HOME-HTML. Das ursprüngliche Antwortpaket wurde nicht gesichert. Eine verzögerte Alias-Umschaltung bleibt die naheliegende Erklärung.
 - Nach dem vorherigen Deployment lieferte `/territory-ui/` ebenfalls HOME-HTML. Die 60 Dateien dieses Pfades wurden vom [ursprünglichen Deployment](https://f72a4954.nexus-phalanx-kvk-test.pages.dev/territory-ui/) bytegenau rekonstruiert. Die Pipeline prüft diesen Pfad gegen den ursprünglichen Origin und integriert ihn wieder. Sie prüft vorhandene Dateien vor dem Deployment und sämtliche Dateien danach am unveränderlichen Origin und am Alias. Sie kontrolliert außerdem den Login-CSP, JavaScript-MIME-Typ und Änderungen durch Fallbacks.
-- Supabase meldete `phx-outpost-live-stage-v1` Version 2 und den aktiven Cron `5 */2 * * *` in GMT. Der bestehende Lesepfad enthält die V3.1-Statusfelder noch nicht. Die Anwendung zeigt fehlende Zeitwerte als `--:--:--` und bei unklarem Status die neutrale LED. Die geplante Backend-Aktivierung bleibt ein eigener Freigabepunkt. Es wurden weder zusätzliche Quellabrufe gestartet noch produktive Daten, SQL-Funktionen, Berechtigungen oder Cron-Jobs geändert.
-- Vor einer Aktivierung die aktuellen Edge-Dateien und die Definition/ACL von `phx_outpost_stage_read()` sichern. Die vorherige Lesefunktion aus `staging/outpost-live-sync/storage-stage.sql` mit `CREATE OR REPLACE` und der dokumentierten ACL wiederherstellen, falls ein Rückweg erforderlich ist. Anschließend die vorherige Edge-Version wieder bereitstellen und einen authentifizierten GET prüfen. Der Wiederherstellungstest der Lesefunktion und Daten lief in isoliertem PostgreSQL.
+- Die Pipeline bestätigte 175 bereits vorhandene Dateien vor der Veröffentlichung, 60 wiederhergestellte Territory-Dateien am ursprünglichen Origin und jeweils 296/296 Dateien am [neuen Deployment-Origin](https://d24e870d.nexus-phalanx-kvk-test.pages.dev/outpost-reports-v31/) und am Alias. Anmeldung, CSP, Navigation und Regressionen bestanden im HTTPS-Browserlauf mit Testkonto und Testdaten.
+- Für den isolierten Testbetrieb wurde die bestehende Vorschaufunktion `phx-outpost-live-stage-v1` von Version 2 auf Version 3 aktualisiert. Die Stage-Lesefunktion liefert den letzten validierten Erfolg. Aufrufrechte, JWT-Validierung im Handler, CORS und der aktive Cron `5 */2 * * *` in GMT blieben erhalten. Der öffentliche Preflight liefert 204, ein anonymer GET 401 und ein fremder Origin 403. Die sieben ausgelieferten Edge-Dateien entsprechen bytegenau den geprüften Dateien.
+- Die lesende Datenbankprüfung auf dem Testbestand bestätigte 74 Zeilen und den echten Abgleich um 14:05:04 UTC (15:05:04 MEZ) vom 14.12.2026. Nur `service_role` darf die Stage-RPC direkt aufrufen. Das Testen einer bereits protokollierten Fehlersituation erfolgte isoliert. Es wurden für diese Prüfung keine zusätzlichen Datenanbieterabfragen ausgelöst.
+- Die sieben zuvor ausgelieferten Edge-Dateien stimmen mit dem Rückkehrcommit überein. Das Archiv mit diesen Dateien und beiden SQL-Definitionen samt ACL wurde auf Integrität geprüft, SHA-256 `9602fa7032e8fd048cf700248850e96f8ff6152c1c30d7e24a2af4f00f07c0f3`. Für Backend-Rückkehr zunächst den Funktion-Bundle aus `e21dc09` erneut bereitstellen, dann die Lesefunktion aus `staging/outpost-live-sync/storage-stage.sql` mit `CREATE OR REPLACE` und der dokumentierten ACL wiederherstellen. Der Wiederherstellungstest der Lesefunktion und Daten lief in isoliertem PostgreSQL.
+
 
 ## Feature- und FREEZE-Register
 
@@ -19,33 +24,44 @@ Entwicklungsbranch `work/phx-outpost-reports-v31-20261214` · Prüfbasis `b805d8
 
 | Prüfpunkte | Ergebnis | Nachweis |
 |---|---|---|
-| Originalheader | BESTANDEN für Herkunft | Übernahme der bestehenden Implementierung und bitgenaue Helmgrafik. Android-Sichtabnahme ausstehend. |
-| HOME-Regression | BESTANDEN für Build und Schutzprüfsummen | HOME-Artefakte und Eingangsregression via Chromium. |
-| Territory-Control-Regression | BESTANDEN für Quellabgleich | Einstieg bytegleich. |
-| Outpost Map 2.0 unverändert | BESTANDEN für Quellabgleich | Eingebettete Karte bytegleich. |
-| 74 eindeutige Outposts | BESTANDEN | Validierter Prüfsnapshot. |
-| Koordinaten-FREEZE | BESTANDEN | Koordinaten-/Level-Prüfsumme und Negativtest. |
-| Allianzfarben | BESTANDEN für Quellabgleich | Geschütztes Karten-iframe. |
-| Filter, Suche, Details, Zoom, Vollbild, JSON-/CSV-Export | BESTANDEN im vorherigen HTTPS-Build | [Erster Browsernachweis](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/49321791686/artifacts/16774106282). Die aktuelle Pipeline wiederholt die Prüfungen. |
-| Reports, Import, Berechnungen, Navigation und Rücknavigation | BESTANDEN im vorherigen Build | Aktuelle UI-Regressionsprüfungen decken diese Pfade ab. |
-| Benutzerrollen | BESTANDEN isoliert | Datenbank-RPC verweigert direkte Ausführung für anonyme und authentifizierte Rollen. |
-| Authentifizierung | BESTANDEN mit Prüfkonto. Echtes FaQu-Konto NICHT GETESTET. | Simulierter Sitzungsaufbau und Login-CSP. |
-| Speicherung und Datenintegrität | BESTANDEN isoliert | Transaktionaler Snapshot, konkurrierender Schreibversuch, historische Daten unverändert. |
-| Grüne LED, Rote LED, Neutrale LED | NICHT GETESTET mit echtem V3.1-Backend | Browserprüfungen liefern kontrollierte Antworten. |
-| Hochzählender Timer, Countdown | NICHT GETESTET mit echtem V3.1-Backend | Browserprüfungen verwenden kontrollierte Serverzeit. |
-| Erfolgreicher Abgleich ohne Datenänderungen | BESTANDEN isoliert | Vollständige Validierung, Zeitstempel aktualisiert, Snapshot identisch. |
+| Originalheader | BESTANDEN für Build und Chromium | Bestehende kompakte Funktionskopfzeile, Menü, Zurück und Sticky-Verhalten geprüft. Physische Sichtabnahme ausstehend. |
+| HOME-Regression | BESTANDEN | Schutzprüfsummen; HOME → Territory und zurück im HTTPS-Browserlauf. |
+| Territory-Control-Regression | BESTANDEN | Einstieg bytegleich; Chromium-Regression. |
+| Outpost Map 2.0 unverändert | BESTANDEN | Karten-iframe bytegleich. |
+| 74 eindeutige Outposts | BESTANDEN | SQL, Datenvalidierung und HTTPS-Browserlauf. |
+| Koordinaten-FREEZE | BESTANDEN | Prüfsumme über Koordinaten und Level; Negativtests. |
+| Allianzfarben | BESTANDEN | Originales Karten-iframe mit identischer Farbzuordnung. |
+| Filter | BESTANDEN | Allianz-, Typ-, Level- und Quadrantenfilter im HTTPS-Browserlauf. |
+| Suche | BESTANDEN | Koordinatensuche und leere Trefferliste. |
+| Details | BESTANDEN | Einzelansicht, Bonus und historische/offizielle Felder. |
+| Zoom | BESTANDEN | Vergrößern und Standardausschnitt. |
+| Vollbild | BESTANDEN | Erweiterte Kartenansicht und Rückkehr. |
+| JSON-/CSV-Export | BESTANDEN | Kartenexporte und Report-Matrix-CSV aus dem Browser geladen und geprüft. |
+| Reports | BESTANDEN | Gruppen, Bonusdetails, Matrix und Text-Export. |
+| Import | BESTANDEN | Import von JSON mit älteren Feldnamen. |
+| Berechnungen | BESTANDEN | Quadrantenzuordnung, Gruppen und Matrix mit 74 Zeilen und Prüfdaten. |
+| Navigation und Rücknavigation | BESTANDEN | HOME, Territory, Karte, Reports, Menü, Zurück und aktive Ansicht. |
+| Benutzerrollen | BESTANDEN für RPC-Berechtigungen | Anon und Authenticated ohne direkten RPC-Zugriff; Service-Rolle erlaubt. Persönliche App-Rollenprüfung ausstehend. |
+| Authentifizierung | BESTANDEN im Prüfkonto und bei Anonym-/Origin-Abweisung | Echtes FaQu-Konto NICHT GETESTET. |
+| Speicherung und Datenintegrität | BESTANDEN | Transaktionaler Snapshot, konkurrierender Schreibversuch und unveränderter historischer Datenbestand in isolierter Datenbank. |
+| Grüne LED | BESTANDEN mit Prüfdaten | Echt protokollierter erfolgreicher Abgleich in der Stage-Datenbank bestätigt. Darstellung mit FaQu NICHT GETESTET. |
+| Rote LED | BESTANDEN mit Prüfdaten | Echter Fehler nach dem Rollout NICHT GETESTET. |
+| Neutrale LED | BESTANDEN mit Prüfdaten | Unbestätigter Status und unerreichbare Schnittstelle. |
+| Hochzählender Timer | BESTANDEN mit Prüfdaten | Verifizierte Edge-Zeit plus monoton verstrichene Browserzeit. Darstellung mit FaQu NICHT GETESTET. |
+| Countdown | BESTANDEN mit Prüfdaten | Planmäßiger UTC-Termin, beide Zeitumstellungen und Anzeige in HH:MM:SS. Darstellung mit FaQu NICHT GETESTET. |
+| Erfolgreicher Abgleich ohne Datenänderungen | BESTANDEN isoliert | Vollständige Validierung, Erfolgszeit aktualisiert, Snapshot identisch. |
 | Fehlgeschlagener Abgleich | BESTANDEN isoliert | Letzter Erfolg und gültiger Snapshot bleiben erhalten. |
-| Wiederherstellung der Verbindung | NICHT GETESTET mit echtem V3.1-Backend | Browserprüfung simuliert Ausfall und anschließenden Erfolg. |
-| Erhalt des letzten gültigen Snapshots | BESTANDEN isoliert | SQL- und Browserprüfung. |
-| Mobile Darstellung | BESTANDEN im vorherigen Chromium-Build. Physisches Android NICHT GETESTET. | 393 × 852. |
-| Desktop-Darstellung | BESTANDEN im vorherigen Chromium-Build | 1440 × 900. |
-| HTTPS-Dateiintegrität | FEHLGESCHLAGEN im früheren CI-Lauf | Einzelabweichung nach Deployment, durch erneuten Abruf nicht reproduzierbar. |
-| Bestehende Testpfade unverändert | FEHLGESCHLAGEN im früheren Deployment | `/territory-ui/` fehlte am Alias. Rekonstruktion separat gegen den Original-Origin bestätigt. |
-| Backup-Integrität | BESTANDEN | Git-Rückkehrbranch zeigt auf den Ausgangscommit. Build-ZIP geprüft, SHA-256 `152a31835006875fba7ef3cb4304a7a3b07335cb7831473499e06ff96f6529ba`. |
-| Wiederherstellbarkeit | BESTANDEN isoliert | Historischer Export und RPC-Wiederherstellung in PostgreSQL. Territory-Build gegen Original-Origin verglichen. |
+| Wiederherstellung der Verbindung | BESTANDEN im HTTPS-Browserlauf | Simulierter Ausfall, Fehlerstatus und anschließende erfolgreiche Antwort. |
+| Erhalt des letzten gültigen Snapshots | BESTANDEN | SQL- und HTTPS-Browserprüfung mit simuliertem Ausfall. |
+| Mobile Darstellung | BESTANDEN in Chromium 393 × 852 | Header bleibt sichtbar, letzter Report-Button liegt oberhalb der Navigation. Physisches Android NICHT GETESTET. |
+| Desktop-Darstellung | BESTANDEN in Chromium 1440 × 900 | Gleiche Regressionsprüfungen wie mobil. |
+| HTTPS-Dateiintegrität | BESTANDEN | 296/296 an Deployment-Origin und Alias, einschließlich Login-CSP. |
+| Bestehende Testpfade | BESTANDEN | 175 Bestandspfade geprüft und 60 Territory-UI-Dateien wiederhergestellt. |
+| Backup-Integrität | BESTANDEN | Git-Rückkehrbranch zeigt auf Ausgangscommit; Paket und sieben Edge-Dateien geprüft. |
+| Wiederherstellbarkeit | BESTANDEN isoliert | Historischer Export und RPC-Wiederherstellung in PostgreSQL; Territory-Build gegen Original-Origin verglichen. Backend-Rollback auf der laufenden Stage NICHT GETESTET. |
 
 ## Android und Rückweg
 
-Nach bestandenem HTTPS-Prüflauf auf dem Android-Gerät mit FaQu in der [V3.1-Vorschau](https://phx-home-v4-english-final-20.nexus-phalanx-kvk-test.pages.dev/outpost-reports-v31/) anmelden. HOME → Territory Control → Outpost Reports öffnen. Im Hoch- und Querformat Header, Menü und Zurück, Festung, beide Timer, LED, Quadranten, Filter und untere Navigation prüfen. Bis zu Matrix und Report-Export scrollen. Anschließend auf der Karte Suche, Filter und eine Detailansicht prüfen. Solange die Statusschnittstelle fehlt, sind Striche und neutrale LED erwartbar.
+Auf dem Android-Gerät mit FaQu in der [V3.1-Vorschau](https://phx-home-v4-english-final-20.nexus-phalanx-kvk-test.pages.dev/outpost-reports-v31/) anmelden. HOME → Territory Control → Outpost Reports öffnen. Im Hoch- und Querformat Header, Menü und Zurück, Festung, beide Timer, LED, Quadranten, Filter und untere Navigation prüfen. Bis zu Matrix und Report-Export scrollen. Anschließend auf der Karte Suche, Filter und eine Detailansicht prüfen. Falls die Vorschau keine bestätigte Statusantwort erhält, zeigt sie Striche und eine neutrale LED. Ein echter fehlgeschlagener Abgleich darf nicht künstlich ausgelöst werden.
 
 [Git-Rückkehrbranch](https://github.com/nxskingshot-ops/kingdom-1885/tree/backup/phx-outpost-reports-v31-baseline-20261214) · [Outpost-Live-Vorschau](https://phx-home-v4-english-final-20.nexus-phalanx-kvk-test.pages.dev/outpost-live/) · [unveränderlicher Territory-UI-Rückkehrpunkt](https://f72a4954.nexus-phalanx-kvk-test.pages.dev/territory-ui/).
