@@ -90,3 +90,33 @@ jobs:
           name: phx-royal-obsidian-browser
           path: /tmp/phx-royal-evidence
           if-no-files-found: ignore
+
+      - name: Fail closed unless existing HTTPS assets match the pinned baseline
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CF_TOKEN" && test -n "$CF_ACCOUNT"
+          curl -fsS --max-time 20 -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects/nexus-phalanx-kvk-test" | jq -e --arg branch "$PREVIEW_BRANCH" '.success and (.result.production_branch | type == "string" and length > 0 and . != $branch)' > /dev/null
+          python android-stage/scripts/verify-outpost-preview.py /tmp/phx-v4 "$PREVIEW_ORIGIN" --exclude outpost-royal-obsidian
+      - name: Deploy additional Royal Obsidian path to existing nonproduction test branch
+        id: deployment
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy /tmp/phx-v4 --project-name=nexus-phalanx-kvk-test --branch=phx-home-v4-english-final-20261201
+      - name: Verify immutable deployment and alias, including login CSP
+        env:
+          DEPLOYMENT_ORIGIN: ${{ steps.deployment.outputs.deployment-url }}
+        run: |
+          python android-stage/scripts/verify-outpost-preview.py /tmp/phx-v4 "$DEPLOYMENT_ORIGIN"
+          python android-stage/scripts/verify-outpost-preview.py /tmp/phx-v4 "$PREVIEW_ORIGIN" --wait-for-alias
+          PHX_REPORTS_V31=1 PHX_OUTPOST_EVIDENCE=/tmp/phx-outpost-https-evidence PHX_OUTPOST_APP="$PREVIEW_ORIGIN/outpost-royal-obsidian/" node android-stage/scripts/test-outpost-live-browser.cjs
+          printf '### [Royal Obsidian HTTPS candidate](%s/outpost-royal-obsidian/)\n' "$PREVIEW_ORIGIN" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phx-outpost-https-browser
+          path: /tmp/phx-outpost-https-evidence
+          if-no-files-found: ignore
