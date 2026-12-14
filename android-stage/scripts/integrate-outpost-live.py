@@ -97,7 +97,7 @@ start = html.index(old_bridge)
 end = html.index("sharedBtn.addEventListener('click'", start)
 html = html[:start] + """let liveId;
 window.addEventListener('phx:outpost-ready', () => window.PhxOutpostLive.subscribe((state, message) => {
-  bridgeStatus.textContent = message;
+  bridgeStatus.textContent = message.replaceAll('MightPulse · ', '').replaceAll('MightPulse data', 'Outpost data');
   const currentId = state?.snapshot_id;
   if (currentId === liveId) {
     if (sharedRows && reportSource === 'AUS OUTPOST MAP') render();
