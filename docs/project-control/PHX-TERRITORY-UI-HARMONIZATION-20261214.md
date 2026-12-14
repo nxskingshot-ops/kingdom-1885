@@ -26,6 +26,8 @@
 
 [Testversion für die Sichtabnahme](https://phx-home-v4-english-final-20.nexus-phalanx-kvk-test.pages.dev/territory-ui/). App-Commit `2e923b4eb4c017ab93f5ad06b3adac6959246f74`. Der [erste Prüflauf](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/49284426224) veröffentlichte das isolierte Paket erfolgreich. Der sofortige HTTPS-Bytevergleich traf während der Umstellung auf die vorherige Antwort des Cloudflare-Alias. Der Prüfworkflow erkennt eine bereits ausgelieferte Fassung anhand der Dateiinhalte und prüft bei einer verzögerten Umstellung erneut.
 
+**BESTANDEN.** Der [abschließende HTTPS-Prüflauf](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/49285069383) bestätigte die ausgelieferte HTML-Datei, Anmeldung, Skripte und Design-Dateien per Bytevergleich. Die Navigation und Datenregression bestanden zusätzlich auf der HTTPS-Vorschau mit simuliertem Konto und Testdatensatz in vier Chromium-Größen. Der Lauf übersprang die erneute Bereitstellung, weil bereits die geprüften Dateien ausgeliefert wurden. Der Server akzeptiert den Testorigin und weist anonyme Aufrufe des Outpost-Feeds mit HTTP 401 sowie einen fremden Origin mit HTTP 403 ab.
+
 ## Android-Sichtabnahme
 
 Auf dem isolierten Testpfad mit FaQu anmelden und HOME → Territory Control öffnen. Einstieg mit dem bisherigen Stand vergleichen. Karte öffnen und Header, Menü, Zurück, Marker, Filter, Zoom und Vollbild prüfen. Reports über Karte oder Einstieg öffnen. Rahmen, Lesbarkeit, Matrix und unteren Navigationsbereich im Hoch- und Querformat prüfen. Für Beanstandungen Screenshot und Ausrichtung festhalten.
