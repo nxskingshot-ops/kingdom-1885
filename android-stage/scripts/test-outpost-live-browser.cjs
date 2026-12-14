@@ -30,7 +30,7 @@ async function verify(browser, snapshot, viewport, isMobile) {
     if (path === '/functions/v1/phx-outpost-live-stage-v1') {
       assert.equal(token, 'Bearer fixture');
       reads++;
-      return unavailable ? route.fulfill({ status: 503, json: {} }) : route.fulfill({ json: snapshot });
+      return unavailable ? route.fulfill({ status: 503, json: {} }) : route.fulfill({ json: { ...snapshot, sync_status: 'success', last_success_at: new Date(Date.now()-60000).toISOString(), next_sync_at: new Date(Date.now()+3600000).toISOString(), server_now: new Date().toISOString() } });
     }
     return route.fulfill({ status: 404, json: {} });
   });
@@ -67,6 +67,10 @@ async function verify(browser, snapshot, viewport, isMobile) {
   await expect(page.locator('#sum-all')).toHaveText('74');
   await expect(page.locator('#outpost-live-status')).toContainText('Last successful sync');
   const report = page.locator('#report');
+  await expect(report.locator('[data-led]')).toHaveAttribute('data-state','success');
+  await expect(report.locator('[data-since]')).toHaveText(/^00:01:/);
+  await expect(report.locator('[data-until]')).toHaveText(/^(00:59|01:00):/);
+  await expect(report.locator('#outpost-live-status')).not.toContainText('MightPulse');
   await expect(report.locator('#report-quadrant option').filter({ hasText: /^E$/ })).toHaveCount(1);
   await expect(page.locator('#matrix-table thead th')).toHaveText(['Alliance', 'N', 'E', 'S', 'W', '?', 'Σ']);
   const filter = report.locator('#report-alliance');
@@ -146,6 +150,7 @@ async function verify(browser, snapshot, viewport, isMobile) {
   await expect(page.locator('#hall-open-report')).toBeVisible();
   await page.locator('#hall-open-report').click();
   await expect(page.locator('#outpost-live-status')).toContainText('Stale data');
+  await expect(report.locator('[data-led]')).toHaveAttribute('data-state','unknown');
   await expect(page.locator('#sum-all')).toHaveText('74');
   await report.locator('#report-file').setInputFiles({
     name: 'legacy.json',
