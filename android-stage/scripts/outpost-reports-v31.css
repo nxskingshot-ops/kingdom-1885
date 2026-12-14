@@ -1,0 +1,197 @@
+/* Function shells only. The Territory landing and iframe own their presentation. */
+body[data-view="report"] .territory-function-header {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 6px;
+  height: 58px;
+  padding: 5px 10px;
+  background: linear-gradient(180deg, #121922, #090e15);
+  border-bottom-color: #8d6a3e;
+  box-shadow: inset 0 1px #b58c4847;
+}
+.territory-function-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  gap: clamp(4px, 1.5vw, 14px);
+}
+#report .territory-function-header h2 {
+  margin: 0 !important;
+  color: #f1e3c5 !important;
+  font: 700 clamp(14px, 4vw, 23px)/1.1 Georgia, serif !important;
+  text-align: center;
+}
+.territory-function-helm {
+  position: relative;
+  flex: 0 0 clamp(58px, 24vw, 116px);
+  aspect-ratio: 380 / 136;
+  background: url("./territory-function-helm.webp") center / 100% 100% no-repeat;
+  mask-image: linear-gradient(90deg, transparent, black 24% 76%, transparent);
+}
+.territory-function-helm::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  filter: hue-rotate(210deg) saturate(1.25) brightness(1.35);
+  mask-image: radial-gradient(ellipse 4% 8% at 45% 61%, black 70%, transparent),
+    radial-gradient(ellipse 4% 8% at 55% 61%, black 70%, transparent);
+}
+.territory-function-header button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #a17b45;
+  border-radius: 5px;
+  background: linear-gradient(#252724, #151617);
+  color: #f1d29a;
+  box-shadow: inset 0 0 0 2px #14191f, inset 0 0 0 3px #8b693758;
+}
+body[data-view="report"] .territory-function-header [data-back] {
+  font-size: 0 !important;
+}
+.territory-function-header [data-back]::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: translateX(2px) rotate(45deg);
+}
+.territory-menu-toggle::before {
+  content: "";
+  display: inline-block;
+  width: 18px;
+  height: 2px;
+  background: currentColor;
+  box-shadow: 0 -5px currentColor, 0 5px currentColor;
+  vertical-align: middle;
+}
+body[data-view="report"] #territory-function-menu:popover-open {
+  display: grid !important;
+  gap: 6px !important;
+  position: fixed;
+  inset: 54px auto auto max(10px, calc((100% - 960px) / 2 + 10px));
+  margin: 0;
+  padding: 8px !important;
+  width: min(230px, calc(100% - 20px));
+  color: #f1e3c5;
+  background: #17191c !important;
+  border: 1px solid #b58c48;
+  border-radius: 6px;
+  box-shadow: 0 10px 24px #000b;
+}
+#territory-function-menu button {
+  min-height: 44px;
+  text-align: left;
+}
+#territory-function-menu button[aria-pressed="true"] {
+  border-color: #d3ac69;
+  background: #413025;
+  color: #fff3d4;
+}
+.territory-function-header button:focus-visible,
+#territory-function-menu button:focus-visible {
+  outline: 2px solid #80d4ff;
+  outline-offset: 2px;
+}
+
+body[data-view="report"] {
+  background: #081522;
+  overflow: hidden;
+}
+body[data-view="report"] > main {
+  height: calc(100dvh - 82px - env(safe-area-inset-bottom));
+  overflow: auto;
+  scroll-padding-block: 60px 12px;
+}
+body[data-view="report"] #report.intro {
+  padding: 0 0 12px !important;
+  border: 0 !important;
+  background: radial-gradient(ellipse at 50% 0%, #17384a, #081522 55%) !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+}
+body[data-view="report"] #report.intro::before {content:none}
+#report .territory-function-header {
+  position: sticky;
+}
+#report .report-fortress {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1260 / 239;
+  object-fit: cover;
+  border-bottom: 1px solid #bd9556;
+}
+#report .report-intelligence {
+  width: min(94%, 520px);
+  position: relative;
+  margin: -10px auto 10px;
+  padding: 8px 12px;
+  text-align: center;
+  border: 1px solid #b68b49;
+  box-shadow: inset 0 0 0 2px #0b1823, inset 0 0 0 3px #8e6e3b;
+  background: linear-gradient(#1b3544, #081621);
+  border-radius: 14px;
+}
+#report .report-intelligence h3 {
+  margin: 0;
+  text-transform: uppercase;
+  font-size: clamp(17px, 5vw, 29px);
+}
+#report > :not(.context, .report-fortress, .report-intelligence) {
+  margin-inline: clamp(10px, 3vw, 24px);
+}
+#report #phx-report-sync {margin-inline:clamp(10px, 3vw, 24px)}
+#report .report-summary > div,
+#report :is(.quadrant-audit, .matrix-section, .report-text, #report-advanced) {
+  background: linear-gradient(160deg, #173347, #091824 72%) !important;
+  border: 1px solid #a87b41 !important;
+  box-shadow: inset 0 0 0 2px #0a1620, inset 0 0 0 3px #705531, 0 3px 5px #0007 !important;
+}
+#report :is(.matrix-section, .report-text) {padding: 10px}
+#report .report-summary strong {color:#ebc687;font-family:Georgia,serif}
+#report .report-summary > div::before {
+  display: block;
+  margin: 0 auto 4px;
+  width: 25px;
+  height: 25px;
+  content: "";
+  background: var(--report-icon) center / contain no-repeat;
+}
+#report .report-summary > div:nth-child(1) {--report-icon:url("./home-v41/territory-tower-emblem.webp")}
+#report .report-summary > div:nth-child(2) {--report-icon:url("./home-v41/alliance-emblem.webp")}
+#report .report-summary > div:nth-child(3) {--report-icon:url("./home-v41/kingdom-emblem.webp")}
+#report .quadrant-audit-grid > div {
+  padding-inline: 2px;
+  border-color: #9c7844 !important;
+  background: #0c2232 !important;
+}
+#report .quadrant-audit-grid > div::before {
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: 0 auto 4px;
+  color: #e8ba70;
+  content: "✦";
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font: 16px/18px Georgia, serif;
+}
+#report .quadrant-audit-grid > div:last-child::before {color:#b4bdc4}
+#report #outpost-live-status:not([data-warning]),
+#report #map-bridge-status:not([data-warning]) {display:none}
+body[data-view="report"] #phx-r3-nav button:last-child img {
+  display:block;
+  width:22px;
+  height:22px;
+  object-fit:contain;
+  margin:0 auto 2px;
+}
+body[data-view="report"] #phx-r3-nav {
+  min-height: 60px;
+  align-items: stretch;
+}

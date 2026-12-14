@@ -16,7 +16,7 @@ async function verify(browser, snapshot, viewport, isMobile) {
   const page = await browser.newPage({ viewport, isMobile, hasTouch: isMobile, acceptDownloads: true });
   page.setDefaultTimeout(7500);
   const errors = [];
-  let reads = 0, unavailable = false;
+  let reads = 0, unavailable = false, outcome = 'success';
   page.on('pageerror', error => errors.push(error.message));
   await page.route('https://**.supabase.co/**', route => {
     const req = route.request(), path = new URL(req.url()).pathname;
@@ -30,7 +30,7 @@ async function verify(browser, snapshot, viewport, isMobile) {
     if (path === '/functions/v1/phx-outpost-live-stage-v1') {
       assert.equal(token, 'Bearer fixture');
       reads++;
-      return unavailable ? route.fulfill({ status: 503, json: {} }) : route.fulfill({ json: { ...snapshot, sync_status: 'success', last_success_at: new Date(Date.now()-60000).toISOString(), next_sync_at: new Date(Date.now()+3600000).toISOString(), server_now: new Date().toISOString() } });
+      return unavailable ? route.fulfill({ status: 503, json: {} }) : route.fulfill({ json: { ...snapshot, sync_status: outcome, last_success_at: new Date(Date.now()-60000).toISOString(), next_sync_at: new Date(Date.now()+3600000).toISOString(), server_now: new Date().toISOString() } });
     }
     return route.fulfill({ status: 404, json: {} });
   });
@@ -70,6 +70,26 @@ async function verify(browser, snapshot, viewport, isMobile) {
   await expect(report.locator('[data-led]')).toHaveAttribute('data-state','success');
   await expect(report.locator('[data-since]')).toHaveText(/^00:01:/);
   await expect(report.locator('[data-until]')).toHaveText(/^(00:59|01:00):/);
+  if (process.env.PHX_REPORTS_V31) {
+    const header = report.locator('.territory-function-header');
+    await expect(header).toBeVisible();
+    await expect(header).toHaveCSS('position', 'sticky');
+    await expect(report.locator('.report-fortress')).toBeVisible();
+    await expect(page.locator('#phx-r3-nav button[aria-current=page]')).toHaveText('Reports');
+    await expect(page.locator('#phx-r3-nav img')).toHaveAttribute('src', './home-v41/pylon-original.webp');
+    await header.getByRole('button', { name: 'Menu' }).click();
+    await expect(page.locator('#territory-function-menu')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#territory-function-menu')).toBeHidden();
+    await expect(report.locator('#outpost-live-status')).toBeHidden();
+    await page.locator('#report-back').scrollIntoViewIfNeeded();
+    const back = await page.locator('#report-back').boundingBox();
+    const nav = await page.locator('#phx-r3-nav').boundingBox();
+    assert.ok(back.y + back.height <= nav.y, 'footer leaves the last report control unobstructed');
+    assert.ok((await header.boundingBox()).y >= 0, 'header stays visible while scrolling');
+    await report.locator('xpath=..').evaluate(main => { main.scrollTop = 0; });
+    if (evidence) await page.screenshot({ path: evidence + '/reports-' + viewport.width + '.png' });
+  }
   await expect(report.locator('#outpost-live-status')).not.toContainText('MightPulse');
   await expect(report.locator('#report-quadrant option').filter({ hasText: /^E$/ })).toHaveCount(1);
   await expect(page.locator('#matrix-table thead th')).toHaveText(['Alliance', 'N', 'E', 'S', 'W', '?', 'Σ']);
@@ -152,6 +172,13 @@ async function verify(browser, snapshot, viewport, isMobile) {
   await expect(page.locator('#outpost-live-status')).toContainText('Stale data');
   await expect(report.locator('[data-led]')).toHaveAttribute('data-state','unknown');
   await expect(page.locator('#sum-all')).toHaveText('74');
+  unavailable = false;
+  outcome = 'failed';
+  await page.clock.fastForward(61_000);
+  await expect(report.locator('[data-led]')).toHaveAttribute('data-state', 'failed');
+  outcome = 'success';
+  await page.clock.fastForward(61_000);
+  await expect(report.locator('[data-led]')).toHaveAttribute('data-state', 'success');
   await report.locator('#report-file').setInputFiles({
     name: 'legacy.json',
     mimeType: 'application/json',

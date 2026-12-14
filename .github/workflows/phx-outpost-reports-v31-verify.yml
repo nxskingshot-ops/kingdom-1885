@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: phx-outpost-reports-v31-20261214
+  group: phx-outpost-live-20261214
   cancel-in-progress: false
 
 jobs:
@@ -15,6 +15,7 @@ jobs:
     env:
       PREVIEW_ORIGIN: https://phx-home-v4-english-final-20.nexus-phalanx-kvk-test.pages.dev
       PREVIEW_BRANCH: phx-home-v4-english-final-20261201
+      TERRITORY_ORIGIN: https://f72a4954.nexus-phalanx-kvk-test.pages.dev
       TRANSFER_STAGE: https://stage-transfer-live-rankings.nexus-phalanx-kvk-test.pages.dev/pylon-ix/transfer-pr42/transfer-scouting-id-stage-20261030.html
       OUTPOST_ENDPOINT: https://hcjrdofkdkasznywvcxo.supabase.co/functions/v1/phx-outpost-live-stage-v1
       NODE_PATH: /tmp/phx-outpost-tools/node_modules
@@ -38,18 +39,37 @@ jobs:
           bash android-stage/scripts/build-home-auth-preview.sh /tmp/phx-auth-v2 regular cleanup-v1 v41 v2
           python android-stage/scripts/auth-v2/prepare-preview.py /tmp/phx-v4 /tmp/phx-v41 /tmp/phx-auth-v2 \
             --dashboard-confirmed-redirect "$PREVIEW_ORIGIN/auth-v2/login/"
+          mkdir -p /tmp/phx-baseline /tmp/phx-territory-ui
+          git archive e21dc09bc482b7d4ca897c4c6d6ee497cafe3988 android-stage/scripts | tar -x -C /tmp/phx-baseline
+          git archive 2e923b4eb4c017ab93f5ad06b3adac6959246f74 android-stage/scripts/territory-ui.py android-stage/scripts/territory-ui.css | tar -x -C /tmp/phx-territory-ui
           cp -a /tmp/phx-v4/auth-v2 /tmp/phx-v4/outpost-live
-          python android-stage/scripts/integrate-outpost-live.py /tmp/phx-v4/outpost-live
-          sed -n '/^\/auth-v2/,$p' /tmp/phx-v4/_headers | sed 's#^/auth-v2#/outpost-live#' > /tmp/phx-outpost-headers
-          cat /tmp/phx-outpost-headers >> /tmp/phx-v4/_headers
+          python /tmp/phx-baseline/android-stage/scripts/integrate-outpost-live.py /tmp/phx-v4/outpost-live
+          python /tmp/phx-territory-ui/android-stage/scripts/territory-ui.py /tmp/phx-v4/outpost-live /tmp/phx-v4/territory-ui
+          curl -fsS --max-time 25 "$TERRITORY_ORIGIN/territory-ui/territory-function-helm.webp" -o /tmp/phx-v4/territory-ui/territory-function-helm.webp
+          printf '%s  %s\n' 5bd1fe63b377f60d667844974b2611f0906129c691cc960601790cfe481e0852 /tmp/phx-v4/territory-ui/territory-function-helm.webp | sha256sum -c -
+          cp -a /tmp/phx-v4/auth-v2 /tmp/phx-v4/outpost-reports-v31
+          python android-stage/scripts/integrate-outpost-live.py /tmp/phx-v4/outpost-reports-v31 /tmp/phx-v4/territory-ui
+          sed -n '/^\/auth-v2/,$p' /tmp/phx-v4/_headers > /tmp/phx-auth-headers
+          for path in outpost-live territory-ui outpost-reports-v31; do
+            sed "s#^/auth-v2#/$path#" /tmp/phx-auth-headers >> /tmp/phx-v4/_headers
+          done
+          python - <<'PYTHON'
+          from pathlib import Path
+          import re
+          root = Path('/tmp/phx-v4')
+          baseline = (root / 'outpost-live/index.html').read_text()
+          candidate = (root / 'outpost-reports-v31/index.html').read_text()
+          for pattern in (r'<iframe id="map-frame".*?</iframe>', r'<section aria-labelledby="hall-title".*?</section>'):
+              assert re.search(pattern, baseline, re.S)[0] == re.search(pattern, candidate, re.S)[0], pattern
+          PYTHON
       - name: Test live data, permissions, restore and app navigation
         run: |
           npm install --no-save --prefix /tmp/phx-outpost-tools @playwright/test@1.58.2 @electric-sql/pglite@0.3.15
           node --test staging/outpost-live-sync/live.test.cjs android-stage/scripts/test-war-room-session.cjs integration/war-room-live-profile/handler.test.mjs integration/war-room-live-profile/current-player-link-existing-accounts.test.cjs
           /tmp/phx-outpost-tools/node_modules/.bin/playwright install --with-deps chromium --only-shell
           python3 -m http.server 8768 --bind 127.0.0.1 --directory /tmp/phx-v4 &
-          curl --retry 5 --retry-connrefused -fsS -o /dev/null http://127.0.0.1:8768/auth-v2/
-          PHX_OUTPOST_APP=http://127.0.0.1:8768/outpost-live/ node android-stage/scripts/test-outpost-live-browser.cjs
+          curl --retry 5 --retry-connrefused -fsS -o /dev/null http://127.0.0.1:8768/outpost-reports-v31/
+          PHX_REPORTS_V31=1 PHX_OUTPOST_APP=http://127.0.0.1:8768/outpost-reports-v31/ node android-stage/scripts/test-outpost-live-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -62,19 +82,6 @@ jobs:
           name: phx-reports-v31-tested-preview
           path: /tmp/phx-v4
           retention-days: 7
-      - name: Assemble additional preview path without replacing the existing build
-        run: |
-          cp -a /tmp/phx-v4/outpost-live /tmp/phx-v4/outpost-reports-v31
-          rm -rf /tmp/phx-v4/outpost-live
-          cp -a /tmp/phx-v4/auth-v2 /tmp/phx-v4/outpost-live
-          mkdir -p /tmp/phx-baseline
-          git archive e21dc09bc482b7d4ca897c4c6d6ee497cafe3988 android-stage/scripts | tar -x -C /tmp/phx-baseline
-          python /tmp/phx-baseline/android-stage/scripts/integrate-outpost-live.py /tmp/phx-v4/outpost-live
-          sed -n '/^\/auth-v2/,/^\/outpost-live/{ /^\/outpost-live/d; p; }' /tmp/phx-v4/_headers | sed 's#^/auth-v2#/outpost-reports-v31#' >> /tmp/phx-v31-headers
-          cat /tmp/phx-v31-headers >> /tmp/phx-v4/_headers
-          python3 -m http.server 8769 --bind 127.0.0.1 --directory /tmp/phx-v4 &
-          curl --retry 5 --retry-connrefused -fsS -o /dev/null http://127.0.0.1:8769/outpost-reports-v31/
-          PHX_OUTPOST_APP=http://127.0.0.1:8769/outpost-reports-v31/ node android-stage/scripts/test-outpost-live-browser.cjs
       - name: Fail closed unless existing HTTPS assets match the pinned baseline
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -82,23 +89,26 @@ jobs:
         run: |
           test -n "$CF_TOKEN" && test -n "$CF_ACCOUNT"
           curl -fsS --max-time 20 -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects/nexus-phalanx-kvk-test" | jq -e --arg branch "$PREVIEW_BRANCH" '.success and (.result.production_branch | type == "string" and length > 0 and . != $branch)' > /dev/null
-          while IFS= read -r -d '' file; do
-            asset=${file#/tmp/phx-v4/}
-            curl -fsSL --max-time 40 "$PREVIEW_ORIGIN/$asset" -o /tmp/phx-existing
-            cmp /tmp/phx-existing "$file"
-          done < <(find /tmp/phx-v4 -path /tmp/phx-v4/outpost-reports-v31 -prune -o -type f ! -name _headers -print0)
+          python android-stage/scripts/verify-outpost-preview.py /tmp/phx-v4 "$PREVIEW_ORIGIN" --exclude outpost-reports-v31 --exclude territory-ui
+          python android-stage/scripts/verify-outpost-preview.py /tmp/phx-v4 "$TERRITORY_ORIGIN" --only territory-ui
       - name: Deploy additional V3.1 path to existing nonproduction test branch
+        id: deployment
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy /tmp/phx-v4 --project-name=nexus-phalanx-kvk-test --branch=phx-home-v4-english-final-20261201
-      - name: Verify old and new HTTPS assets and preview navigation
+      - name: Verify immutable deployment and alias, including login CSP
+        env:
+          DEPLOYMENT_ORIGIN: ${{ steps.deployment.outputs.deployment-url }}
         run: |
-          while IFS= read -r -d '' file; do
-            asset=${file#/tmp/phx-v4/}
-            curl -fsSL --retry 5 --retry-all-errors --max-time 40 "$PREVIEW_ORIGIN/$asset?build=$GITHUB_SHA" -o /tmp/phx-existing
-            cmp /tmp/phx-existing "$file"
-          done < <(find /tmp/phx-v4 -type f ! -name _headers -print0)
-          PHX_OUTPOST_APP="$PREVIEW_ORIGIN/outpost-reports-v31/" node android-stage/scripts/test-outpost-live-browser.cjs
+          python android-stage/scripts/verify-outpost-preview.py /tmp/phx-v4 "$DEPLOYMENT_ORIGIN"
+          python android-stage/scripts/verify-outpost-preview.py /tmp/phx-v4 "$PREVIEW_ORIGIN" --wait-for-alias
+          PHX_REPORTS_V31=1 PHX_OUTPOST_EVIDENCE=/tmp/phx-outpost-https-evidence PHX_OUTPOST_APP="$PREVIEW_ORIGIN/outpost-reports-v31/" node android-stage/scripts/test-outpost-live-browser.cjs
           printf '### [Reports V3.1 HTTPS candidate](%s/outpost-reports-v31/)\n' "$PREVIEW_ORIGIN" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phx-outpost-https-browser
+          path: /tmp/phx-outpost-https-evidence
+          if-no-files-found: ignore

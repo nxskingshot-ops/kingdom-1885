@@ -13,7 +13,7 @@ export function createModel(freeze, overlay, seed) {
     return !local || local.coord_x !== row.x || local.coord_y !== row.y || local.level !== row.level;
   })) throw new Error('invalid_baseline');
 
-  function check(payload, now, previous) {
+  function check(payload, now) {
     if (!Array.isArray(payload?.rows) || !payload.rows.every(row => {
       const local = baseline.get(row?.id);
       const bonus = expected.get(row?.id);
@@ -27,7 +27,7 @@ export function createModel(freeze, overlay, seed) {
         && Number.isFinite(row.updated_at) && row.updated_at > 0 && row.updated_at * 1000 <= now;
     })) return { ok: false, reason: 'invalid_fields' };
 
-    return validate(freeze, { ...payload, source_rows: payload.rows }, now, previous);
+    return validate(freeze, { ...payload, source_rows: payload.rows }, now);
   }
 
   function accept(raw, previous, now) {
@@ -42,11 +42,23 @@ export function createModel(freeze, overlay, seed) {
     const checkedAt = new Date(now).toISOString();
     const previousCheck = check(previous, Date.parse(previous?.checked_at));
     if (!previousCheck.ok) return { ok: false, reason: 'invalid_previous' };
-    const checked = check({ kingdom, rows, cached_at: raw.cached_at, fresh: raw.fresh }, now, previousCheck.snapshot);
+    const checked = check({ kingdom, rows, cached_at: raw.cached_at, fresh: raw.fresh }, now);
     if (!checked.ok) return checked;
     const priorTimes = new Map(previous.rows.map(row => [row.id, row.updated_at]));
     if (rows.some(row => row.updated_at < priorTimes.get(row.id))) {
       return { ok: false, reason: 'older_observation' };
+    }
+    const captured = Date.parse(checked.snapshot.captured_at);
+    const priorCapture = Date.parse(previousCheck.snapshot.captured_at);
+    if (captured < priorCapture) return { ok: false, reason: 'older_snapshot' };
+    if (captured === priorCapture) {
+      const priorRows = new Map(previous.rows.map(row => [row.id, row]));
+      const identical = rows.every(row => {
+        const prior = priorRows.get(row.id);
+        return row.owner === prior.owner && row.updated_at === prior.updated_at
+          && row.buff.pct === prior.buff.pct;
+      });
+      return { ok: false, reason: identical ? 'validated_unchanged' : 'same_timestamp_changed' };
     }
     const history = appendSnapshot({ snapshots: [previousCheck.snapshot], events: [] }, checked, checkedAt);
     if (!history.ok) return history;
@@ -60,7 +72,7 @@ export function createModel(freeze, overlay, seed) {
   function read(payload, now, attempt) {
     const checked = check(payload, Date.parse(payload?.checked_at));
     if (!checked.ok) throw new Error('invalid_stored_snapshot');
-    const syncFailed = Boolean(attempt && !['ok', 'not_newer'].includes(attempt.result)
+    const syncFailed = Boolean(attempt && !['ok', 'not_newer', 'validated_unchanged'].includes(attempt.result)
       && Date.parse(attempt.attempted_at) >= Date.parse(payload.checked_at));
     const dataTime = checked.snapshot.captured_at;
     return {

@@ -98,8 +98,8 @@ Deno.serve(async req => {
       const result = state.attempt?.result ?? null;
       return reply({
         ...modelState,
-        sync_status: result === null ? 'unknown' :
-          ['ok', 'not_newer'].includes(result) ? 'success' : 'failed',
+        sync_status: result === null || result === 'not_newer' ? 'unknown' :
+          ['ok', 'validated_unchanged'].includes(result) ? 'success' : 'failed',
         last_success_at: successAt,
         next_sync_at: new Date(next).toISOString(),
         server_now: new Date(now).toISOString()
@@ -115,7 +115,7 @@ Deno.serve(async req => {
       if (purpose === 'quota') return reply(await quota());
       if (purpose !== 'sync') return reply({ error: 'unknown_action' }, 400);
       const result = await sync();
-      return reply(result, ['ok', 'not_newer', 'superseded'].includes(result.outcome) ? 200 : 502);
+      return reply(result, ['ok', 'validated_unchanged', 'superseded'].includes(result.outcome) ? 200 : 502);
     }
     return reply({ error: 'method_not_allowed' }, 405);
   } catch {

@@ -46,7 +46,7 @@ for (const [label, change] of Object.entries({
   'incorrect Armory bonus': p => { p.outposts[0].buff.pct = 20; p.outposts[0].buff.value = 2000; },
   'malformed row': p => { p.outposts[0] = null; },
   'provider stale flag': p => { p.fresh = false; },
-  'repeated timestamp': p => { p.cached_at = seed.cached_at; },
+  'same timestamp with changed owner': p => { p.cached_at = seed.cached_at; p.outposts[0].owner = { abbr: 'Changed' }; },
   'older observation': p => { p.outposts[0].updated_at--; }
 })) {
   test('rejects ' + label, async () => {
@@ -55,6 +55,16 @@ for (const [label, change] of Object.entries({
     assert.equal((await ready).accept(payload, seed, nextTime).ok, false);
   });
 }
+
+test('only a fully validated repeat can advance sync success without a new snapshot', async () => {
+  const model = await ready;
+  const repeated = source();
+  repeated.cached_at = seed.cached_at;
+  assert.equal(model.accept(repeated, seed, nextTime).reason, 'validated_unchanged');
+  repeated.outposts[0].x++;
+  assert.equal(model.accept(repeated, seed, nextTime).reason, 'identity_or_geometry');
+  assert.equal(model.accept(source(), seed, nextTime).events.length, 0);
+});
 
 test('records owner changes, unknown ownership, bonus changes and stale status', async () => {
   const model = await ready;
@@ -95,6 +105,8 @@ test('isolated PostgreSQL restores the historical export and tests transactional
     assert.deepEqual(restored.rows[0].rows, backup.rows);
     await db.query('insert into phx_outpost_live_snapshots values ($1,1885,$2,$3)', [seed.version, seed.checked_at, seed]);
     await db.exec(fs.readFileSync(dir + 'storage-stage.sql', 'utf8'));
+    const originalRead = (await db.query("select pg_get_functiondef('public.phx_outpost_stage_read()'::regprocedure) as definition")).rows[0].definition;
+    await db.exec(fs.readFileSync(dir + 'status-v31-stage.sql', 'utf8'));
     for (const role of ['anon', 'authenticated']) {
       await db.exec('set role ' + role);
       await assert.rejects(db.query('select * from phx_outpost_live_snapshots'), /permission denied/);
@@ -117,7 +129,20 @@ test('isolated PostgreSQL restores the historical export and tests transactional
     assert.equal(await record(seed.version, 'ok', next.payload, next.events), 'superseded');
     assert.deepEqual((await read()).snapshot, next.payload);
     assert.deepEqual((await db.query("select changes from phx_outpost_stage_attempts where result = 'ok'")).rows[0].changes, next.events);
+    const success = (await read()).last_success_at;
+    assert.ok(success);
+    assert.equal(await record(next.payload.version, 'not_newer', null, []), 'not_newer');
+    assert.equal((await read()).last_success_at, success);
+    assert.equal(await record(next.payload.version, 'validated_unchanged', null, []), 'validated_unchanged');
+    const repeated = await read();
+    assert.equal(repeated.last_success_at, repeated.attempt.attempted_at);
+    assert.deepEqual(repeated.snapshot, next.payload);
+    assert.equal(await record(next.payload.version, 'upstream_http_503', null, []), 'upstream_http_503');
+    assert.equal((await read()).last_success_at, repeated.last_success_at);
     await db.exec('reset role');
+    await db.exec(originalRead);
+    assert.equal(Object.hasOwn((await read()), 'last_success_at'), false);
+    assert.deepEqual((await read()).snapshot, next.payload);
     assert.deepEqual((await db.query('select jsonb_agg(to_jsonb(t) order by id) rows from public_outposts_verified_20261002 t')).rows[0].rows, backup.rows);
   } finally { await db.close(); }
 });

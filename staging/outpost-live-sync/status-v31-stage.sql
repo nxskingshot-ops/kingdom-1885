@@ -10,7 +10,7 @@ as $$
     'attempt', (select jsonb_build_object('result', a.result, 'attempted_at', a.attempted_at)
       from public.phx_outpost_stage_attempts a order by attempt_id desc limit 1),
     'last_success_at', (select a.attempted_at
-      from public.phx_outpost_stage_attempts a where a.result in ('ok','not_newer')
+      from public.phx_outpost_stage_attempts a where a.result in ('ok','validated_unchanged')
       order by a.attempt_id desc limit 1)
   );
 $$;

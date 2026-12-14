@@ -6,6 +6,24 @@
   let status = 'Loading MightPulse data…';
   let syncClock = null;
   let syncUnavailable = false;
+  const menu = document.getElementById('territory-function-menu');
+  menu?.addEventListener('click', event => {
+    const target = event.target.closest('[data-phx-report-menu]');
+    if (!target) return;
+    menu.hidePopover();
+    document.getElementById('b-' + target.dataset.phxReportMenu).click();
+  });
+  const originalPylon = document.createElement('img');
+  originalPylon.src = './home-v41/pylon-original.webp';
+  originalPylon.alt = '';
+  function updateReportNavigation() {
+    const pylon = document.querySelector('#phx-r3-nav button:last-child');
+    if (document.body.dataset.view === 'report' && menu) pylon?.prepend(originalPylon);
+    else {
+      originalPylon.remove();
+      if (menu?.matches(':popover-open')) menu.hidePopover();
+    }
+  }
   function renderSyncClock() {
     const panel = document.getElementById('phx-report-sync');
     if (!panel) return;
@@ -26,7 +44,11 @@
   setInterval(renderSyncClock, 1000);
 
   function publish() {
-    document.getElementById('outpost-live-status').textContent = status.replaceAll('MightPulse · ', '').replaceAll('MightPulse data', 'Outpost data');
+    const warning = syncUnavailable || Boolean(previous?.stale || previous?.sync_failed);
+    const primary = document.getElementById('outpost-live-status');
+    primary.textContent = status.replaceAll('MightPulse · ', '').replaceAll('MightPulse data', 'Outpost data');
+    primary.toggleAttribute('data-warning', warning);
+    document.getElementById('map-bridge-status')?.toggleAttribute('data-warning', warning);
     for (const render of subscribers) render(previous, status);
   }
 
@@ -50,6 +72,7 @@
       if (ended) return;
       if (response === 401 || response === 403) {
         previous = null;
+        syncClock = null;
         throw new Error('unauthorized');
       }
       if (response !== 200 || data?.kingdom !== 1885 || !Array.isArray(data.rows) || data.rows.length !== 74
@@ -109,6 +132,7 @@
   });
 
   function update() {
+    updateReportNavigation();
     if (!document.hidden && ['map', 'report'].includes(document.body.dataset.view)) refresh();
   }
   const observer = new MutationObserver(update);

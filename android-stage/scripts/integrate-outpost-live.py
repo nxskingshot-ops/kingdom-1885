@@ -167,5 +167,27 @@ html = replace(html, '</head>', '''<style id="phx-report-v31">
 #report #phx-report-sync [data-state="success"]{background:#35dc6c;box-shadow:0 0 8px #35dc6c88}
 #report #phx-report-sync [data-state="failed"]{background:#ef4444;box-shadow:0 0 8px #ef444488}
 </style></head>''')
+if len(sys.argv) > 2:
+    # Reuse the published function shell and helmet from the preserved Territory UI build.
+    shell = Path(sys.argv[2])
+    original = (shell / 'index.html').read_text(encoding='utf-8')
+    report = original.split('id="report">', 1)[1]
+    header = re.match(r'<div class="context territory-function-header">.*?'
+                      r'<h2>Outpost Reports</h2></div><button[^>]+>[^<]+</button></div>',
+                      report, re.S)[0]
+    html = replace(html, '<div class="context"><button data-back="home">← Outposts &amp; Reports</button></div>'
+                   '<h2>Outpost Reports</h2>', header +
+                   '<img class="report-fortress" alt="" src="./report-fortress.webp">'
+                   '<div class="report-intelligence"><h3>Outpost Intelligence</h3></div>')
+    html = replace(html, '<main lang="en">', '''<div id="territory-function-menu" popover role="group" aria-label="Territory navigation">
+  <button type="button" data-phx-report-menu="home">Outposts &amp; Reports</button>
+  <button type="button" data-phx-report-menu="map">Outpost Map</button>
+  <button type="button" data-phx-report-menu="report" aria-current="page">Outpost Reports</button>
+</div><main lang="en">''')
+    html = replace(html, '</head>', '<link rel="stylesheet" href="./outpost-reports-v31.css"></head>')
+    shutil.copyfile(shell / 'territory-function-helm.webp', root / 'territory-function-helm.webp')
+    shutil.copyfile(Path(__file__).with_name('outpost-reports-v31.css'), root / 'outpost-reports-v31.css')
+    shutil.copyfile(Path(__file__).parents[1] / 'artwork/outpost-reports-v31/fortress.webp',
+                    root / 'report-fortress.webp')
 index.write_text(html, encoding='utf-8')
 shutil.copyfile(Path(__file__).parent / 'auth-v2/phx-outpost-live.js', root / 'phx-outpost-live.js')
