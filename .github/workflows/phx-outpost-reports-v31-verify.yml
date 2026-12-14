@@ -1,0 +1,63 @@
+name: PHALANX Reports V3.1 isolated verification
+on:
+  push:
+    branches: [work/phx-outpost-reports-v31-20261214]
+permissions:
+  contents: read
+concurrency:
+  group: phx-outpost-reports-v31-20261214
+  cancel-in-progress: false
+
+jobs:
+  verify-and-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PREVIEW_ORIGIN: https://phx-home-v4-english-final-20.nexus-phalanx-kvk-test.pages.dev
+      PREVIEW_BRANCH: phx-home-v4-english-final-20261201
+      TRANSFER_STAGE: https://stage-transfer-live-rankings.nexus-phalanx-kvk-test.pages.dev/pylon-ix/transfer-pr42/transfer-scouting-id-stage-20261030.html
+      OUTPOST_ENDPOINT: https://hcjrdofkdkasznywvcxo.supabase.co/functions/v1/phx-outpost-live-stage-v1
+      NODE_PATH: /tmp/phx-outpost-tools/node_modules
+      PHX_OUTPOST_EVIDENCE: /tmp/phx-outpost-evidence
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build preview and check protection hashes
+        run: |
+          command -v convert || (sudo apt-get update && sudo apt-get install -y imagemagick)
+          node android-stage/scripts/verify.cjs
+          sha256sum -c android-stage/artwork/{home-v4,home-v41-original,home-v41-command-center}/assets.sha256
+          sha256sum -c docs/project-control/freezes/royal-obsidian-v1.0/SHA256SUMS
+          bash android-stage/scripts/build-home-auth-preview.sh /tmp/phx-v4 regular cleanup-v1 v4
+          bash android-stage/scripts/build-home-auth-preview.sh /tmp/phx-v41 regular cleanup-v1 v41
+          bash android-stage/scripts/build-home-auth-preview.sh /tmp/phx-auth-v2 regular cleanup-v1 v41 v2
+          python android-stage/scripts/auth-v2/prepare-preview.py /tmp/phx-v4 /tmp/phx-v41 /tmp/phx-auth-v2 \
+            --dashboard-confirmed-redirect "$PREVIEW_ORIGIN/auth-v2/login/"
+          cp -a /tmp/phx-v4/auth-v2 /tmp/phx-v4/outpost-live
+          python android-stage/scripts/integrate-outpost-live.py /tmp/phx-v4/outpost-live
+          sed -n '/^\/auth-v2/,$p' /tmp/phx-v4/_headers | sed 's#^/auth-v2#/outpost-live#' > /tmp/phx-outpost-headers
+          cat /tmp/phx-outpost-headers >> /tmp/phx-v4/_headers
+      - name: Test live data, permissions, restore and app navigation
+        run: |
+          npm install --no-save --prefix /tmp/phx-outpost-tools @playwright/test@1.58.2 @electric-sql/pglite@0.3.15
+          node --test staging/outpost-live-sync/live.test.cjs android-stage/scripts/test-war-room-session.cjs integration/war-room-live-profile/handler.test.mjs integration/war-room-live-profile/current-player-link-existing-accounts.test.cjs
+          /tmp/phx-outpost-tools/node_modules/.bin/playwright install --with-deps chromium --only-shell
+          python3 -m http.server 8768 --bind 127.0.0.1 --directory /tmp/phx-v4 &
+          curl --retry 5 --retry-connrefused -fsS -o /dev/null http://127.0.0.1:8768/auth-v2/
+          PHX_OUTPOST_APP=http://127.0.0.1:8768/outpost-live/ node android-stage/scripts/test-outpost-live-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phx-outpost-live-browser
+          path: /tmp/phx-outpost-evidence
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: phx-reports-v31-tested-preview
+          path: /tmp/phx-v4
+          retention-days: 7
