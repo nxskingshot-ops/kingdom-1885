@@ -1,0 +1,80 @@
+
+/* Royal Obsidian: ONLY the two function shells. No rules inside the protected iframe. */
+body:is([data-view="map"],[data-view="report"]) {
+  --ro-gold:#e9c27d; --ro-bronze:#9d713b; --ro-dark:#11100e;
+  background:#0b0b0c;
+}
+body:is([data-view="map"],[data-view="report"]) .territory-function-header {
+  display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;
+  gap:6px;height:58px;padding:5px 10px;
+  background:linear-gradient(180deg,#30251c,#0b0a09 62%);
+  border-bottom:2px solid #b68b49;box-shadow:inset 0 1px #e6bd77;
+}
+#map .territory-function-title strong {
+  color:var(--ro-gold);font:700 clamp(14px,4vw,23px)/1.1 Georgia,serif;text-align:center;
+}
+body[data-view="map"] .territory-function-header [data-back] {font-size:0!important}
+body:is([data-view="map"],[data-view="report"]) .territory-function-header button {
+  background:linear-gradient(145deg,#493425,#100d0b 70%);border-color:#c49a55;
+  border-radius:4px;
+}
+body[data-view="map"] #territory-function-menu:popover-open {
+  display:grid!important;gap:6px!important;position:fixed;
+  inset:54px auto auto max(10px,calc((100% - 960px)/2 + 10px));
+  margin:0;padding:8px!important;width:min(230px,calc(100% - 20px));
+  background:#17120e!important;color:#f1e3c5;border:1px solid #b58c48;border-radius:6px;
+  box-shadow:0 10px 24px #000b;
+}
+body[data-view="report"] #report.intro {
+  background:radial-gradient(ellipse at 50% 0%,#302219,#0c0c0d 55%)!important;
+}
+#report .report-intelligence {
+  border-radius:4px;background:linear-gradient(180deg,#602019,#210c0a);
+  border-color:#d6a65e;box-shadow:inset 0 0 0 2px #2b150c,0 3px 8px #000b;
+}
+#report .report-fortress {max-height:132px;object-fit:cover}
+#report > p {padding-inline:clamp(10px,3vw,24px)}
+#report .report-summary > div,
+#report :is(.quadrant-audit,.matrix-section,.report-text,#report-advanced) {
+  background:linear-gradient(145deg,#302a22,#111112 70%)!important;
+  border:1px solid #b68b49!important;border-radius:5px!important;
+  box-shadow:inset 0 1px #e8ba7040,0 3px 6px #0008!important;
+}
+#report :is(.quadrant-audit,.matrix-section) h3 {
+  color:#f0d195;font-size:clamp(17px,4.6vw,25px);
+}
+#report .quadrant-audit-grid > div {
+  background:linear-gradient(145deg,#2c251c,#111112)!important;border-color:#a7804a!important;
+}
+#report #phx-report-sync {
+  padding:8px;margin-block:8px;border-radius:4px;
+  background:linear-gradient(180deg,#30251b,#0d0c0b);
+}
+#report #report-groups > *,#report :is(details,fieldset) {
+  background:linear-gradient(145deg,#2a241d,#111112)!important;
+}
+body:is([data-view="map"],[data-view="report"]) #phx-r3-nav {
+  min-height:60px;align-items:stretch;border-radius:5px;background:#100e0c;
+  border-color:#b68b49;
+}
+body:is([data-view="map"],[data-view="report"]) #phx-r3-nav button {
+  border-radius:4px;color:#f0d195;background:linear-gradient(145deg,#32271d,#100e0c);
+  font-size:clamp(11px,3.2vw,15px);
+}
+body:is([data-view="map"],[data-view="report"]) #phx-r3-nav button[aria-current="page"] {
+  background:linear-gradient(180deg,#721e16,#300c09);border-color:#e4b66a;
+  box-shadow:inset 0 1px #f4cb85,0 0 5px #bc592955;
+}
+body:is([data-view="map"],[data-view="report"]) #phx-r3-nav button:nth-child(-n+3)::before,
+body[data-view="map"] #phx-r3-nav button:last-child::before {
+  content:"";display:block;width:22px;height:22px;margin:0 auto 2px;
+  background:var(--ro-icon) center/contain no-repeat;
+}
+body:is([data-view="map"],[data-view="report"]) #phx-r3-nav button:nth-child(1) {--ro-icon:url("./home-v41/territory-tower-emblem.webp")}
+body:is([data-view="map"],[data-view="report"]) #phx-r3-nav button:nth-child(2) {--ro-icon:url("./home-v41/kingdom-emblem.webp")}
+body:is([data-view="map"],[data-view="report"]) #phx-r3-nav button:nth-child(3) {--ro-icon:url("./home-v41/alliance-emblem.webp")}
+body[data-view="map"] #phx-r3-nav button:last-child {--ro-icon:url("./home-v41/pylon-original.webp")}
+@media(max-height:500px) and (orientation:landscape) {
+  #report .report-fortress {max-height:76px}
+  body:is([data-view="map"],[data-view="report"]) #phx-r3-nav button {min-height:44px}
+}
