@@ -11,6 +11,7 @@ Entwicklungsbranch `work/phx-outpost-reports-v31-20261214` · Prüfbasis `b805d8
 - Die Pipeline bestätigte 175 bereits vorhandene Dateien vor der Veröffentlichung, 60 wiederhergestellte Territory-Dateien am ursprünglichen Origin und jeweils 296/296 Dateien am [neuen Deployment-Origin](https://d24e870d.nexus-phalanx-kvk-test.pages.dev/outpost-reports-v31/) und am Alias. Anmeldung, CSP, Navigation und Regressionen bestanden im HTTPS-Browserlauf mit Testkonto und Testdaten.
 - Für den isolierten Testbetrieb wurde die bestehende Vorschaufunktion `phx-outpost-live-stage-v1` von Version 2 auf Version 3 aktualisiert. Die Stage-Lesefunktion liefert den letzten validierten Erfolg. Aufrufrechte, JWT-Validierung im Handler, CORS und der aktive Cron `5 */2 * * *` in GMT blieben erhalten. Der öffentliche Preflight liefert 204, ein anonymer GET 401 und ein fremder Origin 403. Die sieben ausgelieferten Edge-Dateien entsprechen bytegenau den geprüften Dateien.
 - Die lesende Datenbankprüfung auf dem Testbestand bestätigte 74 Zeilen und den echten Abgleich um 14:05:04 UTC (15:05:04 MEZ) vom 14.12.2026. Nur `service_role` darf die Stage-RPC direkt aufrufen. Das Testen einer bereits protokollierten Fehlersituation erfolgte isoliert. Es wurden für diese Prüfung keine zusätzlichen Datenanbieterabfragen ausgelöst.
+- Erster planmäßiger Abgleich nach Aktivierung: Cron-Start am 14.12.2026 um 17:05:00 MEZ (16:05:00 UTC), bestätigter Erfolg um 17:05:05 MEZ. Das Stage-V3-Protokoll meldet `ok`, 74 Zeilen, keine Änderungen der Besitz-/Bonuswerte und eine entsprechend fortgeschriebene letzte Erfolgszeit. Der Abgleich lief über den bestehenden Cron.
 - Die sieben zuvor ausgelieferten Edge-Dateien stimmen mit dem Rückkehrcommit überein. Das Archiv mit diesen Dateien und beiden SQL-Definitionen samt ACL wurde auf Integrität geprüft, SHA-256 `9602fa7032e8fd048cf700248850e96f8ff6152c1c30d7e24a2af4f00f07c0f3`. Für Backend-Rückkehr zunächst den Funktion-Bundle aus `e21dc09` erneut bereitstellen, dann die Lesefunktion aus `staging/outpost-live-sync/storage-stage.sql` mit `CREATE OR REPLACE` und der dokumentierten ACL wiederherstellen. Der Wiederherstellungstest der Lesefunktion und Daten lief in isoliertem PostgreSQL.
 
 
@@ -44,12 +45,12 @@ Entwicklungsbranch `work/phx-outpost-reports-v31-20261214` · Prüfbasis `b805d8
 | Benutzerrollen | BESTANDEN für RPC-Berechtigungen | Anon und Authenticated ohne direkten RPC-Zugriff; Service-Rolle erlaubt. Persönliche App-Rollenprüfung ausstehend. |
 | Authentifizierung | BESTANDEN im Prüfkonto und bei Anonym-/Origin-Abweisung | Echtes FaQu-Konto NICHT GETESTET. |
 | Speicherung und Datenintegrität | BESTANDEN | Transaktionaler Snapshot, konkurrierender Schreibversuch und unveränderter historischer Datenbestand in isolierter Datenbank. |
-| Grüne LED | BESTANDEN mit Prüfdaten | Echt protokollierter erfolgreicher Abgleich in der Stage-Datenbank bestätigt. Darstellung mit FaQu NICHT GETESTET. |
+| Grüne LED | BESTANDEN mit Prüfdaten | Echt protokollierter Erfolg des neuen Stage-Backends um 17:05 MEZ bestätigt. Darstellung mit FaQu NICHT GETESTET. |
 | Rote LED | BESTANDEN mit Prüfdaten | Echter Fehler nach dem Rollout NICHT GETESTET. |
 | Neutrale LED | BESTANDEN mit Prüfdaten | Unbestätigter Status und unerreichbare Schnittstelle. |
-| Hochzählender Timer | BESTANDEN mit Prüfdaten | Verifizierte Edge-Zeit plus monoton verstrichene Browserzeit. Darstellung mit FaQu NICHT GETESTET. |
-| Countdown | BESTANDEN mit Prüfdaten | Planmäßiger UTC-Termin, beide Zeitumstellungen und Anzeige in HH:MM:SS. Darstellung mit FaQu NICHT GETESTET. |
-| Erfolgreicher Abgleich ohne Datenänderungen | BESTANDEN isoliert | Vollständige Validierung, Erfolgszeit aktualisiert, Snapshot identisch. |
+| Hochzählender Timer | BESTANDEN mit Prüfdaten | Aufwärtsbewegung im mobilen und Desktop-Browser geprüft, mit Edge-Zeit plus monoton verstrichener Browserzeit. Darstellung mit FaQu NICHT GETESTET. |
+| Countdown | BESTANDEN mit Prüfdaten | Abwärtsbewegung, planmäßiger UTC-Termin, beide Zeitumstellungen und HH:MM:SS geprüft. Ein abgelaufener Countdown änderte den Status nicht. Darstellung mit FaQu NICHT GETESTET. |
+| Erfolgreicher Abgleich ohne Datenänderungen | BESTANDEN live und isoliert | Planmäßiger Lauf um 17:05 MEZ ohne Besitz-/Bonusänderungen. Separater Test für denselben Quellzeitpunkt mit identischem Snapshot. |
 | Fehlgeschlagener Abgleich | BESTANDEN isoliert | Letzter Erfolg und gültiger Snapshot bleiben erhalten. |
 | Wiederherstellung der Verbindung | BESTANDEN im HTTPS-Browserlauf | Simulierter Ausfall, Fehlerstatus und anschließende erfolgreiche Antwort. |
 | Erhalt des letzten gültigen Snapshots | BESTANDEN | SQL- und HTTPS-Browserprüfung mit simuliertem Ausfall. |
