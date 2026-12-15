@@ -137,7 +137,7 @@ body[data-view="report"] #report.intro {
 body[data-view="report"] #report .report-summary > div,
 body[data-view="report"] #report .quadrant-audit-grid > div {
   border: 7px solid transparent !important;
-  border-image: var(--card-frame) 13 / 1 !important;
+  border-image: var(--card-frame) 7 13 13 / 1 !important;
   border-radius: 0 !important;
   background: #111211 padding-box !important;
   background-color: #111211 !important;
@@ -233,8 +233,8 @@ body:is([data-view="map"], [data-view="report"]) #phx-r3-nav {
 #phx-r3-nav button[data-phx-r3-target="pylon"] img,
 #phx-r3-nav button[data-phx-r3-target="pylon"]::before {
   display: block;
-  width: clamp(29px, 8vw, 43px);
-  height: clamp(29px, 8vw, 43px);
+  width: clamp(24px, calc(var(--pixel-nav) - 30px), 43px);
+  height: clamp(24px, calc(var(--pixel-nav) - 30px), 43px);
   margin: 0 auto 3px;
   object-fit: contain;
 }
@@ -247,5 +247,8 @@ body[data-view="map"] #phx-r3-nav button[data-phx-r3-target="pylon"]::before {
     --pixel-width: 485px;
     --pixel-header: 53px;
     --pixel-nav: 55px;
+  }
+  #phx-r3-nav button[data-phx-r3-target="pylon"] {
+    font-size: 13px;
   }
 }

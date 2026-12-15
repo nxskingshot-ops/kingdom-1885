@@ -93,6 +93,14 @@ async function verify(browser, snapshot, viewport, isMobile) {
       assert.ok(await report.locator('.report-fortress').evaluate(img => img.naturalWidth > 0));
       await expect(report.locator('#quadrant-audit-grid > div:visible')).toHaveCount(4);
       await expect(report.locator('#report-summary > div').first()).toHaveCSS('border-image-source', /kpi-frame\.webp/);
+      const pylon = page.getByRole('button', { name: 'Open PYLON IX', exact: true });
+      const pylonLabelFits = await pylon.evaluate(button => {
+        const label = document.createRange();
+        label.selectNode(button.lastChild);
+        return label.getBoundingClientRect().bottom <= button.getBoundingClientRect().bottom;
+      });
+      assert.ok(pylonLabelFits, 'PYLON IX label remains inside the navigation');
+
       assert.ok(await report.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
       await header.getByRole('button', { name: 'Menu' }).blur();
       await report.locator('xpath=..').evaluate(main => { main.scrollTop = 0; });

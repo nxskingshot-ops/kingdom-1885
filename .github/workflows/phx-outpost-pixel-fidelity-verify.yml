@@ -6,7 +6,7 @@ permissions:
   contents: read
 concurrency:
   group: phx-outpost-pixel-fidelity-20261215
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   verify-and-preview:
