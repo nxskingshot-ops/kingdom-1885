@@ -88,6 +88,15 @@ async function verify(browser, snapshot, viewport, isMobile) {
     assert.ok(back.y + back.height <= nav.y, 'footer leaves the last report control unobstructed');
     assert.ok((await header.boundingBox()).y >= 0, 'header stays visible while scrolling');
     await report.locator('xpath=..').evaluate(main => { main.scrollTop = 0; });
+    if (process.env.PHX_PIXEL_FIDELITY) {
+      await expect(report.locator('.report-fortress')).toHaveJSProperty('complete', true);
+      assert.ok(await report.locator('.report-fortress').evaluate(img => img.naturalWidth > 0));
+      await expect(report.locator('#quadrant-audit-grid > div:visible')).toHaveCount(4);
+      await expect(report.locator('#report-summary > div').first()).toHaveCSS('border-image-source', /kpi-frame\.webp/);
+      assert.ok(await report.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      await header.getByRole('button', { name: 'Menu' }).blur();
+      await report.locator('xpath=..').evaluate(main => { main.scrollTop = 0; });
+    }
     if (process.env.PHX_ORIGINAL_V3) {
       const artwork = report.locator('.report-fortress');
       await expect.poll(() => artwork.evaluate(img => img.decode().then(() => [
@@ -124,6 +133,18 @@ async function verify(browser, snapshot, viewport, isMobile) {
   await report.locator('#report-download').click();
   const reportText = await fs.readFile(await (await reportFile).path(), 'utf8');
   assert.match(reportText, /MYM · .* · \+\d+%/);
+  if (process.env.PHX_PIXEL_FIDELITY) {
+    await report.locator('#report-alliance').selectOption('');
+    await report.locator('#report-copy').click();
+    const messages = report.getByRole('region', {name: 'Discord messages'}).locator('textarea');
+    assert.ok(await messages.count() > 1, 'full report splits into individual Discord messages');
+    const parts = await messages.evaluateAll(nodes => nodes.map(node => node.value));
+    for (const part of parts) assert.ok(part.length <= 1900);
+    const joined = parts.map(part => part.slice(part.indexOf('\n') + 1)).join('');
+    assert.equal(joined, await report.locator('#report-output').textContent());
+    await report.locator('#report-alliance').selectOption('MYM');
+    await expect(messages).toHaveCount(0);
+  }
   const matrix = page.waitForEvent('download');
   await report.locator('#matrix-csv').click();
   const matrixText = await fs.readFile(await (await matrix).path(), 'utf8');
@@ -139,6 +160,19 @@ async function verify(browser, snapshot, viewport, isMobile) {
   await expect(map.locator('#quad option')).toHaveText(['All quadrants', 'North', 'East', 'South', 'West']);
   await expect(page.locator('#phx-r3-nav button')).toHaveText(['Fortress', 'Map', 'Reports', 'PYLON IX']);
   await expect(map.locator('#rows > button')).toHaveCount(74);
+  if (process.env.PHX_PIXEL_FIDELITY) {
+    await expect(map.locator('#zin')).toHaveCSS('background-image', /zoom-in\.webp/);
+    await expect(map.locator('.ph-header img')).toHaveJSProperty('complete', true);
+    assert.ok(await map.locator('.ph-header img').evaluate(img => img.naturalWidth > 0));
+    const frameBox = await page.locator('#map-frame').boundingBox();
+    const navBox = await page.locator('#phx-r3-nav').boundingBox();
+    assert.ok(frameBox.y + frameBox.height <= navBox.y + 1, 'map ends above navigation');
+    await page.locator('#map .pixel-header').getByRole('button', { name: 'Menu' }).click();
+    await expect(page.locator('#territory-function-menu')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.locator('#map .pixel-header button').first().blur();
+    if (evidence) await page.screenshot({path: evidence + '/map-initial-' + viewport.width + '.png'});
+  }
   if (process.env.PHX_ROYAL_V2) {
     await expect(map.locator('#phx-royal-v2-map-style')).toHaveCount(1);
     await expect(map.locator('.ph-header img')).toHaveAttribute('src', /\/royal-v2\/banner\.webp$/);
@@ -208,7 +242,7 @@ async function verify(browser, snapshot, viewport, isMobile) {
   unavailable = true;
   await page.clock.fastForward(61_000);
   await expect(map.locator('#status')).toContainText('Stale data');
-  await page.locator('#map button[data-back=home]').click();
+  await page.locator('#map button[data-back=home]').first().click();
   await expect(page.locator('#hall-open-report')).toBeVisible();
   await page.locator('#hall-open-report').click();
   await expect(page.locator('#outpost-live-status')).toContainText('Stale data');
@@ -244,7 +278,7 @@ async function verify(browser, snapshot, viewport, isMobile) {
   try {
     await verify(browser, snapshot, { width: 393, height: 852 }, true);
     await verify(browser, snapshot, { width: 1440, height: 900 }, false);
-    if (process.env.PHX_ROYAL_V2 || process.env.PHX_ORIGINAL_V3) {
+    if (process.env.PHX_ROYAL_V2 || process.env.PHX_ORIGINAL_V3 || process.env.PHX_PIXEL_FIDELITY) {
       await verify(browser, snapshot, { width: 852, height: 393 }, true);
     }
   } finally { await browser.close(); }

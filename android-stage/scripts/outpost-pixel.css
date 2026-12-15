@@ -1,0 +1,251 @@
+/* The images under outpost-pixel are lossless crops of the approved original. */
+.pixel-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+body:is([data-view="map"], [data-view="report"]) {
+  --pixel-width: 660px;
+  --pixel-header: clamp(54px, 12.7vw, 79px);
+  --pixel-nav: clamp(56px, 16.8vw, 86px);
+  --pixel-footer: calc(var(--pixel-nav) + env(safe-area-inset-bottom));
+  overflow: hidden;
+  background: #100e0b;
+}
+body:is([data-view="map"], [data-view="report"]) > main {
+  width: min(100%, var(--pixel-width));
+  height: calc(100dvh - var(--pixel-footer));
+  max-width: none;
+  padding: 0;
+  margin: 0 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding: calc(var(--pixel-header) + 10px) 0 12px;
+}
+body[data-view="map"] #map {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: #10100d;
+}
+body[data-view="map"] #map-frame {
+  display: block;
+  flex: 1 1 0%;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  border: 0;
+}
+:is(#map, #report) .pixel-header,
+body[data-view="report"] #report .pixel-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  flex: 0 0 var(--pixel-header);
+  min-height: var(--pixel-header);
+  height: var(--pixel-header);
+  margin: 0;
+  padding: 0 1.5%;
+  border: 0;
+  background: #100d0b url("./outpost-pixel/header.webp") center / 100% 100% no-repeat;
+  box-shadow: none;
+}
+:is(#map, #report) .pixel-header button,
+:is(#map, #report) .pixel-context button {
+  width: max(44px, 12%);
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0 !important;
+  background: transparent;
+  box-shadow: none;
+}
+:is(#map, #report) .pixel-header button::before { content: none; }
+:is(#map, #report) .pixel-context {
+  display: flex;
+  width: 100%;
+  margin: 0;
+  min-height: 32px;
+  aspect-ratio: 606 / 46;
+  background: var(--context-title) right 1.2% center / 35.5% 100% no-repeat,
+              url("./outpost-pixel/context-back.webp") left 1.3% center / 41% 100% no-repeat #130d09;
+}
+.pixel-context-map { --context-title: url("./outpost-pixel/context-map.webp"); }
+.pixel-context-report { --context-title: url("./outpost-pixel/context-report.webp"); }
+:is(#map, #report) .pixel-context button { width: 43%; }
+body:is([data-view="map"], [data-view="report"]) #territory-function-menu:popover-open {
+  display: grid !important;
+  gap: 6px;
+  inset: var(--pixel-header) auto auto max(8px, calc((100% - var(--pixel-width)) / 2 + 8px));
+  margin: 0;
+  padding: 8px;
+  color: #f1e3c5;
+  background: #17191c;
+  border: 1px solid #b58c48;
+}
+#territory-function-menu button { min-height: 44px; }
+body[data-view="report"] #report.intro {
+  padding: 0 0 12px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+  background: #110f0d !important;
+}
+#report.intro::before { content: none; }
+#report .report-fortress {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
+#report > :not(.pixel-header, .pixel-context, .report-fortress) { margin-inline: 3%; }
+#report #phx-report-sync {
+  margin: 0 3% 10px;
+  gap: 3px;
+  min-height: 46px;
+  padding: 5px 2px;
+  border: 8px solid transparent;
+  border-image: url("./outpost-pixel/timer-frame.webp") 14 / 1;
+  background: #10100e;
+  background-clip: padding-box;
+  box-shadow: none;
+}
+#report #phx-report-sync div {
+  padding-left: clamp(18px, 5vw, 27px);
+  background: url("./outpost-pixel/hourglass.webp") left center / auto 75% no-repeat;
+  gap: 2px;
+}
+#report #phx-report-sync strong { font-family: Georgia, serif; }
+#report #outpost-live-status:not([data-warning]),
+#report #map-bridge-status:not([data-warning]) { display: none; }
+#report .report-summary {
+  gap: 5px;
+  margin-block: 0 12px;
+}
+body[data-view="report"] #report .report-summary > div,
+body[data-view="report"] #report .quadrant-audit-grid > div {
+  border: 7px solid transparent !important;
+  border-image: var(--card-frame) 13 / 1 !important;
+  border-radius: 0 !important;
+  background: #111211 padding-box !important;
+  background-color: #111211 !important;
+  box-shadow: none !important;
+  padding: 5px 1px !important;
+}
+#report .report-summary > div { --card-frame: url("./outpost-pixel/kpi-frame.webp"); }
+#report .report-summary > div::before,
+#report .quadrant-audit-grid > div::before {
+  display: block;
+  width: 36px;
+  height: clamp(21px, 5.3vw, 30px);
+  margin: 0 auto 2px;
+  content: "";
+  background: var(--pixel-icon) center / contain no-repeat;
+}
+#report .report-summary > div:nth-child(1) { --pixel-icon: url("./outpost-pixel/kpi-outposts.webp"); }
+#report .report-summary > div:nth-child(2) { --pixel-icon: url("./outpost-pixel/kpi-alliances.webp"); }
+#report .report-summary > div:nth-child(3) { --pixel-icon: url("./outpost-pixel/kpi-quadrants.webp"); }
+#report :is(.report-summary, .quadrant-audit-grid) strong {
+  color: #f1ce7b;
+  font: 700 clamp(19px, 5.1vw, 27px)/1.1 Georgia, serif;
+}
+#report #quadrant-audit {
+  padding: 0 4px 3px;
+  margin-block: 0 14px;
+  border: 9px solid transparent !important;
+  border-image: url("./outpost-pixel/quadrant-frame.webp") 22 / 1 !important;
+  border-radius: 0 !important;
+  background: #110f0e padding-box !important;
+}
+#report .pixel-quadrant-title {
+  margin: -11px auto 4px !important;
+  width: min(100%, 305px);
+  aspect-ratio: 410 / 44;
+  background: url("./outpost-pixel/quadrant-title.webp") center / 100% 100% no-repeat;
+}
+#report .quadrant-audit-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+#report .quadrant-audit-grid > div {
+  --pixel-icon: url("./outpost-pixel/quadrant-icon.webp");
+  --card-frame: url("./outpost-pixel/quadrant-card.webp");
+}
+#report .quadrant-audit-grid > [data-quadrant="?"] {
+  grid-column: 1 / -1;
+  padding: 3px !important;
+}
+#report .quadrant-audit-grid > [data-quadrant="?"]::before { display: none; }
+#report .quadrant-audit-grid > [data-quadrant="?"][data-count="0"] { display: none; }
+#report #quadrant-audit-note { text-align: center; margin: 4px 0 0; }
+#report .audit-help { margin: 4px 0 0; }
+#report .report-fortress + #phx-report-sync { position: relative; }
+#report .pixel-discord { display: grid; gap: 8px; margin-block: 8px; }
+#report .pixel-discord textarea { width: 100%; }
+body:is([data-view="map"], [data-view="report"]) #phx-r3-nav {
+  bottom: env(safe-area-inset-bottom);
+  align-items: stretch;
+  justify-content: center;
+  gap: 0;
+  width: min(100%, var(--pixel-width));
+  max-width: none;
+  height: var(--pixel-nav);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #100d0a;
+  box-shadow: none;
+}
+#phx-r3-nav button[data-phx-r3-target] {
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  color: transparent;
+  border: 0;
+  border-radius: 0;
+  background: var(--nav-art) center / 100% 100% no-repeat #100d0a;
+}
+#phx-r3-nav [data-phx-r3-target="home"] { --nav-art: url("./outpost-pixel/nav-fortress.webp"); }
+#phx-r3-nav [data-phx-r3-target="map"] { --nav-art: url("./outpost-pixel/nav-map.webp"); }
+#phx-r3-nav [data-phx-r3-target="map"][aria-current="page"] { --nav-art: url("./outpost-pixel/nav-map-active.webp"); }
+#phx-r3-nav [data-phx-r3-target="report"] { --nav-art: url("./outpost-pixel/nav-reports.webp"); }
+#phx-r3-nav [data-phx-r3-target="report"][aria-current="page"] { --nav-art: url("./outpost-pixel/nav-reports-active.webp"); }
+#phx-r3-nav button[data-phx-r3-target="pylon"] {
+  color: #f1d9a1;
+  font: 700 clamp(13px, 3.6vw, 19px)/1.1 Georgia, serif;
+  border: 5px solid transparent;
+  border-image: url("./outpost-pixel/nav-frame.webp") 17 / 1;
+}
+#phx-r3-nav button[data-phx-r3-target="pylon"] img,
+#phx-r3-nav button[data-phx-r3-target="pylon"]::before {
+  display: block;
+  width: clamp(29px, 8vw, 43px);
+  height: clamp(29px, 8vw, 43px);
+  margin: 0 auto 3px;
+  object-fit: contain;
+}
+body[data-view="map"] #phx-r3-nav button[data-phx-r3-target="pylon"]::before {
+  content: "";
+  background: url("./home-v41/pylon-original.webp") center / contain no-repeat;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  body:is([data-view="map"], [data-view="report"]) {
+    --pixel-width: 485px;
+    --pixel-header: 53px;
+    --pixel-nav: 55px;
+  }
+}
