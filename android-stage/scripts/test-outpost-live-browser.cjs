@@ -88,6 +88,16 @@ async function verify(browser, snapshot, viewport, isMobile) {
     assert.ok(back.y + back.height <= nav.y, 'footer leaves the last report control unobstructed');
     assert.ok((await header.boundingBox()).y >= 0, 'header stays visible while scrolling');
     await report.locator('xpath=..').evaluate(main => { main.scrollTop = 0; });
+    if (process.env.PHX_ROYAL_V2) {
+      await expect(report.locator('.report-fortress')).toHaveAttribute('src','./royal-v2/banner.webp');
+      await expect.poll(() => report.locator('.report-fortress').evaluate(el => el.complete && el.naturalWidth > 0)).toBe(true);
+      await expect(report.locator('#report-summary > div').first()).toHaveCSS('background-image', /royal-v2\/stone\.webp/);
+      await expect(report.locator('#report-summary > div').first()).toHaveCSS('border-image-source', /royal-v2\/frame\.webp/);
+      await expect(report.locator('#quadrant-audit-grid > div')).toHaveCount(5);
+      await expect(report.locator('#quadrant-audit-grid > div').last()).toContainText('Unknown');
+      await expect.poll(() => page.locator('#phx-r3-nav button').nth(1).evaluate(el=>getComputedStyle(el,'::before').backgroundImage)).toContain('/royal-v2/map.webp');
+      await expect.poll(() => page.locator('#phx-r3-nav button').nth(2).evaluate(el=>getComputedStyle(el,'::before').backgroundImage)).toContain('/royal-v2/reports.webp');
+    }
     if (evidence) await page.screenshot({ path: evidence + '/reports-' + viewport.width + '.png' });
   }
   await expect(report.locator('#outpost-live-status')).not.toContainText('MightPulse');
@@ -119,6 +129,23 @@ async function verify(browser, snapshot, viewport, isMobile) {
   await expect(map.locator('#quad option')).toHaveText(['All quadrants', 'North', 'East', 'South', 'West']);
   await expect(page.locator('#phx-r3-nav button')).toHaveText(['Fortress', 'Map', 'Reports', 'PYLON IX']);
   await expect(map.locator('#rows > button')).toHaveCount(74);
+  if (process.env.PHX_ROYAL_V2) {
+    await expect(map.locator('#phx-royal-v2-map-style')).toHaveCount(1);
+    await expect(map.locator('.ph-header img')).toHaveAttribute('src', /\/royal-v2\/banner\.webp$/);
+    await expect.poll(() => map.locator('.ph-header img').evaluate(el=>el.complete && el.naturalWidth>0)).toBe(true);
+    await expect(map.locator('#q')).toHaveCSS('background-image', /royal-v2\/stone\.webp/);
+    await expect(map.locator('#q')).toHaveCSS('border-image-source', /royal-v2\/frame\.webp/);
+    const frameBox=await page.locator('#map-frame').boundingBox();
+    const navBox=await page.locator('#phx-r3-nav').boundingBox();
+    assert.ok(frameBox.y+frameBox.height<=navBox.y+1,'map iframe ends above navigation');
+    assert.match(await map.locator('.map').evaluate(el=>getComputedStyle(el).backgroundImage),/data:image/,'frozen map background retained');
+    await page.locator('#map .territory-function-header button[aria-label=Menu]').click();
+    await expect(page.locator('#territory-function-menu')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#territory-function-menu')).toBeHidden();
+    if(evidence) await page.screenshot({path:evidence+'/map-initial-'+viewport.width+'.png'});
+  }
+
   assert.equal(reads, 1, 'map and reports share the same validated request');
   const mine = snapshot.rows.filter(row => row.observed_owner === 'MyM');
   for (const tag of ['MYM', 'MyM']) {
@@ -202,5 +229,6 @@ async function verify(browser, snapshot, viewport, isMobile) {
   try {
     await verify(browser, snapshot, { width: 393, height: 852 }, true);
     await verify(browser, snapshot, { width: 1440, height: 900 }, false);
+    if (process.env.PHX_ROYAL_V2) await verify(browser, snapshot, { width: 852, height: 393 }, true);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

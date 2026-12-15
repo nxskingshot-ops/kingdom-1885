@@ -1,0 +1,19 @@
+
+/* ONLY surrounding map chrome. Never target body, .map, svg, markers, zoom, detail or legend colors. */
+.ph-header {background:#151312!important;border-bottom:1px solid #b88e51!important}
+.ph-header img {width:100%!important;height:clamp(72px,17vw,144px)!important;aspect-ratio:auto!important;object-fit:cover!important;object-position:center!important}
+.ph-context {
+  background:linear-gradient(#12121220,#08080988),url("./stone.webp")!important;
+  border:1px solid #b88e51!important;border-image:url("./frame.webp") 15 / 9px / 0 stretch!important;
+  padding:5px 8px!important;
+}
+#q,.ph-freeze-filters .ph-pill,.top button,#activeFilters .active-filter-chip {
+  background:linear-gradient(#17171733,#08080988),url("./stone.webp")!important;
+  color:#f0d7a7!important;border:1px solid #c3914e!important;
+  border-image:url("./frame.webp") 15 / 8px / 0 stretch!important;
+  border-radius:0!important;
+}
+.ph-freeze-filters .ph-pill.active,#activeFilters .active-filter-chip {
+  background:linear-gradient(#721c10aa,#210907d9),url("./stone.webp")!important;
+  border-color:#f0c77e!important;
+}
