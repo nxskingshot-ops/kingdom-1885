@@ -5,3 +5,26 @@ Optical acceptance of V1 failed based on physical Android screenshots 55110 and 
 Six real graphic crops derived from original PNG (SHA-256 a2b9daafff5378df2d8e38eb16d62a3a0a8ed13ef8b19863859f24eee12acd93, Library libfile_9be53509cc448191b52df3615d5a5558) are stored in android-stage/artwork/outpost-royal-obsidian-v2 as binary WebP plus manifest and SHA256SUMS. They are resized, icon alpha-isolated, texture mirrored, frame nine-sliced; original PNG is not replaced. Full original binary archive is now in docs/project-control/freezes/outpost-royal-obsidian-20261214/original.png; local and Git blob fddb4f39b949a6c457ab95ab71ec1bb47b6b119b match. Reused the canonical blue-eyed function header, existing report metric icons, protected PYLON IX shield, and unchanged full map. Report's five data categories including Unknown remain, with Unknown as a compact separate row. All explanatory text, controls, exports and live functions remain. Map chrome only: replace banner and apply CSS to search/filter controls in runtime DOM; original iframe srcdoc, geometry, marker colors, map background, zoom, details and exports unchanged. No backend or permission modifications. V2 layout prevents map iframe from extending beneath footer.
 
 Build from V1 copy, check asset hashes and compare pre-existing files; verify existing deployment paths before adding /outpost-royal-obsidian-v2/. Browser tests for both prior paths and candidate, 393x852, 1440x900, V2 852x393, actual graphical asset loading, unchanged map background, menu, navigation, scroll end, 74 data rows, filters, exports, timers and status simulation. Production forbidden. New test link not confirmed until GitHub run succeeds. Physical Android, visual comparison to FREEZE and real FaQu identity remain open. No intentional failed live sync.
+
+## CI and change audit
+
+Runtime candidate commit `e08ef934150bc77fb099fa4708109f37f1c17515`; original archive commit `98640bb6d87130e2d196411d45aa1ec43071fe94`. GitHub compare against V1 confirmed only V2 artwork, new V2 presentation scripts, test/verification scripts, workflow and documentation were added/modified; no existing backend, authentication, map data, V1 runtime scripts or HOME source changed. Original and all six derivatives have matching local/Git blob hashes.
+
+[CI run 49472252235](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/49472252235) — observed status: in_progress, conclusion not available.
+- Set up job: success
+- Run actions/checkout@v4: success
+- Run actions/setup-node@v4: success
+- Build preview and check protection hashes: success
+- Test live data, permissions, restore and app navigation: success
+- Run actions/upload-artifact@v4: success
+- Run actions/upload-artifact@v4: success
+- Run actions/upload-artifact@v4: success
+- Run actions/upload-artifact@v4: success
+- Fail closed unless existing HTTPS assets match the pinned baseline: in_progress
+- Deploy additional Royal Obsidian V2 path to existing nonproduction test branch: pending
+- Verify immutable deployment and alias, including login CSP: pending
+- Run actions/upload-artifact@v4: pending
+- Post Run actions/setup-node@v4: pending
+- Post Run actions/checkout@v4: pending
+
+Physical Android and visual approval remain NOT TESTED. Do not mark complete solely on build success.
