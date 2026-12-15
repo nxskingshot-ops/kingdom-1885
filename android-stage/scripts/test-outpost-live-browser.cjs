@@ -138,6 +138,11 @@ async function verify(browser, snapshot, viewport, isMobile) {
     const frameBox=await page.locator('#map-frame').boundingBox();
     const navBox=await page.locator('#phx-r3-nav').boundingBox();
     assert.ok(frameBox.y+frameBox.height<=navBox.y+1,'map iframe ends above navigation');
+    assert.ok(navBox.y-(frameBox.y+frameBox.height)<=20,'map iframe uses available height without duplicate footer padding');
+    const labels=await map.locator('.ph-freeze-filters .ph-pill-label').evaluateAll(elements=>elements.map(el=>({text:el.textContent,width:el.clientWidth,scroll:el.scrollWidth})));
+    assert.equal(labels.length,4);
+    for (const label of labels) assert.ok(label.scroll<=label.width+1,'filter label fits: '+label.text);
+    if(viewport.height<=500) assert.ok((await map.locator('.ph-header img').boundingBox()).height<=64,'landscape banner is compact');
     assert.match(await map.locator('.map').evaluate(el=>getComputedStyle(el).backgroundImage),/data:image/,'frozen map background retained');
     await page.locator('#map .territory-function-header button[aria-label=Menu]').click();
     await expect(page.locator('#territory-function-menu')).toBeVisible();

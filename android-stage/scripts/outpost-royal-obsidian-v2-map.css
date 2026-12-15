@@ -17,3 +17,11 @@
   background:linear-gradient(#721c10aa,#210907d9),url("./stone.webp")!important;
   border-color:#f0c77e!important;
 }
+
+/* Keep the four frozen filters and their complete English labels visible. */
+.ph-freeze-filters .ph-pill {padding:0 10px 0 3px!important}
+.ph-freeze-filters .ph-pill-label {font-size:clamp(8.5px,2.4vw,12px)!important;letter-spacing:-.15px!important;text-overflow:clip!important}
+.ph-freeze-filters .ph-pill::after {right:3px!important;font-size:12px!important}
+@media (max-height:500px) and (orientation:landscape) {
+  .ph-header img {height:60px!important}
+}

@@ -28,3 +28,7 @@ Runtime candidate commit `e08ef934150bc77fb099fa4708109f37f1c17515`; original ar
 - Post Run actions/checkout@v4: pending
 
 Physical Android and visual approval remain NOT TESTED. Do not mark complete solely on build success.
+
+## First completed HTTPS verification and visual follow-up
+
+Run 49472252235 completed SUCCESS including existing asset preflight, deployment, immutable origin and alias verification, login CSP and browser tests. V2 HTTPS: https://phx-home-v4-english-final-20.nexus-phalanx-kvk-test.pages.dev/outpost-royal-obsidian-v2/. Real Chromium screenshots from artifact 16846568750 (393×852, 852×393, 1440×900) reviewed. Data shown in those images is a test fixture, not current live state. Reports use the approved crop, stone, actual frame, correct icons. The 393px map screenshot revealed a truncated Quadrant label; landscape banner consumed 144px and original 90px module padding was counted twice. Targeted correction: keep all four filters and reduce label inset/font slightly; compact landscape banner to 60px; remove duplicate map wrapper padding; harmonize outer shell background. Map canvas and srcdoc remain byte-identical. Added regression assertions for filter label fit, available iframe height, and compact landscape banner. Local Playwright attempt was blocked by the container's Chromium administrator policy (ERR_BLOCKED_BY_ADMINISTRATOR), not an app result; the new CI run must verify the changes. No production changes.
