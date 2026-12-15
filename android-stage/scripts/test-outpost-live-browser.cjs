@@ -88,6 +88,16 @@ async function verify(browser, snapshot, viewport, isMobile) {
     assert.ok(back.y + back.height <= nav.y, 'footer leaves the last report control unobstructed');
     assert.ok((await header.boundingBox()).y >= 0, 'header stays visible while scrolling');
     await report.locator('xpath=..').evaluate(main => { main.scrollTop = 0; });
+    if (process.env.PHX_ORIGINAL_V3) {
+      const artwork = report.locator('.report-fortress');
+      await expect.poll(() => artwork.evaluate(img => img.decode().then(() => [
+        img.naturalWidth, img.naturalHeight
+      ]))).toEqual([610, 210]);
+      await expect(artwork).toHaveAttribute('alt', 'Outpost Intelligence');
+      await expect(report.locator('.report-intelligence')).toHaveCount(0);
+      assert.ok(await report.evaluate(el => el.scrollWidth <= el.clientWidth + 1),
+        'report has no horizontal page overflow');
+    }
     if (process.env.PHX_ROYAL_V2) {
       await expect(report.locator('.report-fortress')).toHaveAttribute('src','./royal-v2/banner.webp');
       await expect.poll(() => report.locator('.report-fortress').evaluate(el => el.complete && el.naturalWidth > 0)).toBe(true);
@@ -234,6 +244,8 @@ async function verify(browser, snapshot, viewport, isMobile) {
   try {
     await verify(browser, snapshot, { width: 393, height: 852 }, true);
     await verify(browser, snapshot, { width: 1440, height: 900 }, false);
-    if (process.env.PHX_ROYAL_V2) await verify(browser, snapshot, { width: 852, height: 393 }, true);
+    if (process.env.PHX_ROYAL_V2 || process.env.PHX_ORIGINAL_V3) {
+      await verify(browser, snapshot, { width: 852, height: 393 }, true);
+    }
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -1,0 +1,90 @@
+body[data-view="report"] {
+  background: #0c0b09;
+  overflow: hidden;
+}
+body[data-view="report"] > main {
+  height: calc(100dvh - 82px - env(safe-area-inset-bottom));
+  overflow: auto;
+  scroll-padding-block: 60px 12px;
+}
+body[data-view="report"] #report.intro {
+  padding: 0 0 12px !important;
+  border: 0 !important;
+  background: linear-gradient(#14191fbd, #14191fbd), url("./home-v4/stone.webp") repeat !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+}
+body[data-view="report"] #report.intro::before {content:none}
+#report .territory-function-header {
+  position: sticky;
+}
+#report .report-fortress {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 610 / 210;
+  border-bottom: 1px solid #bd9556;
+}
+#report > :not(.context, .report-fortress) {
+  margin-inline: clamp(10px, 3vw, 24px);
+}
+#report #phx-report-sync {
+  margin-inline: clamp(10px, 3vw, 24px);
+  background: #171614;
+  box-shadow: inset 0 0 0 2px #141311;
+}
+#report .report-summary > div,
+#report :is(.quadrant-audit, .matrix-section, .report-text, #report-advanced) {
+  background: #171614 !important;
+  border: 1px solid #a87b41 !important;
+  box-shadow: inset 0 0 0 2px #141311, inset 0 0 0 3px #705531, 0 3px 5px #0007 !important;
+}
+#report :is(.matrix-section, .report-text) {padding: 10px}
+#report .report-summary strong {color:#ebc687;font-family:Georgia,serif}
+#report .report-summary > div::before {
+  display: block;
+  margin: 0 auto 4px;
+  width: 25px;
+  height: 25px;
+  content: "";
+  background: var(--report-icon) center / contain no-repeat;
+}
+#report .report-summary > div:nth-child(1) {--report-icon:url("./home-v41/territory-tower-emblem.webp")}
+#report .report-summary > div:nth-child(2) {--report-icon:url("./home-v41/alliance-emblem.webp")}
+#report .report-summary > div:nth-child(3) {--report-icon:url("./home-v41/kingdom-emblem.webp")}
+#report .quadrant-audit-grid > div {
+  padding-inline: 2px;
+  border-color: #9c7844 !important;
+  background: #1c1b19 !important;
+}
+#report .quadrant-audit-grid > div::before {
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: 0 auto 4px;
+  color: #e8ba70;
+  content: "✦";
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font: 16px/18px Georgia, serif;
+}
+#report .quadrant-audit-grid > div:last-child::before {color:#b4bdc4}
+#report #outpost-live-status:not([data-warning]),
+#report #map-bridge-status:not([data-warning]) {display:none}
+body[data-view="report"] #phx-r3-nav button:last-child img {
+  display:block;
+  width:22px;
+  height:22px;
+  object-fit:contain;
+  margin:0 auto 2px;
+}
+body[data-view="report"] #phx-r3-nav {
+  min-height: 60px;
+  align-items: stretch;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #report .report-fortress {
+    width: min(100%, 340px);
+    margin-inline: auto;
+  }
+}
