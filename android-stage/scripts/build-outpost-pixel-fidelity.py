@@ -163,7 +163,7 @@ def polish_clock(target):
                       '    for (const render of subscribers) render(previous, status);\n    renderSyncClock();')
     js = js.replace("timeZone: 'Europe/Berlin'", "timeZone: 'UTC'").replace(' (Berlin)', ' (UTC)')
     js = replace_once(js, '    for (const render of subscribers) render(previous, status);',
-                      '    for (const render of subscribers) render(previous, status);\\n    document.dispatchEvent(new Event(\"phx:export-data-changed\"));\\n    document.getElementById(\"map-frame\")?.contentDocument?.dispatchEvent(new Event(\"phx:export-data-changed\"));')
+                      '    for (const render of subscribers) render(previous, status);\n    document.dispatchEvent(new Event(\"phx:export-data-changed\"));\n    document.getElementById(\"map-frame\")?.contentDocument?.dispatchEvent(new Event(\"phx:export-data-changed\"));')
     path.write_text(js)
 
 
