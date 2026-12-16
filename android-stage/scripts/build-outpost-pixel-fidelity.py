@@ -116,6 +116,15 @@ body[data-view="report"] #report #phx-report-sync div{padding-left:clamp(14px,4v
 body[data-view="report"] #report #phx-report-sync strong[data-last],
 body[data-view="report"] #report #phx-report-sync strong[data-next]{font-size:clamp(19px,5vw,28px)}
 """
+EXPORT_CSS = """
+.phx-export-menu {margin:6px 0;padding:5px;border:1px solid #b28a47;background:#17140f;color:#e8c98c;border-radius:4px}
+.phx-export-menu summary {cursor:pointer;text-align:center;padding:10px;font:700 16px Georgia,serif;color:#e8c98c}
+.phx-export-menu button {display:block;width:100%;margin:4px 0;min-height:44px;background:#282016!important;color:#e8c98c!important;border:1px solid #967140!important}
+.phx-export-menu p:empty {display:none}
+#phx-export-messages {display:grid;gap:6px;margin-block:8px}
+#phx-export-messages textarea {box-sizing:border-box;max-width:100%;color:#e8c98c;background:#17140f}
+#export-json[hidden],#export-csv[hidden],#report-copy[hidden],#report-download[hidden],#matrix-csv[hidden] {display:none!important}
+"""
 def polish_clock(target):
     # Modify only the copied preview runtime, not the shared auth/live source.
     path = target / 'phx-outpost-live.js'
@@ -175,7 +184,7 @@ def map_markup(match):
                                   ('♜  Type', 'Type'), ('▥ Level', 'Level')):
         updated = replace_once(updated, f'class="ph-pill-label">{original_label}<',
                                f'class="ph-pill-label">{label}<')
-    css = (SCRIPTS / 'outpost-pixel-map.css').read_text() + SYNC_CSS + '\n.ph-context{display:none!important}\n#status:not([data-warning]){display:none}\n'
+    css = (SCRIPTS / 'outpost-pixel-map.css').read_text() + EXPORT_CSS + SYNC_CSS + '\n.ph-context{display:none!important}\n#status:not([data-warning]){display:none}\n'
     updated, count = re.subn(r'(<header class="ph-header">.*?</header>)', lambda m: m[0] + SYNC_PANEL, updated, count=1, flags=re.S)
     assert count == 1
     updated = replace_once(updated, '</style><header class="ph-header">',
@@ -194,7 +203,7 @@ def build(source, target):
         shutil.copyfile(SCRIPTS / name, target / name)
 
     with (target / 'outpost-pixel.css').open('a') as style:
-        style.write(SYNC_CSS + BRAND_CSS)
+        style.write(SYNC_CSS + BRAND_CSS + EXPORT_CSS)
     # BUG-007: scope navigation changes to the two Outpost functions.
     # Retain underlying navigation handlers and all other module views.
     with (target / 'outpost-pixel.css').open('a') as style:
@@ -265,7 +274,10 @@ body:is([data-view="map"],[data-view="report"]) .pixel-header [data-back] {
     assert 'pixel-context pixel-context-' not in html
     hall = r'<section aria-labelledby="hall-title".*?</section>'
     assert re.search(hall, original, re.S)[0] == re.search(hall, html, re.S)[0]
-    html = replace_once(html, '</body>', '<script>window.addEventListener("DOMContentLoaded", () => window.PhxInstallExport(document, "report"));</script></body>')
+    # Expose only the already filtered report rows, not independent map filters.
+    html = replace_once(html, "output.textContent=lines.join(", 
+                        "window.phxFilteredReportRows = () => filtered.map(row => ({...row}));output.textContent=lines.join(")
+    html = replace_once(html, '</body>', '<script>window.addEventListener("DOMContentLoaded", () => window.PhxInstallExport(document, "report", () => window.phxFilteredReportRows?.() || []));</script></body>')
     index.write_text(html)
     for file in source.rglob('*'):
         if file.is_file() and file not in (source / 'index.html', source / 'phx-outpost-live.js'):
