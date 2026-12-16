@@ -7,6 +7,7 @@ const overlay = require('../../staging/outpost-live-sync/map-overlay-20261214.js
 
 const app = process.env.PHX_OUTPOST_APP || 'http://127.0.0.1:8768/auth-v2/';
 const evidence = process.env.PHX_OUTPOST_EVIDENCE;
+const backOnly = process.env.PHX_BACK_ONLY === '1';
 const profile = {
   playerId: '123456789', freshness: 'fresh',
   player: { name: 'Outpost Fixture', kingdom: 1885, alliance: 'MyM', power: '12345678' }
@@ -77,15 +78,21 @@ async function verify(browser, snapshot, viewport, isMobile) {
     await expect(report.locator('.report-fortress')).toBeVisible();
     await expect(page.locator('#phx-r3-nav button[aria-current=page]')).toHaveText('Reports');
     await expect(page.locator('#phx-r3-nav img')).toHaveAttribute('src', './home-v41/pylon-original.webp');
-    await header.getByRole('button', { name: 'Menu' }).click();
-    await expect(page.locator('#territory-function-menu')).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(page.locator('#territory-function-menu')).toBeHidden();
+    if (backOnly) {
+      await expect(header.getByRole('button', { name: 'Menu', includeHidden: true })).toBeHidden();
+      await expect(page.locator('#phx-r3-nav')).toBeHidden();
+      await expect(header.locator('[data-back=home]')).toBeVisible();
+    } else {
+      await header.getByRole('button', { name: 'Menu' }).click();
+      await expect(page.locator('#territory-function-menu')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#territory-function-menu')).toBeHidden();
+    }
     await expect(report.locator('#outpost-live-status')).toBeHidden();
     await page.locator('#report-back').scrollIntoViewIfNeeded();
     const back = await page.locator('#report-back').boundingBox();
     const nav = await page.locator('#phx-r3-nav').boundingBox();
-    assert.ok(back.y + back.height <= nav.y, 'footer leaves the last report control unobstructed');
+    assert.ok(back.y + back.height <= (backOnly ? viewport.height : nav.y), 'last report control unobstructed');
     assert.ok((await header.boundingBox()).y >= 0, 'header stays visible while scrolling');
     await report.locator('xpath=..').evaluate(main => { main.scrollTop = 0; });
     if (process.env.PHX_PIXEL_FIDELITY) {
@@ -97,16 +104,16 @@ async function verify(browser, snapshot, viewport, isMobile) {
       await expect(report.locator('.pixel-brand')).toHaveText('PHALANX');
       await expect(report.locator('[data-last]')).toContainText('(Berlin)');
       await expect(report.locator('[data-next]')).toContainText('(Berlin)');
-      const pylon = page.getByRole('button', { name: 'Open PYLON IX', exact: true });
+      const pylon = page.getByRole('button', { name: 'Open PYLON IX', exact: true, includeHidden: backOnly });
       const pylonLabelFits = await pylon.evaluate(button => {
         const label = document.createRange();
         label.selectNode(button.lastChild);
         return label.getBoundingClientRect().bottom <= button.getBoundingClientRect().bottom;
       });
-      assert.ok(pylonLabelFits, 'PYLON IX label remains inside the navigation');
+      if (!backOnly) assert.ok(pylonLabelFits, 'PYLON IX label remains inside the navigation');
 
       assert.ok(await report.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
-      await header.getByRole('button', { name: 'Menu' }).blur();
+      if (!backOnly) await header.getByRole('button', { name: 'Menu' }).blur();
       await report.locator('xpath=..').evaluate(main => { main.scrollTop = 0; });
     }
     if (process.env.PHX_ORIGINAL_V3) {
@@ -162,7 +169,8 @@ async function verify(browser, snapshot, viewport, isMobile) {
   const matrixText = await fs.readFile(await (await matrix).path(), 'utf8');
   assert.match(matrixText.trimStart(), /^"Alliance";"North";"East";"South";"West";"Unknown";"Total"/);
   assert.match(matrixText, /MYM/);
-  await page.locator('#report-back').click();
+  if (backOnly) await report.locator('.pixel-header [data-back=home]').click();
+  else await page.locator('#report-back').click();
   await expect(page.locator('#open-map')).toBeVisible();
 
   await page.locator('#open-map').click();
@@ -185,11 +193,18 @@ async function verify(browser, snapshot, viewport, isMobile) {
     assert.ok(await map.locator('.ph-header img').evaluate(img => img.naturalWidth > 0));
     const frameBox = await page.locator('#map-frame').boundingBox();
     const navBox = await page.locator('#phx-r3-nav').boundingBox();
-    assert.ok(frameBox.y + frameBox.height <= navBox.y + 1, 'map ends above navigation');
-    await page.locator('#map .pixel-header').getByRole('button', { name: 'Menu' }).click();
-    await expect(page.locator('#territory-function-menu')).toBeVisible();
-    await page.keyboard.press('Escape');
-    await page.locator('#map .pixel-header button').first().blur();
+    if (backOnly) {
+      await expect(page.locator('#phx-r3-nav')).toBeHidden();
+      await expect(page.locator('#map .territory-menu-toggle')).toBeHidden();
+      await expect(page.locator('#map .pixel-header [data-back=home]')).toBeVisible();
+      assert.ok(frameBox.y + frameBox.height <= viewport.height + 1, 'map within viewport');
+    } else {
+      assert.ok(frameBox.y + frameBox.height <= navBox.y + 1, 'map ends above navigation');
+      await page.locator('#map .pixel-header').getByRole('button', { name: 'Menu' }).click();
+      await expect(page.locator('#territory-function-menu')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await page.locator('#map .pixel-header button').first().blur();
+    }
     if (evidence) await page.screenshot({path: evidence + '/map-initial-' + viewport.width + '.png'});
   }
   if (process.env.PHX_ROYAL_V2) {
