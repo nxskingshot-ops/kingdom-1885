@@ -23,7 +23,7 @@ async function verify(browser, snapshot, viewport, isMobile) {
   const page = await browser.newPage({ viewport, isMobile, hasTouch: isMobile, acceptDownloads: true });
   page.setDefaultTimeout(7500);
   const errors = [];
-  let reads = 0, unavailable = false, outcome = 'success';
+  let reads = 0, unavailable = false, outcome = 'success', servedClock;
   page.on('pageerror', error => errors.push(error.message));
   await page.route('https://**.supabase.co/**', route => {
     const req = route.request(), path = new URL(req.url()).pathname;
@@ -37,7 +37,10 @@ async function verify(browser, snapshot, viewport, isMobile) {
     if (path === '/functions/v1/phx-outpost-live-stage-v1') {
       assert.equal(token, 'Bearer fixture');
       reads++;
-      return unavailable ? route.fulfill({ status: 503, json: {} }) : route.fulfill({ json: { ...snapshot, sync_status: outcome, last_success_at: new Date(Date.now()-60000).toISOString(), next_sync_at: new Date(Date.now()+3600000).toISOString(), server_now: new Date().toISOString() } });
+      if (unavailable) return route.fulfill({ status: 503, json: {} });
+      const now = Date.now();
+      servedClock = {last_success_at: new Date(now-60000).toISOString(), next_sync_at: new Date(now+3600000).toISOString(), server_now: new Date(now).toISOString()};
+      return route.fulfill({ json: { ...snapshot, sync_status: outcome, ...servedClock } });
     }
     return route.fulfill({ status: 404, json: {} });
   });
@@ -111,11 +114,12 @@ async function verify(browser, snapshot, viewport, isMobile) {
       if (finalPolish) {
         const utc = new Intl.DateTimeFormat('en-GB', {hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'});
         const date = new Intl.DateTimeFormat('en-GB', {day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
-        const now = await page.evaluate(() => Date.now());
-        await expect(report.locator('[data-last]')).toHaveText(utc.format(new Date(now-60000)));
-        await expect(report.locator('[data-next]')).toHaveText(utc.format(new Date(now+3600000)));
-        await expect(report.locator('[data-last-date]')).toHaveText(date.format(new Date(now-60000))+' · UTC');
-        await expect(report.locator('[data-next-date]')).toHaveText(date.format(new Date(now+3600000))+' · UTC');
+        assert.ok(servedClock, 'backend clock fixture was served');
+        const {last_success_at, next_sync_at} = servedClock;
+        await expect(report.locator('[data-last]')).toHaveText(utc.format(new Date(last_success_at)));
+        await expect(report.locator('[data-next]')).toHaveText(utc.format(new Date(next_sync_at)));
+        await expect(report.locator('[data-last-date]')).toHaveText(date.format(new Date(last_success_at))+' · UTC');
+        await expect(report.locator('[data-next-date]')).toHaveText(date.format(new Date(next_sync_at))+' · UTC');
       } else {
         await expect(report.locator('[data-last]')).toContainText('(Berlin)');
         await expect(report.locator('[data-next]')).toContainText('(Berlin)');
