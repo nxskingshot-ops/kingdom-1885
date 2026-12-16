@@ -93,6 +93,10 @@ async function verify(browser, snapshot, viewport, isMobile) {
       assert.ok(await report.locator('.report-fortress').evaluate(img => img.naturalWidth > 0));
       await expect(report.locator('#quadrant-audit-grid > div:visible')).toHaveCount(4);
       await expect(report.locator('#report-summary > div').first()).toHaveCSS('border-image-source', /kpi-frame\.webp/);
+      await expect(report.locator('.pixel-context')).toHaveCount(0);
+      await expect(report.locator('.pixel-brand')).toHaveText('PHALANX');
+      await expect(report.locator('[data-last]')).toContainText('(Berlin)');
+      await expect(report.locator('[data-next]')).toContainText('(Berlin)');
       const pylon = page.getByRole('button', { name: 'Open PYLON IX', exact: true });
       const pylonLabelFits = await pylon.evaluate(button => {
         const label = document.createRange();
@@ -169,6 +173,13 @@ async function verify(browser, snapshot, viewport, isMobile) {
   await expect(page.locator('#phx-r3-nav button')).toHaveText(['Fortress', 'Map', 'Reports', 'PYLON IX']);
   await expect(map.locator('#rows > button')).toHaveCount(74);
   if (process.env.PHX_PIXEL_FIDELITY) {
+    await expect(page.locator('#map .pixel-context')).toHaveCount(0);
+    await expect(page.locator('#map .pixel-brand')).toHaveText('PHALANX');
+    await expect(map.locator('#phx-map-sync')).toBeVisible();
+    await expect(map.locator('#phx-map-sync [data-led]')).toHaveAttribute('data-state','success');
+    await expect(map.locator('#phx-map-sync [data-last]')).toHaveText(await report.locator('[data-last]').textContent());
+    await expect(map.locator('#phx-map-sync [data-next]')).toHaveText(await report.locator('[data-next]').textContent());
+    await expect(map.locator('#status')).toBeHidden();
     await expect(map.locator('#zin')).toHaveCSS('background-image', /zoom-in\.webp/);
     await expect(map.locator('.ph-header img')).toHaveJSProperty('complete', true);
     assert.ok(await map.locator('.ph-header img').evaluate(img => img.naturalWidth > 0));
@@ -250,6 +261,10 @@ async function verify(browser, snapshot, viewport, isMobile) {
   unavailable = true;
   await page.clock.fastForward(61_000);
   await expect(map.locator('#status')).toContainText('Stale data');
+  if (process.env.PHX_PIXEL_FIDELITY) {
+    await expect(map.locator('#status')).toBeVisible();
+    await expect(map.locator('#phx-map-sync [data-led]')).toHaveAttribute('data-state','unknown');
+  }
   await page.locator('#map button[data-back=home]').first().click();
   await expect(page.locator('#hall-open-report')).toBeVisible();
   await page.locator('#hall-open-report').click();
