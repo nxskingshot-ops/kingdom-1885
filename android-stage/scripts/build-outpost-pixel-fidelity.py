@@ -87,9 +87,9 @@ HEADER = (
 # Approved visual changes, scoped to this preview. Frozen artwork stays unchanged.
 SYNC_PANEL = (
     '<div class="pixel-sync" id="phx-map-sync" aria-label="Update status">'
-    '<div><span>Last Sync</span><strong data-last>--:--</strong><small data-last-date>UTC</small></div>'
+    '<div><span>Last Sync</span><strong data-last>--:-- UTC</strong><small data-last-date>--</small></div>'
     '<span data-led data-state="unknown" role="img" aria-label="Sync status unknown"></span>'
-    '<div><span>Next Sync</span><strong data-next>--:--</strong><small data-next-date>UTC</small></div></div>'
+    '<div><span>Next Sync</span><strong data-next>--:-- UTC</strong><small data-next-date>--</small></div></div>'
 )
 SYNC_CSS = """
 .pixel-sync {display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);align-items:center;
@@ -116,6 +116,21 @@ body[data-view="report"] #report #phx-report-sync div{padding-left:clamp(14px,4v
 body[data-view="report"] #report #phx-report-sync strong[data-last],
 body[data-view="report"] #report #phx-report-sync strong[data-next]{font-size:clamp(19px,5vw,28px)}
 """
+# V3: symmetric outer artwork, equal text columns, unchanged clock semantics.
+SYNC_CSS += """
+.pixel-sync div:first-child {padding-inline:clamp(14px,4vw,25px) 0}
+.pixel-sync div:last-child {padding-inline:0 clamp(14px,4vw,25px);background-position:right center}
+.pixel-sync div {background-size:auto 55%}
+.pixel-sync strong[data-last],.pixel-sync strong[data-next]{font-size:clamp(14px,4.2vw,26px);white-space:nowrap;overflow-wrap:normal}
+.pixel-sync small{font-size:clamp(9px,2.4vw,12px)}
+"""
+BRAND_CSS += """
+body[data-view="report"] #report #phx-report-sync div:first-child{padding-inline:clamp(14px,4vw,25px) 0}
+body[data-view="report"] #report #phx-report-sync div:last-child{padding-inline:0 clamp(14px,4vw,25px);background-position:right center}
+body[data-view="report"] #report #phx-report-sync div{background-size:auto 55%}
+body[data-view="report"] #report #phx-report-sync strong[data-last],
+body[data-view="report"] #report #phx-report-sync strong[data-next]{font-size:clamp(14px,4.2vw,26px)}
+"""
 EXPORT_CSS = """
 .phx-export-menu {margin:6px 0;padding:5px;border:1px solid #b28a47;background:#17140f;color:#e8c98c;border-radius:4px}
 .phx-export-menu summary {cursor:pointer;text-align:center;padding:10px;font:700 16px Georgia,serif;color:#e8c98c}
@@ -124,6 +139,16 @@ EXPORT_CSS = """
 #phx-export-messages {display:grid;gap:6px;margin-block:8px}
 #phx-export-messages textarea {box-sizing:border-box;max-width:100%;color:#e8c98c;background:#17140f}
 #export-json[hidden],#export-csv[hidden],#report-copy[hidden],#report-download[hidden],#matrix-csv[hidden] {display:none!important}
+"""
+EXPORT_CSS += """
+.phx-export-menu summary{list-style:none;padding:6px 12px;font-size:14px;min-height:32px;box-sizing:border-box}
+.phx-export-menu summary::-webkit-details-marker{display:none}
+.phx-export-menu:not([open]){width:max-content;max-width:100%}
+.phx-export-menu[open]{width:min(100%,320px);box-sizing:border-box}
+#phx-export-messages .phx-message-card{display:grid;gap:4px;padding:8px;border:1px solid #967140;background:#17140f;border-radius:4px}
+#phx-export-messages textarea{width:100%;border:1px solid #80653f;border-radius:4px;padding:6px}
+#phx-export-messages button,#reset{background:#282016!important;color:#e8c98c!important;border:1px solid #967140!important}
+:where(button,select,input,summary,textarea):focus-visible{outline:2px solid #d5ab62!important;outline-offset:-3px!important}
 """
 def polish_clock(target):
     # Modify only the copied preview runtime, not the shared auth/live source.
@@ -139,9 +164,9 @@ def polish_clock(target):
     const gameDate = new Intl.DateTimeFormat('en-GB', {day:'2-digit', month:'2-digit', year:'numeric', timeZone:'UTC'});
     function showTime(display, key, value) {
       const field = display.querySelector('[data-' + key + ']');
-      field.textContent = Number.isFinite(value) ? gameTime.format(new Date(value)) : '--:--';
+      field.textContent = Number.isFinite(value) ? gameTime.format(new Date(value)) + ' UTC' : '--:-- UTC';
       const detail = display.querySelector('[data-' + key + '-date]');
-      if (detail) detail.textContent = Number.isFinite(value) ? gameDate.format(new Date(value)) + ' · UTC' : 'UTC';
+      if (detail) detail.textContent = Number.isFinite(value) ? gameDate.format(new Date(value)) : '--';
     }
     const mapDoc = document.getElementById('map-frame')?.contentDocument;
     const mapPanel = mapDoc?.getElementById('phx-map-sync');
@@ -268,8 +293,8 @@ body:is([data-view="map"],[data-view="report"]) .pixel-header [data-back] {
                         '<div aria-live="polite" class="quadrant-audit-grid" id="quadrant-audit-grid"></div>'
                         '<p id="quadrant-audit-note">No map data loaded yet.</p>')
     html = replace_once(html, '<div id="phx-report-sync" aria-label="Update status">', '<div id="phx-report-sync" class="pixel-sync" aria-label="Update status">')
-    html = replace_once(html, '<span>Since last update</span><strong data-since>--:--:--</strong>', '<span>Last Sync</span><strong data-last>--:--</strong><small data-last-date>UTC</small><strong data-since hidden>--:--:--</strong>')
-    html = replace_once(html, '<span>Until next update</span><strong data-until>--:--:--</strong>', '<span>Next Sync</span><strong data-next>--:--</strong><small data-next-date>UTC</small><strong data-until hidden>--:--:--</strong>')
+    html = replace_once(html, '<span>Since last update</span><strong data-since>--:--:--</strong>', '<span>Last Sync</span><strong data-last>--:-- UTC</strong><small data-last-date>--</small><strong data-since hidden>--:--:--</strong>')
+    html = replace_once(html, '<span>Until next update</span><strong data-until>--:--:--</strong>', '<span>Next Sync</span><strong data-next>--:-- UTC</strong><small data-next-date>--</small><strong data-until hidden>--:--:--</strong>')
     assert 'NEXUS PHALANX · Outpost Intelligence' not in HEADER
     assert 'pixel-context pixel-context-' not in html
     hall = r'<section aria-labelledby="hall-title".*?</section>'
