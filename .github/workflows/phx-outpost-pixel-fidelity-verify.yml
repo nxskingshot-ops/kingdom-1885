@@ -1,11 +1,11 @@
 name: PHALANX Outpost Pixel Fidelity verification
 on:
   push:
-    branches: [work/phx-outpost-pixel-fidelity-final-20261215]
+    branches: [work/phx-outpost-pixel-fidelity-final-20261215, work/phx-outpost-visual-polish-20261216]
 permissions:
   contents: read
 concurrency:
-  group: phx-outpost-pixel-fidelity-20261215
+  group: phx-outpost-pixel-fidelity-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -93,6 +93,7 @@ jobs:
           retention-days: 7
 
       - name: Fail closed unless existing HTTPS assets match the pinned baseline
+        if: github.ref == 'refs/heads/work/phx-outpost-pixel-fidelity-final-20261215'
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -101,6 +102,7 @@ jobs:
           curl -fsS --max-time 20 -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects/nexus-phalanx-kvk-test" | jq -e --arg branch "$PREVIEW_BRANCH" '.success and (.result.production_branch | type == "string" and length > 0 and . != $branch)' > /dev/null
           python android-stage/scripts/verify-outpost-preview.py /tmp/phx-v4 "$PREVIEW_ORIGIN" --exclude outpost-pixel-fidelity
       - name: Deploy additional Pixel Fidelity path to existing nonproduction test branch
+        if: github.ref == 'refs/heads/work/phx-outpost-pixel-fidelity-final-20261215'
         id: deployment
         uses: cloudflare/wrangler-action@v3
         with:
@@ -108,6 +110,7 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy /tmp/phx-v4 --project-name=nexus-phalanx-kvk-test --branch=phx-home-v4-english-final-20261201
       - name: Verify immutable deployment and alias, including login CSP
+        if: github.ref == 'refs/heads/work/phx-outpost-pixel-fidelity-final-20261215'
         env:
           DEPLOYMENT_ORIGIN: ${{ steps.deployment.outputs.deployment-url }}
         run: |
