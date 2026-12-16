@@ -79,7 +79,7 @@ async function verify(browser, snapshot, viewport, isMobile) {
     await expect(page.locator('#phx-r3-nav button[aria-current=page]')).toHaveText('Reports');
     await expect(page.locator('#phx-r3-nav img')).toHaveAttribute('src', './home-v41/pylon-original.webp');
     if (backOnly) {
-      await expect(header.getByRole('button', { name: 'Menu', includeHidden: true })).toBeHidden();
+      await expect(header.locator('.territory-menu-toggle')).toBeHidden();
       await expect(page.locator('#phx-r3-nav')).toBeHidden();
       await expect(header.locator('[data-back=home]')).toBeVisible();
     } else {
@@ -104,13 +104,15 @@ async function verify(browser, snapshot, viewport, isMobile) {
       await expect(report.locator('.pixel-brand')).toHaveText('PHALANX');
       await expect(report.locator('[data-last]')).toContainText('(Berlin)');
       await expect(report.locator('[data-next]')).toContainText('(Berlin)');
-      const pylon = page.getByRole('button', { name: 'Open PYLON IX', exact: true, includeHidden: backOnly });
-      const pylonLabelFits = await pylon.evaluate(button => {
-        const label = document.createRange();
-        label.selectNode(button.lastChild);
-        return label.getBoundingClientRect().bottom <= button.getBoundingClientRect().bottom;
-      });
-      if (!backOnly) assert.ok(pylonLabelFits, 'PYLON IX label remains inside the navigation');
+      if (!backOnly) {
+        const pylon = page.getByRole('button', { name: 'Open PYLON IX', exact: true });
+        const pylonLabelFits = await pylon.evaluate(button => {
+          const label = document.createRange();
+          label.selectNode(button.lastChild);
+          return label.getBoundingClientRect().bottom <= button.getBoundingClientRect().bottom;
+        });
+        assert.ok(pylonLabelFits, 'PYLON IX label remains inside the navigation');
+      }
 
       assert.ok(await report.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
       if (!backOnly) await header.getByRole('button', { name: 'Menu' }).blur();
