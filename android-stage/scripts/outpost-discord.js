@@ -122,4 +122,52 @@ function phxExportMessages(doc, anchor, messages, label) {
   panel.querySelector('button')?.focus();
 }
 
+function PhxInstallExport(doc, mode, getRows) {
+  const ids = mode === 'map' ? ['export-json','export-csv'] : ['report-copy','report-download','matrix-csv'];
+  const controls = ids.map(id => doc.getElementById(id));
+  if (controls.some(control => !control)) throw new Error('Existing export controls unavailable');
+  const menu = doc.createElement('details');
+  menu.className = 'phx-export-menu';
+  const summary = doc.createElement('summary');
+  summary.textContent = 'EXPORT ▾';
+  menu.append(summary);
+  const text = () => mode === 'map'
+    ? ['PHALANX | OUTPOST INTEL', 'Kingdom #1885 · ' + getRows().length + ' selected outposts',
+      ...getRows().map(r => [r.observed_owner || r.alliance, r.structure_type || r.name, 'L' + r.level,
+        r.coord_x + ',' + r.coord_y, r.bonus].filter(Boolean).join(' · '))].join('\n')
+    : doc.getElementById('report-output').textContent;
+  const add = (label, action) => {
+    const button = doc.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.addEventListener('click', () => {
+      try { action(); menu.open = false; }
+      catch (error) { notice.textContent = error.message; }
+    });
+    menu.append(button);
+  };
+  const notice = doc.createElement('p');
+  notice.setAttribute('role','status');
+  add('Discord', () => mode === 'report' ? controls[0].click() :
+    phxExportMessages(doc, menu, splitDiscordReport(text()), 'Discord'));
+  add('Kingshot In-Game', () => phxExportMessages(doc, menu, splitGameReport(text()), 'Kingshot'));
+  add('Plain Text', () => phxExportMessages(doc, menu, [text()], 'Plain Text'));
+  add('CSV / Excel', () => controls[mode === 'map' ? 1 : 2].click());
+  if (mode === 'map') add('JSON', () => controls[0].click());
+  else {
+    add('Report file', () => controls[1].click());
+    add('JSON', () => {
+      const map = doc.getElementById('map-frame')?.contentDocument;
+      const button = map?.getElementById('export-json');
+      // Report filters are independent of map filters: never export unrelated rows.
+      throw new Error('JSON is available in Outpost Map; report exports use the current report filters.');
+    });
+  }
+  menu.append(notice);
+  controls[0].before(menu);
+  for (const control of controls) control.hidden = true;
+}
+
+if (typeof window !== 'undefined') window.PhxInstallExport = PhxInstallExport;
+
 if (typeof module !== 'undefined') module.exports = { splitDiscordReport, splitGameReport };
