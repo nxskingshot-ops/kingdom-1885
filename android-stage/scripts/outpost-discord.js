@@ -112,11 +112,21 @@ function phxExportMessages(doc, anchor, messages, label) {
       try {
         await doc.defaultView.navigator.clipboard.writeText(message);
         copy.textContent = 'Copied ' + (i+1) + '/' + messages.length;
+        feedback.textContent = 'Copied to clipboard.';
       } catch {
         field.focus(); field.select();
+        feedback.textContent = 'Clipboard unavailable. Select and copy the message manually.';
       }
     });
-    panel.append(field, copy);
+    const card = doc.createElement('div');
+    card.className = 'phx-message-card';
+    const heading = doc.createElement('strong');
+    heading.textContent = 'Message ' + (i+1) + ' / ' + messages.length;
+    const feedback = doc.createElement('span');
+    feedback.setAttribute('role','status');
+    copy.addEventListener('click', () => { feedback.textContent = ''; });
+    card.append(heading, field, copy, feedback);
+    panel.append(card);
   });
   anchor.after(panel);
   panel.querySelector('button')?.focus();
