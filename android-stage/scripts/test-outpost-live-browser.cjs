@@ -8,6 +8,12 @@ const overlay = require('../../staging/outpost-live-sync/map-overlay-20261214.js
 const app = process.env.PHX_OUTPOST_APP || 'http://127.0.0.1:8768/auth-v2/';
 const evidence = process.env.PHX_OUTPOST_EVIDENCE;
 const backOnly = process.env.PHX_BACK_ONLY === '1';
+const finalPolish = process.env.PHX_FINAL_POLISH === '1';
+async function exportControl(scope, legacy, label) {
+  if (!finalPolish) return scope.locator(legacy);
+  await scope.locator('.phx-export-menu summary').click();
+  return scope.locator('.phx-export-menu').getByRole('button', {name: label, exact: true});
+}
 const profile = {
   playerId: '123456789', freshness: 'fresh',
   player: { name: 'Outpost Fixture', kingdom: 1885, alliance: 'MyM', power: '12345678' }
@@ -102,8 +108,18 @@ async function verify(browser, snapshot, viewport, isMobile) {
       await expect(report.locator('#report-summary > div').first()).toHaveCSS('border-image-source', /kpi-frame\.webp/);
       await expect(report.locator('.pixel-context')).toHaveCount(0);
       await expect(report.locator('.pixel-brand')).toHaveText('PHALANX');
-      await expect(report.locator('[data-last]')).toContainText('(Berlin)');
-      await expect(report.locator('[data-next]')).toContainText('(Berlin)');
+      if (finalPolish) {
+        const utc = new Intl.DateTimeFormat('en-GB', {hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'});
+        const date = new Intl.DateTimeFormat('en-GB', {day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
+        const now = await page.evaluate(() => Date.now());
+        await expect(report.locator('[data-last]')).toHaveText(utc.format(new Date(now-60000)));
+        await expect(report.locator('[data-next]')).toHaveText(utc.format(new Date(now+3600000)));
+        await expect(report.locator('[data-last-date]')).toHaveText(date.format(new Date(now-60000))+' · UTC');
+        await expect(report.locator('[data-next-date]')).toHaveText(date.format(new Date(now+3600000))+' · UTC');
+      } else {
+        await expect(report.locator('[data-last]')).toContainText('(Berlin)');
+        await expect(report.locator('[data-next]')).toContainText('(Berlin)');
+      }
       if (!backOnly) {
         const pylon = page.getByRole('button', { name: 'Open PYLON IX', exact: true });
         const pylonLabelFits = await pylon.evaluate(button => {
@@ -151,12 +167,12 @@ async function verify(browser, snapshot, viewport, isMobile) {
   const armory = report.locator('#report-groups details').first();
   await armory.getByText('Current bonuses', { exact: true }).click();
   const reportFile = page.waitForEvent('download');
-  await report.locator('#report-download').click();
+  await (await exportControl(report, '#report-download', 'Report file')).click();
   const reportText = await fs.readFile(await (await reportFile).path(), 'utf8');
   assert.match(reportText, /MYM · .* · \+\d+%/);
   if (process.env.PHX_PIXEL_FIDELITY) {
     await report.locator('#report-alliance').selectOption('');
-    await report.locator('#report-copy').click();
+    await (await exportControl(report, '#report-copy', 'Discord')).click();
     const messages = report.getByRole('region', {name: 'Discord messages'}).locator('textarea');
     assert.ok(await messages.count() > 1, 'full report splits into individual Discord messages');
     const parts = await messages.evaluateAll(nodes => nodes.map(node => node.value));
@@ -165,9 +181,23 @@ async function verify(browser, snapshot, viewport, isMobile) {
     assert.equal(joined, await report.locator('#report-output').textContent());
     await report.locator('#report-alliance').selectOption('MYM');
     await expect(messages).toHaveCount(0);
+    if (finalPolish) {
+      await (await exportControl(report, '#report-copy', 'Kingshot In-Game')).click();
+      const game = report.getByRole('region', {name:'Kingshot messages'}).locator('textarea');
+      const chunks = await game.evaluateAll(nodes => nodes.map(n => n.value));
+      assert.ok(chunks.length > 0);
+      assert.ok(chunks.every(part => part.length <= 520));
+      await filter.selectOption('MyM');
+      await expect(game).toHaveCount(0);
+      await filter.selectOption('MYM');
+      const json = page.waitForEvent('download');
+      await (await exportControl(report, '#report-copy', 'JSON')).click();
+      const rows = JSON.parse(await fs.readFile(await (await json).path(),'utf8'));
+      assert.ok(rows.length > 0 && rows.every(row => row.alliance === 'MYM'));
+    }
   }
   const matrix = page.waitForEvent('download');
-  await report.locator('#matrix-csv').click();
+  await (await exportControl(report, '#matrix-csv', 'CSV / Excel')).click();
   const matrixText = await fs.readFile(await (await matrix).path(), 'utf8');
   assert.match(matrixText.trimStart(), /^"Alliance";"North";"East";"South";"West";"Unknown";"Total"/);
   assert.match(matrixText, /MYM/);
@@ -249,7 +279,7 @@ async function verify(browser, snapshot, viewport, isMobile) {
   await expect(map.locator('#detail')).toContainText('Official assignment: Unknown');
   await map.getByRole('button', { name: 'Close outpost details' }).click();
   for (const format of ['json', 'csv']) {
-    const exportButton = map.locator('#export-' + format);
+    const exportButton = await exportControl(map, '#export-' + format, format === 'json' ? 'JSON' : 'CSV / Excel');
     await exportButton.evaluate(button => button.scrollIntoView({ block: 'center' }));
     const [download] = await Promise.all([page.waitForEvent('download'), exportButton.click()]);
     const text = await fs.readFile(await download.path(), 'utf8');
