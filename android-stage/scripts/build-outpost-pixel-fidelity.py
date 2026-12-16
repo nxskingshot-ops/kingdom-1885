@@ -182,6 +182,8 @@ def map_markup(match):
                            '</style><style>' + css + '</style><header class="ph-header">')
     # Preserve the frozen map's scripts, including inline map data and behavior.
     assert re.findall(r'<script\b.*?</script>', original, re.S) == re.findall(r'<script\b.*?</script>', updated, re.S)
+    # Add an export adapter after the protected original scripts, without modifying them.
+    updated += '<script src="./outpost-discord.js"></script><script>window.PhxInstallExport(document, "map", () => exportRows());</script>'
     return match[1] + escape(updated, quote=True) + match[3]
 
 
@@ -263,6 +265,7 @@ body:is([data-view="map"],[data-view="report"]) .pixel-header [data-back] {
     assert 'pixel-context pixel-context-' not in html
     hall = r'<section aria-labelledby="hall-title".*?</section>'
     assert re.search(hall, original, re.S)[0] == re.search(hall, html, re.S)[0]
+    html = replace_once(html, '</body>', '<script>window.addEventListener("DOMContentLoaded", () => window.PhxInstallExport(document, "report"));</script></body>')
     index.write_text(html)
     for file in source.rglob('*'):
         if file.is_file() and file not in (source / 'index.html', source / 'phx-outpost-live.js'):
