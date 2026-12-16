@@ -92,33 +92,48 @@ jobs:
           path: /tmp/phx-v4
           retention-days: 7
 
-      - name: Verify isolated Cloudflare branch is not production
+      - name: Preserve previous Pixel Fidelity and add separate visual polish path
+        if: github.ref == 'refs/heads/work/phx-outpost-visual-polish-20261216'
+        run: |
+          mv /tmp/phx-v4/outpost-pixel-fidelity /tmp/phx-v4/outpost-visual-polish
+          mkdir -p /tmp/phx-pinned
+          git archive 9b6fedc6a397c51e306be2ad938c9c80859a983b android-stage/scripts/build-outpost-pixel-fidelity.py android-stage/scripts/outpost-pixel.css android-stage/scripts/outpost-pixel-map.css android-stage/scripts/outpost-discord.js docs/project-control/freezes/outpost-royal-obsidian-20261214/original.png | tar -x -C /tmp/phx-pinned
+          python /tmp/phx-pinned/android-stage/scripts/build-outpost-pixel-fidelity.py /tmp/phx-v4/outpost-reports-v31 /tmp/phx-v4/outpost-pixel-fidelity
+          sed "s#^/auth-v2#/outpost-visual-polish#" /tmp/phx-auth-headers >> /tmp/phx-v4/_headers
+      - name: Verify allowed origin and existing nonproduction assets before deployment
         if: github.ref == 'refs/heads/work/phx-outpost-visual-polish-20261216'
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           test -n "$CF_TOKEN" && test -n "$CF_ACCOUNT"
-          curl -fsS --max-time 20 -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects/nexus-phalanx-kvk-test" | jq -e '.success and (.result.production_branch | type == "string" and length > 0 and . != "phx-outpost-visual-polish-20261216")' > /dev/null
-          python android-stage/scripts/verify-outpost-preview.py /tmp/phx-v4 "$PREVIEW_ORIGIN" --exclude outpost-pixel-fidelity
-      - name: Deploy isolated visual polish preview
+          curl -fsS --max-time 20 -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects/nexus-phalanx-kvk-test" | jq -e --arg branch "$PREVIEW_BRANCH" '.success and (.result.production_branch | type == "string" and length > 0 and . != $branch)' > /dev/null
+          python android-stage/scripts/verify-outpost-preview.py /tmp/phx-v4 "$PREVIEW_ORIGIN" --exclude outpost-visual-polish
+          for endpoint in "$OUTPOST_ENDPOINT" "${OUTPOST_ENDPOINT%/*}/phx-war-room-own-profile"; do
+            headers=$(mktemp)
+            code=$(curl -sS --max-time 20 -X OPTIONS -H "Origin: $PREVIEW_ORIGIN" -H 'Access-Control-Request-Method: GET' -H 'Access-Control-Request-Headers: apikey,authorization' -D "$headers" -o /dev/null -w '%{http_code}' "$endpoint")
+            test "$code" = 204
+            tr -d '\r' < "$headers" | grep -iFx "access-control-allow-origin: $PREVIEW_ORIGIN"
+            rm "$headers"
+          done
+      - name: Deploy additional visual polish path to allowed nonproduction origin
         if: github.ref == 'refs/heads/work/phx-outpost-visual-polish-20261216'
         id: polish_deployment
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy /tmp/phx-v4 --project-name=nexus-phalanx-kvk-test --branch=phx-outpost-visual-polish-20261216
-      - name: Verify isolated HTTPS deployment
+          command: pages deploy /tmp/phx-v4 --project-name=nexus-phalanx-kvk-test --branch=phx-home-v4-english-final-20261201
+      - name: Verify allowed-origin HTTPS deployment and preserved assets
         if: github.ref == 'refs/heads/work/phx-outpost-visual-polish-20261216'
         env:
           DEPLOYMENT_ORIGIN: ${{ steps.polish_deployment.outputs.deployment-url }}
         run: |
           test -n "$DEPLOYMENT_ORIGIN"
           python android-stage/scripts/verify-outpost-preview.py /tmp/phx-v4 "$DEPLOYMENT_ORIGIN"
-          PHX_REPORTS_V31=1 PHX_PIXEL_FIDELITY=1 PHX_OUTPOST_EVIDENCE=/tmp/phx-outpost-https-evidence PHX_OUTPOST_APP="$DEPLOYMENT_ORIGIN/outpost-pixel-fidelity/" node android-stage/scripts/test-outpost-live-browser.cjs
-          python android-stage/scripts/verify-outpost-preview.py /tmp/phx-v4 "$PREVIEW_ORIGIN" --exclude outpost-pixel-fidelity
-          printf '### [Visual Polish HTTPS candidate](%s/outpost-pixel-fidelity/)\n' "$DEPLOYMENT_ORIGIN" >> "$GITHUB_STEP_SUMMARY"
+          python android-stage/scripts/verify-outpost-preview.py /tmp/phx-v4 "$PREVIEW_ORIGIN" --wait-for-alias
+          PHX_REPORTS_V31=1 PHX_PIXEL_FIDELITY=1 PHX_OUTPOST_EVIDENCE=/tmp/phx-outpost-https-evidence PHX_OUTPOST_APP="$PREVIEW_ORIGIN/outpost-visual-polish/" node android-stage/scripts/test-outpost-live-browser.cjs
+          printf '### [Visual Polish HTTPS candidate](%s/outpost-visual-polish/)\n' "$PREVIEW_ORIGIN" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Fail closed unless existing HTTPS assets match the pinned baseline
         if: github.ref == 'refs/heads/work/phx-outpost-pixel-fidelity-final-20261215'
