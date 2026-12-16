@@ -35,7 +35,7 @@ def verify(asset):
     preview_paths = ('outpost-reports-v31', 'territory-ui', 'outpost-royal-obsidian',
                      'outpost-royal-obsidian-v2', 'outpost-original-design-v3', 'outpost-pixel-fidelity',
                      'outpost-visual-polish', 'outpost-navigation', 'outpost-final-polish',
-                     'outpost-final-polish-v3', 'outpost-final-polish-v31')
+                     'outpost-final-polish-v3', 'outpost-final-polish-v31', 'outpost-final-polish-v32')
     propagating = relative.split('/', 1)[0] in preview_paths
     delays = (0, 3, 5, 8, 13, 21, 30) if args.wait_for_alias and propagating else (0,)
     for delay in delays:
