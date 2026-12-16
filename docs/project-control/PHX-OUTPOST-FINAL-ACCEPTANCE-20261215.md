@@ -19,3 +19,7 @@ Owner-reported Android acceptance for Original Design V3, runtime `8417b710eed64
 Real sync failure remains not tested per previous evidence; official assignments remain unverified. No production authorization. Preserve all passed functions and existing FREEZEs. Obtain concrete visual evidence before visual changes; test exports and navigation on isolated candidate. Repeat affected regressions, document backup/restore and obtain final owner release approval.
 
 No runtime, database or production changes in this documentation step.
+
+## Folgeversion
+
+[Final Polish V3, technischer Kandidat mit Fehlerregister, Prüfprotokoll und Android-Übergabe](PHX-OUTPOST-FINAL-POLISH-V3-20261216.md)

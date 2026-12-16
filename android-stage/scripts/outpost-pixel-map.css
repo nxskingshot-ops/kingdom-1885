@@ -1,10 +1,7 @@
 /* Map controls keep their original events and accessible names. */
 body { background: #100f0d !important; }
-.ph-header { border: 0; box-shadow: none; }
+.ph-header { border: 0; background: #100e0b; box-shadow: none; }
 .ph-header img { aspect-ratio: 604 / 163; object-fit: contain; }
-.ph-context-title { display: none; }
-.ph-context { justify-content: center; padding: 2px 0 !important; }
-.ph-context-badge { margin-left: 4px; }
 #status { text-align: center; }
 #q {
   border: 6px solid transparent !important;

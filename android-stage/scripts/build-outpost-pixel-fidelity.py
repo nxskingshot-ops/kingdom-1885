@@ -13,7 +13,9 @@ REFERENCE_SHA256 = 'a2b9daafff5378df2d8e38eb16d62a3a0a8ed13ef8b19863859f24eee12a
 
 # Source pixel bounds (left, top, right, bottom) in the verified 1536 × 1024 PNG.
 ARTWORK = {
-    'header': (103, 39, 709, 116),
+    # Independent crops exclude the baked menu and both baked text lines.
+    'header-helm': (177, 39, 357, 116),
+    'header-back': (634, 39, 709, 116),
     'map-banner': (104, 162, 708, 325),
     'reports-banner': (827, 162, 1431, 371),
     'context-back': (113, 120, 361, 162),
@@ -69,22 +71,20 @@ def artwork(target):
             '+repage', '-strip', '-define', 'webp:lossless=true', str(path),
         ], check=True)
         checksums.append(f'{sha256(path.read_bytes()).hexdigest()}  {path.name}')
+    if sha256(REFERENCE.read_bytes()).hexdigest() != REFERENCE_SHA256:
+        raise ValueError('Frozen Outpost original changed during artwork extraction')
     (target / 'SHA256SUMS').write_text('\n'.join(checksums) + '\n')
 
 
 HEADER = (
     '<div class="territory-function-header pixel-header">'
-    '<button class="territory-menu-toggle" type="button" aria-label="Menu" '
-    'popovertarget="territory-function-menu"></button>'
-    '<h2 class="pixel-sr-only">PHALANX · Outpost Intelligence</h2>'
-    '<span class="pixel-brand" aria-hidden="true">PHALANX</span>'
-    '<button type="button" data-back="home" aria-label="Return to Outposts and Reports"></button>'
+    '<img class="pixel-helm" src="./outpost-pixel/header-helm.webp" alt="">'
+    '<h2 class="pixel-brand">PHALANX <span>OUTPOST INTELLIGENCE</span></h2>'
+    '<button type="button" data-back="home" aria-label="Return to Outposts and Reports">'
+    '<img src="./outpost-pixel/header-back.webp" alt=""></button>'
     '</div>'
 )
 
-
-
-# Approved visual changes, scoped to this preview. Frozen artwork stays unchanged.
 SYNC_PANEL = (
     '<div class="pixel-sync" id="phx-map-sync" aria-label="Update status">'
     '<div><span>Last Sync</span><strong data-last>--:-- UTC</strong><small data-last-date>--</small></div>'
@@ -96,70 +96,57 @@ SYNC_CSS = """
 gap:3px;margin:0 3% 6px;padding:5px 2px;min-height:46px;border:8px solid transparent;
 border-image:url("./outpost-pixel/timer-frame.webp") 14 / 1;background:#10100e padding-box;
 color:#e8c98c;text-align:center;box-shadow:none}
-.pixel-sync div{min-width:0;display:grid;gap:2px;padding-left:clamp(14px,4vw,25px);background:url("./outpost-pixel/hourglass.webp") left center / auto 55% no-repeat}
+.pixel-sync div{position:relative;min-width:0;display:grid;gap:2px;align-content:center;
+padding-inline:clamp(20px,5.5vw,36px);background:none}
+.pixel-sync div::before{content:"";position:absolute;inset-block:0;left:2px;
+width:clamp(16px,5vw,28px);background:url("./outpost-pixel/hourglass.webp") center / contain no-repeat}
+.pixel-sync div:last-child::before{left:auto;right:2px;transform:scaleX(-1)}
 .pixel-sync small{font-size:clamp(9px,2.4vw,12px);line-height:1.15}
-.pixel-sync strong[data-last],.pixel-sync strong[data-next]{font-size:clamp(19px,5vw,28px)}
-.pixel-sync div span{font-size:clamp(10px,2.8vw,13px);line-height:1.2}
-.pixel-sync strong{font:700 clamp(10px,2.9vw,16px)/1.2 Georgia,serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.pixel-sync [data-led]{width:14px;height:14px;box-sizing:content-box;border:3px solid #997441;border-radius:50%;background:#343a40;justify-self:center}
+.pixel-sync strong{font:700 clamp(13px,4vw,26px)/1.2 Georgia,serif;
+font-variant-numeric:tabular-nums;white-space:nowrap}
+.pixel-sync div span{font-size:clamp(10px,2.8vw,13px);line-height:1.2;text-transform:uppercase}
+.pixel-sync [data-led]{width:14px;height:14px;box-sizing:content-box;border:3px solid #997441;
+border-radius:50%;background:#343a40;justify-self:center}
 .pixel-sync [data-state="success"]{background:#35dc6c;box-shadow:0 0 8px #35dc6c88}
 .pixel-sync [data-state="failed"]{background:#ef4444;box-shadow:0 0 8px #ef444488}
-"""
-BRAND_CSS = """
-:is(#map,#report) .pixel-header .pixel-brand {
- position:absolute;left:41%;right:13%;top:9%;height:43%;display:grid;place-items:center;
- background:transparent;
- color:#f1ce7b;font:700 clamp(19px,5.1vw,32px)/1 Georgia,serif;letter-spacing:.025em;
- text-shadow:0 1px 2px #000;pointer-events:none;white-space:nowrap
+@media (orientation:landscape) and (max-height:500px){
+  .pixel-sync,#report #phx-report-sync{padding-block:3px}
+  .pixel-sync strong,#report #phx-report-sync strong{font-size:20px}
+  .pixel-sync small{font-size:10px}
 }
-body[data-view="report"] #report #phx-report-sync div{padding-left:clamp(14px,4vw,25px);background:url("./outpost-pixel/hourglass.webp") left center / auto 55% no-repeat}
-body[data-view="report"] #report #phx-report-sync strong[data-last],
-body[data-view="report"] #report #phx-report-sync strong[data-next]{font-size:clamp(19px,5vw,28px)}
-"""
-# V3: symmetric outer artwork, equal text columns, unchanged clock semantics.
-SYNC_CSS += """
-.pixel-sync div:first-child {padding-inline:clamp(14px,4vw,25px) 0}
-.pixel-sync div:last-child {padding-inline:0 clamp(14px,4vw,25px);background-position:right center}
-.pixel-sync div {background-size:auto 55%}
-.pixel-sync strong[data-last],.pixel-sync strong[data-next]{font-size:clamp(14px,4.2vw,26px);white-space:nowrap;overflow-wrap:normal}
-.pixel-sync small{font-size:clamp(9px,2.4vw,12px)}
-"""
-BRAND_CSS += """
-body[data-view="report"] #report #phx-report-sync div:first-child{padding-inline:clamp(14px,4vw,25px) 0}
-body[data-view="report"] #report #phx-report-sync div:last-child{padding-inline:0 clamp(14px,4vw,25px);background-position:right center}
-body[data-view="report"] #report #phx-report-sync div{background-size:auto 55%}
-body[data-view="report"] #report #phx-report-sync strong[data-last],
-body[data-view="report"] #report #phx-report-sync strong[data-next]{font-size:clamp(14px,4.2vw,26px)}
 """
 EXPORT_CSS = """
 .phx-export-menu {margin:6px 0;padding:5px;border:1px solid #b28a47;background:#17140f;color:#e8c98c;border-radius:4px}
-.phx-export-menu summary {cursor:pointer;text-align:center;padding:10px;font:700 16px Georgia,serif;color:#e8c98c}
+.phx-export-menu summary {cursor:pointer;text-align:center;font:700 14px Georgia,serif;color:#e8c98c}
 .phx-export-menu button {display:block;width:100%;margin:4px 0;min-height:44px;background:#282016!important;color:#e8c98c!important;border:1px solid #967140!important}
-.phx-export-menu + p:empty {display:none}\n.phx-export-menu + p {color:#e8c98c;margin:4px 0}
+.phx-export-menu .phx-export-icon{display:inline-block;width:1.6em;color:#e8c98c}
+.phx-export-menu + p:empty {display:none}
+.phx-export-menu + p {color:#e8c98c;margin:4px 0}
 #phx-export-messages {display:grid;gap:6px;margin-block:8px}
 #phx-export-messages textarea {box-sizing:border-box;max-width:100%;color:#e8c98c;background:#17140f}
 #export-json[hidden],#export-csv[hidden],#report-copy[hidden],#report-download[hidden],#matrix-csv[hidden] {display:none!important}
 """
 EXPORT_CSS += """
-.phx-export-menu summary{list-style:none;padding:6px 12px;font-size:14px;min-height:32px;box-sizing:border-box}
+.phx-export-menu summary{display:flex;align-items:center;justify-content:center;gap:8px;list-style:none;padding:6px 12px;min-height:32px;box-sizing:border-box}
+.phx-export-menu summary::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.phx-export-menu[open] summary::after{transform:translateY(2px) rotate(225deg)}
 .phx-export-menu summary::-webkit-details-marker{display:none}
 .phx-export-menu:not([open]){width:max-content;max-width:100%}
 .phx-export-menu[open]{width:min(100%,320px);box-sizing:border-box}
 #phx-export-messages .phx-message-card{display:grid;gap:4px;padding:8px;border:1px solid #967140;background:#17140f;border-radius:4px}
 #phx-export-messages textarea{width:100%;border:1px solid #80653f;border-radius:4px;padding:6px}
 #phx-export-messages button,#reset{background:#282016!important;color:#e8c98c!important;border:1px solid #967140!important}
-:where(button,select,input,summary,textarea):focus-visible{outline:2px solid #d5ab62!important;outline-offset:-3px!important}
+body:is([data-view="map"],[data-view="report"]) :is(#map,#report) :is(button,select,input,summary,textarea):focus-visible,
+body:has(.ph-header) :is(button,select,input,summary,textarea):focus-visible{outline:2px solid #d5ab62!important;outline-offset:-3px!important}
 """
+
+
 def polish_clock(target):
     # Modify only the copied preview runtime, not the shared auth/live source.
     path = target / 'phx-outpost-live.js'
     js = path.read_text()
     anchor = "    led.title = led.getAttribute('aria-label');"
     js = replace_once(js, anchor, anchor + """
-    const dateFormat = new Intl.DateTimeFormat('en-GB', {
-      dateStyle: 'short', timeStyle: 'short', timeZone: 'UTC'
-    });
-    const date = value => Number.isFinite(value) ? dateFormat.format(new Date(value)) : '--';
     const gameTime = new Intl.DateTimeFormat('en-GB', {hour:'2-digit', minute:'2-digit', hourCycle:'h23', timeZone:'UTC'});
     const gameDate = new Intl.DateTimeFormat('en-GB', {day:'2-digit', month:'2-digit', year:'numeric', timeZone:'UTC'});
     function showTime(display, key, value) {
@@ -192,14 +179,6 @@ def polish_clock(target):
     path.write_text(js)
 
 
-def context(view, title):
-    return (
-        f'<div class="pixel-context pixel-context-{view}">'
-        '<button type="button" data-back="home" aria-label="Outposts and Reports"></button>'
-        f'<h3 class="pixel-sr-only">{title}</h3></div>'
-    )
-
-
 def map_markup(match):
     original = unescape(match[2])
     updated, count = re.subn(
@@ -212,13 +191,17 @@ def map_markup(match):
                                   ('♜  Type', 'Type'), ('▥ Level', 'Level')):
         updated = replace_once(updated, f'class="ph-pill-label">{original_label}<',
                                f'class="ph-pill-label">{label}<')
-    css = (SCRIPTS / 'outpost-pixel-map.css').read_text() + EXPORT_CSS + SYNC_CSS + '\n.ph-context{display:none!important}\n#status:not([data-warning]){display:none}\n'
+    css = (SCRIPTS / 'outpost-pixel-map.css').read_text() + EXPORT_CSS + SYNC_CSS + '\n#status:not([data-warning]){display:none}\n'
     updated, count = re.subn(r'(<header class="ph-header">.*?</header>)', lambda m: m[0] + SYNC_PANEL, updated, count=1, flags=re.S)
     assert count == 1
     updated = replace_once(updated, '</style><header class="ph-header">',
                            '</style><style>' + css + '</style><header class="ph-header">')
+    updated = replace_once(updated, '<footer>Alpha 24 · Original PHALANX artwork · Read-only</footer>', '')
+    updated, count = re.subn(r'<div class="ph-context">.*?</div>', '', updated, count=1, flags=re.S)
+    assert count == 1
     # Preserve the frozen map's scripts, including inline map data and behavior.
     assert re.findall(r'<script\b.*?</script>', original, re.S) == re.findall(r'<script\b.*?</script>', updated, re.S)
+    assert not re.search(r'Alpha 24|Read-only', updated, re.I)
     # Add an export adapter after the protected original scripts, without modifying them.
     updated += '<script src="./outpost-discord.js"></script><script>window.PhxInstallExport(document, "map", () => exportRows());</script>'
     return match[1] + escape(updated, quote=True) + match[3]
@@ -231,35 +214,7 @@ def build(source, target):
         shutil.copyfile(SCRIPTS / name, target / name)
 
     with (target / 'outpost-pixel.css').open('a') as style:
-        style.write(SYNC_CSS + BRAND_CSS + EXPORT_CSS)
-    # BUG-007: scope navigation changes to the two Outpost functions.
-    # Retain underlying navigation handlers and all other module views.
-    with (target / 'outpost-pixel.css').open('a') as style:
-        style.write("""
-body:is([data-view="map"],[data-view="report"]) {
-  --pixel-footer: env(safe-area-inset-bottom);
-}
-body:is([data-view="map"],[data-view="report"]) #phx-r3-nav {
-  display:none !important;
-}
-body:is([data-view="map"],[data-view="report"]) .pixel-header .territory-menu-toggle {
-  visibility:hidden;
-  pointer-events:none;
-}
-body:is([data-view="map"],[data-view="report"]) .pixel-header::before {
-  content:none;
-}
-:is(#map,#report) .pixel-header button:focus-visible {
-  outline:2px solid #e8c98c;
-  outline-offset:-4px;
-}
-body:is([data-view="map"],[data-view="report"]) #territory-function-menu {
-  display:none !important;
-}
-body:is([data-view="map"],[data-view="report"]) .pixel-header [data-back] {
-  margin-left:auto;
-}
-""")
+        style.write(SYNC_CSS + EXPORT_CSS)
     polish_clock(target)
     index = target / 'index.html'
     original = index.read_text()
@@ -278,6 +233,17 @@ body:is([data-view="map"],[data-view="report"]) .pixel-header [data-back] {
         raise ValueError('V3.1 report header unavailable')
     html = replace_once(html, old_report[2], HEADER +
                         '<img class="report-fortress" alt="" src="./outpost-pixel/reports-banner.webp">')
+    # Keep the existing report handlers and recovery inputs available in the
+    # generated HTML while removing their controls from the normal user view.
+    html = replace_once(html, 'id="report-field-audit">', 'id="report-field-audit" hidden>')
+    html = replace_once(html, '<details id="report-advanced">', '<details id="report-advanced" hidden>')
+    bridge = '<p id="map-bridge-status" role="status">Waiting for map data. You can also import JSON.</p>'
+    html = replace_once(html, bridge, '')
+    html = replace_once(html, '<p id="outpost-live-status" role="status"></p>',
+                        '<p id="outpost-live-status" role="status"></p>'
+                        '<p id="map-bridge-status" role="status">Waiting for map data.</p>')
+    html = replace_once(html, '<button id="report-back">', '<button id="report-back" hidden>')
+    html = replace_once(html, 'No file loaded yet.', 'Waiting for outpost data.')
     html = replace_once(html, '<h3>Quadrant data quality</h3>',
                         '<h3 class="pixel-quadrant-title"><span class="pixel-sr-only">Quadrant Overview</span></h3>')
     html = replace_once(html, "count.textContent=String(entries.filter(r=>r.quadrant===key).length);",
@@ -295,11 +261,17 @@ body:is([data-view="map"],[data-view="report"]) .pixel-header [data-back] {
     html = replace_once(html, '<div id="phx-report-sync" aria-label="Update status">', '<div id="phx-report-sync" class="pixel-sync" aria-label="Update status">')
     html = replace_once(html, '<span>Since last update</span><strong data-since>--:--:--</strong>', '<span>Last Sync</span><strong data-last>--:-- UTC</strong><small data-last-date>--</small><strong data-since hidden>--:--:--</strong>')
     html = replace_once(html, '<span>Until next update</span><strong data-until>--:--:--</strong>', '<span>Next Sync</span><strong data-next>--:-- UTC</strong><small data-next-date>--</small><strong data-until hidden>--:--:--</strong>')
-    assert 'NEXUS PHALANX · Outpost Intelligence' not in HEADER
     assert 'pixel-context pixel-context-' not in html
     hall = r'<section aria-labelledby="hall-title".*?</section>'
     assert re.search(hall, original, re.S)[0] == re.search(hall, html, re.S)[0]
-    # Expose only the already filtered report rows, not independent map filters.
+    html = replace_once(html, 'function matrixRows(){const groups=new Map();for(const r of entries)',
+                        'function matrixRows(rows=entries){const groups=new Map();for(const r of rows)')
+    html = replace_once(html, '...matrixRows().map(r=>[r.name',
+                        '...matrixRows(window.phxFilteredReportRows()).map(r=>[r.name')
+    for report_parser in ("let quadrant=verifiedOrMappedQuadrant(r);return {alliance:",
+                          "if(!r||typeof r!=='object'||Array.isArray(r))return null;return {alliance:"):
+        html = replace_once(html, report_parser, report_parser.replace('{alliance:', '{...r,alliance:'))
+    # Expose report rows from the report's own filters.
     html = replace_once(html, "output.textContent=lines.join(", 
                         "window.phxFilteredReportRows = () => filtered.map(row => ({...row}));output.textContent=lines.join(")
     html = replace_once(html, '</body>', '<script>window.addEventListener("DOMContentLoaded", () => window.PhxInstallExport(document, "report", () => window.phxFilteredReportRows?.() || []));</script></body>')

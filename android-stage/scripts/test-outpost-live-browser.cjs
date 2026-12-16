@@ -9,6 +9,68 @@ const app = process.env.PHX_OUTPOST_APP || 'http://127.0.0.1:8768/auth-v2/';
 const evidence = process.env.PHX_OUTPOST_EVIDENCE;
 const backOnly = process.env.PHX_BACK_ONLY === '1';
 const finalPolish = process.env.PHX_FINAL_POLISH === '1';
+const polishV3 = process.env.PHX_FINAL_POLISH_V3 === '1';
+
+async function verifyV3Header(page, header) {
+  await expect(header.getByRole('heading', { name: 'PHALANX OUTPOST INTELLIGENCE' })).toHaveCount(1);
+  await expect(header.getByRole('button')).toHaveCount(1);
+  await expect(header.locator('.territory-menu-toggle')).toHaveCount(0);
+  await expect(header).toHaveCSS('background-image', /^linear-gradient/);
+  const pictures = await header.locator('img').evaluateAll(async images => {
+    await Promise.all(images.map(image => image.decode()));
+    return images.map(image => [image.getAttribute('src'), image.naturalWidth, image.naturalHeight]);
+  });
+  assert.deepEqual(pictures, [['./outpost-pixel/header-helm.webp', 180, 77],
+    ['./outpost-pixel/header-back.webp', 75, 77]]);
+  await page.keyboard.press('Tab');
+  await header.getByRole('button').focus();
+  await expect(header.locator('button:focus-visible')).toHaveCount(1);
+  await expect(header.getByRole('button')).toHaveCSS('outline-color', 'rgb(213, 171, 98)');
+  await expect(header.getByRole('button')).toHaveCSS('outline-offset', '-3px');
+  await header.getByRole('button').blur();
+}
+
+async function verifyV3Clock(panel) {
+  const size = await panel.evaluate(el => {
+    const [last, led, next] = el.children;
+    const rect = element => element.getBoundingClientRect();
+    const a = getComputedStyle(last, '::before'), b = getComputedStyle(next, '::before');
+    return {
+      centers: [rect(el), rect(led)].map(box => box.x + box.width / 2),
+      blocks: [rect(last), rect(next)].map(box => [box.y, box.width, box.height]),
+      glasses: [a, b].map(style => [style.width, style.height, style.backgroundImage]),
+      sides: [a.left, b.right], mirror: b.transform,
+      fonts: [last.querySelector('strong'), last.querySelector('small')].map(node =>
+        parseFloat(getComputedStyle(node).fontSize)),
+      overflow: [last, next].map(block => block.scrollWidth - block.clientWidth)
+    };
+  });
+  assert.ok(Math.abs(size.centers[0] - size.centers[1]) <= 1, 'sync LED centered');
+  assert.deepEqual(size.blocks[0], size.blocks[1]);
+  assert.deepEqual(size.glasses[0], size.glasses[1]);
+  assert.deepEqual(size.sides, ['2px', '2px']);
+  assert.equal(size.mirror, 'matrix(-1, 0, 0, 1, 0, 0)');
+  assert.ok(size.fonts[0] > size.fonts[1] && size.overflow.every(px => px <= 1));
+}
+
+async function verifyV3Clipboard(page, cards, evidencePath) {
+  const card = cards.locator('.phx-message-card').first();
+  const copy = card.getByRole('button', { name: 'Copy 1/1' });
+  const field = card.locator('textarea');
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await copy.click();
+  await expect(card.getByRole('status')).toHaveText('Copied to clipboard.');
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await field.inputValue());
+  if (evidencePath) await page.screenshot({path: evidencePath});
+  await card.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
+  });
+  await card.getByRole('button', { name: 'Copied 1/1' }).click();
+  await expect(card.getByRole('status')).toContainText('Clipboard unavailable');
+  await expect(field).toBeFocused();
+  assert.equal(await field.evaluate(node => node.selectionEnd - node.selectionStart), (await field.inputValue()).length);
+  await card.evaluate(() => { delete navigator.clipboard; });
+}
 async function exportControl(scope, legacy, label) {
   if (!finalPolish) return scope.locator(legacy);
   await scope.locator('.phx-export-menu summary').click();
@@ -98,8 +160,9 @@ async function verify(browser, snapshot, viewport, isMobile) {
       await expect(page.locator('#territory-function-menu')).toBeHidden();
     }
     await expect(report.locator('#outpost-live-status')).toBeHidden();
-    await page.locator('#report-back').scrollIntoViewIfNeeded();
-    const back = await page.locator('#report-back').boundingBox();
+    const lastReportControl = polishV3 ? report.locator('.report-text summary') : page.locator('#report-back');
+    await lastReportControl.scrollIntoViewIfNeeded();
+    const back = await lastReportControl.boundingBox();
     const nav = await page.locator('#phx-r3-nav').boundingBox();
     assert.ok(back.y + back.height <= (backOnly ? viewport.height : nav.y), 'last report control unobstructed');
     assert.ok((await header.boundingBox()).y >= 0, 'header stays visible while scrolling');
@@ -110,16 +173,21 @@ async function verify(browser, snapshot, viewport, isMobile) {
       await expect(report.locator('#quadrant-audit-grid > div:visible')).toHaveCount(4);
       await expect(report.locator('#report-summary > div').first()).toHaveCSS('border-image-source', /kpi-frame\.webp/);
       await expect(report.locator('.pixel-context')).toHaveCount(0);
-      await expect(report.locator('.pixel-brand')).toHaveText('PHALANX');
+      if (polishV3) {
+        await verifyV3Header(page, header);
+        await verifyV3Clock(report.locator('#phx-report-sync'));
+        await expect(report.locator('#report-back, #report-field-audit, #report-advanced').filter({ visible: true })).toHaveCount(0);
+        await expect(report.locator('.phx-export-menu summary')).toHaveText('EXPORT');
+      } else await expect(report.locator('.pixel-brand')).toHaveText('PHALANX');
       if (finalPolish) {
         const utc = new Intl.DateTimeFormat('en-GB', {hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'UTC'});
         const date = new Intl.DateTimeFormat('en-GB', {day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
         assert.ok(servedClock, 'backend clock fixture was served');
         const {last_success_at, next_sync_at} = servedClock;
-        await expect(report.locator('[data-last]')).toHaveText(utc.format(new Date(last_success_at)));
-        await expect(report.locator('[data-next]')).toHaveText(utc.format(new Date(next_sync_at)));
-        await expect(report.locator('[data-last-date]')).toHaveText(date.format(new Date(last_success_at))+' · UTC');
-        await expect(report.locator('[data-next-date]')).toHaveText(date.format(new Date(next_sync_at))+' · UTC');
+        await expect(report.locator('[data-last]')).toHaveText(utc.format(new Date(last_success_at)) + (polishV3 ? ' UTC' : ''));
+        await expect(report.locator('[data-next]')).toHaveText(utc.format(new Date(next_sync_at)) + (polishV3 ? ' UTC' : ''));
+        await expect(report.locator('[data-last-date]')).toHaveText(date.format(new Date(last_success_at))+(polishV3 ? '' : ' · UTC'));
+        await expect(report.locator('[data-next-date]')).toHaveText(date.format(new Date(next_sync_at))+(polishV3 ? '' : ' · UTC'));
       } else {
         await expect(report.locator('[data-last]')).toContainText('(Berlin)');
         await expect(report.locator('[data-next]')).toContainText('(Berlin)');
@@ -170,6 +238,24 @@ async function verify(browser, snapshot, viewport, isMobile) {
   await expect(report.locator('#report-groups h3')).toHaveText('MYM');
   const armory = report.locator('#report-groups details').first();
   await armory.getByText('Current bonuses', { exact: true }).click();
+  if (polishV3) {
+    await expect(armory).toHaveAttribute('open', '');
+    await expect(report.locator('#report-groups .report-group').first()).toHaveCSS('background-image', /rgb\(33, 27, 20\)/);
+    await expect(report.locator('#matrix-table th').first()).toHaveCSS('background-color', 'rgb(41, 32, 22)');
+    await expect(report.locator('#matrix-table th').first()).toHaveText('Alliance');
+    const history = report.getByRole('group', {name:'Historical sample comparison'});
+    await history.locator('summary').click();
+    await expect(history.locator('#reference-compare')).toBeVisible();
+    if (evidence) {
+      await report.locator('.matrix-section').first().scrollIntoViewIfNeeded();
+      await page.screenshot({path:evidence+'/reports-matrix-'+viewport.width+'.png'});
+      await armory.scrollIntoViewIfNeeded();
+      await page.screenshot({path:evidence+'/reports-bonuses-'+viewport.width+'.png'});
+    }
+    await (await exportControl(report, '#report-copy', 'Plain Text')).click();
+    await verifyV3Clipboard(page, report.getByRole('region', {name: 'Plain Text messages'}),
+      evidence && evidence+'/reports-export-'+viewport.width+'.png');
+  }
   const reportFile = page.waitForEvent('download');
   await (await exportControl(report, '#report-download', 'Report file')).click();
   const reportText = await fs.readFile(await (await reportFile).path(), 'utf8');
@@ -205,6 +291,7 @@ async function verify(browser, snapshot, viewport, isMobile) {
   const matrixText = await fs.readFile(await (await matrix).path(), 'utf8');
   assert.match(matrixText.trimStart(), /^"Alliance";"North";"East";"South";"West";"Unknown";"Total"/);
   assert.match(matrixText, /MYM/);
+  if (polishV3) assert.equal(matrixText.trim().split('\r\n').length, 2, 'CSV respects report filters');
   if (backOnly) await report.locator('.pixel-header [data-back=home]').click();
   else await page.locator('#report-back').click();
   await expect(page.locator('#open-map')).toBeVisible();
@@ -218,7 +305,12 @@ async function verify(browser, snapshot, viewport, isMobile) {
   await expect(map.locator('#rows > button')).toHaveCount(74);
   if (process.env.PHX_PIXEL_FIDELITY) {
     await expect(page.locator('#map .pixel-context')).toHaveCount(0);
-    await expect(page.locator('#map .pixel-brand')).toHaveText('PHALANX');
+    if (polishV3) {
+      await verifyV3Header(page, page.locator('#map .pixel-header'));
+      await verifyV3Clock(map.locator('#phx-map-sync'));
+      await expect(map.locator('body')).not.toContainText(/Alpha 24|Read-only/i);
+      await expect(map.locator('.phx-export-menu summary')).toHaveText('EXPORT');
+    } else await expect(page.locator('#map .pixel-brand')).toHaveText('PHALANX');
     await expect(map.locator('#phx-map-sync')).toBeVisible();
     await expect(map.locator('#phx-map-sync [data-led]')).toHaveAttribute('data-state','success');
     await expect(map.locator('#phx-map-sync [data-last]')).toHaveText(await report.locator('[data-last]').textContent());
@@ -267,7 +359,7 @@ async function verify(browser, snapshot, viewport, isMobile) {
 
   assert.equal(reads, 1, 'map and reports share the same validated request');
   const mine = snapshot.rows.filter(row => row.observed_owner === 'MyM');
-  for (const tag of ['MYM', 'MyM']) {
+  for (const tag of polishV3 ? ['MYM', 'FRA', 'Fra', 'MyM'] : ['MYM', 'MyM']) {
     await map.locator('#a').selectOption(tag);
     await expect(map.locator('#rows > button')).toHaveCount(snapshot.rows.filter(row => row.observed_owner === tag).length);
   }
@@ -293,6 +385,13 @@ async function verify(browser, snapshot, viewport, isMobile) {
       assert.equal(rows[0].bonus, mine[0].observed_bonus);
     } else assert.equal(text.trim().split('\r\n').length, 2);
   }
+  if (polishV3) {
+    await (await exportControl(map, '#export-json', 'Plain Text')).click();
+    const mapCards = map.getByRole('region', {name: 'Plain Text messages'});
+    await verifyV3Clipboard(page, mapCards, evidence && evidence+'/map-export-'+viewport.width+'.png');
+    await map.locator('#q').fill('NO_MATCH_FIXTURE');
+    await expect(mapCards).toHaveCount(0);
+  }
   await map.locator('#q').fill('NO_MATCH_FIXTURE');
   await expect(map.locator('#noMatches')).toBeVisible();
   await map.locator('#reset').click();
@@ -309,9 +408,11 @@ async function verify(browser, snapshot, viewport, isMobile) {
     await fs.mkdir(evidence, { recursive: true });
     await page.screenshot({ path: evidence + '/map-' + viewport.width + '.png' });
   }
+  if (polishV3) await (await exportControl(map, '#export-json', 'Plain Text')).click();
   unavailable = true;
   await page.clock.fastForward(61_000);
   await expect(map.locator('#status')).toContainText('Stale data');
+  if (polishV3) await expect(map.locator('#phx-export-messages')).toHaveCount(0);
   if (process.env.PHX_PIXEL_FIDELITY) {
     await expect(map.locator('#status')).toBeVisible();
     await expect(map.locator('#phx-map-sync [data-led]')).toHaveAttribute('data-state','unknown');
@@ -337,7 +438,8 @@ async function verify(browser, snapshot, viewport, isMobile) {
   await report.locator('#report-quadrant').selectOption('E');
   await expect(report.locator('#report-groups h3')).toHaveText(['FRA', 'MyM']);
   await expect(report.locator('#report-output')).toContainText('MANUAL JSON IMPORT');
-  await page.locator('#report-back').click();
+  if (polishV3) await report.locator('.pixel-header [data-back=home]').click();
+  else await page.locator('#report-back').click();
   await page.getByRole('link', { name: 'Back to HOME', exact: true }).click();
   await expect(page).toHaveURL(app + '#phalanx-home');
   assert.deepEqual(errors, []);

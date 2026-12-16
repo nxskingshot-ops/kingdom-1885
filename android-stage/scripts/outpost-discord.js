@@ -102,29 +102,31 @@ function phxExportMessages(doc, anchor, messages, label) {
     const field = doc.createElement('textarea');
     field.readOnly = true;
     field.rows = 4;
-    field.style.width = '100%';
     field.value = message;
     field.setAttribute('aria-label', 'Message ' + (i+1) + ' of ' + messages.length);
     const copy = doc.createElement('button');
     copy.type = 'button';
-    copy.textContent = 'Copy ' + (i+1) + '/' + messages.length;
-    copy.addEventListener('click', async () => {
-      try {
-        await doc.defaultView.navigator.clipboard.writeText(message);
-        copy.textContent = 'Copied ' + (i+1) + '/' + messages.length;
-        feedback.textContent = 'Copied to clipboard.';
-      } catch {
-        field.focus(); field.select();
-        feedback.textContent = 'Clipboard unavailable. Select and copy the message manually.';
-      }
-    });
+    const number = `${i + 1}/${messages.length}`;
     const card = doc.createElement('div');
     card.className = 'phx-message-card';
     const heading = doc.createElement('strong');
-    heading.textContent = 'Message ' + (i+1) + ' / ' + messages.length;
+    heading.textContent = `Message ${i + 1} / ${messages.length}`;
     const feedback = doc.createElement('span');
-    feedback.setAttribute('role','status');
-    copy.addEventListener('click', () => { feedback.textContent = ''; });
+    feedback.setAttribute('role', 'status');
+    copy.textContent = 'Copy ' + number;
+    copy.addEventListener('click', async () => {
+      feedback.textContent = '';
+      copy.textContent = 'Copy ' + number;
+      try {
+        await doc.defaultView.navigator.clipboard.writeText(message);
+        copy.textContent = 'Copied ' + number;
+        feedback.textContent = 'Copied to clipboard.';
+      } catch {
+        field.focus();
+        field.select();
+        feedback.textContent = 'Clipboard unavailable. Select and copy the message manually.';
+      }
+    });
     card.append(heading, field, copy, feedback);
     panel.append(card);
   });
@@ -139,36 +141,43 @@ function PhxInstallExport(doc, mode, getRows) {
   const menu = doc.createElement('details');
   menu.className = 'phx-export-menu';
   const summary = doc.createElement('summary');
-  summary.textContent = 'EXPORT ▾';
+  summary.textContent = 'EXPORT';
   menu.append(summary);
   const text = () => mode === 'map'
     ? ['PHALANX | OUTPOST INTEL', 'Kingdom #1885 · ' + getRows().length + ' selected outposts',
       ...getRows().map(r => [r.observed_owner || r.alliance, r.structure_type || r.name, 'L' + r.level,
         r.coord_x + ',' + r.coord_y, r.bonus].filter(Boolean).join(' · '))].join('\n')
     : doc.getElementById('report-output').textContent;
-  const add = (label, action) => {
+  const add = (label, icon, action) => {
     const button = doc.createElement('button');
     button.type = 'button';
-    button.textContent = label;
+    const symbol = doc.createElement('span');
+    symbol.className = 'phx-export-icon';
+    symbol.setAttribute('aria-hidden', 'true');
+    symbol.textContent = icon;
+    button.append(symbol, label);
     button.addEventListener('click', () => {
       try {
         notice.textContent = '';
         if (!getRows().length) throw new Error('No matching outpost data available for export.');
-        action(); menu.open = false;
+        doc.getElementById('phx-export-messages')?.remove();
+        action();
+        menu.open = false;
+        if (!doc.getElementById('phx-export-messages')) summary.focus();
       } catch (error) { notice.textContent = error.message; }
     });
     menu.append(button);
   };
   const notice = doc.createElement('p');
   notice.setAttribute('role','status');
-  add('Discord', () => phxExportMessages(doc, menu, splitDiscordReport(text()), 'Discord'));
-  add('Kingshot In-Game', () => phxExportMessages(doc, menu, splitGameReport(text()), 'Kingshot'));
-  add('Plain Text', () => phxExportMessages(doc, menu, [text()], 'Plain Text'));
-  add('CSV / Excel', () => controls[mode === 'map' ? 1 : 2].click());
-  if (mode === 'map') add('JSON', () => controls[0].click());
+  add('Discord', '▤', () => phxExportMessages(doc, menu, splitDiscordReport(text()), 'Discord'));
+  add('Kingshot In-Game', '▤', () => phxExportMessages(doc, menu, splitGameReport(text()), 'Kingshot'));
+  add('Plain Text', '▤', () => phxExportMessages(doc, menu, [text()], 'Plain Text'));
+  add('CSV / Excel', '↓', () => controls[mode === 'map' ? 1 : 2].click());
+  if (mode === 'map') add('JSON', '↓', () => controls[0].click());
   else {
-    add('Report file', () => controls[1].click());
-    add('JSON', () => {
+    add('Report file', '↓', () => controls[1].click());
+    add('JSON', '↓', () => {
       const rows = getRows();
       const url = doc.defaultView.URL.createObjectURL(new Blob([JSON.stringify(rows, null, 2)], {type:'application/json'}));
       const link = doc.createElement('a');
