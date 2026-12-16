@@ -87,16 +87,18 @@ HEADER = (
 # Approved visual changes, scoped to this preview. Frozen artwork stays unchanged.
 SYNC_PANEL = (
     '<div class="pixel-sync" id="phx-map-sync" aria-label="Update status">'
-    '<div><span>Last Sync</span><strong data-last>--</strong></div>'
+    '<div><span>Last Sync</span><strong data-last>--:--</strong><small data-last-date>UTC</small></div>'
     '<span data-led data-state="unknown" role="img" aria-label="Sync status unknown"></span>'
-    '<div><span>Next Sync</span><strong data-next>--</strong></div></div>'
+    '<div><span>Next Sync</span><strong data-next>--:--</strong><small data-next-date>UTC</small></div></div>'
 )
 SYNC_CSS = """
 .pixel-sync {display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);align-items:center;
 gap:3px;margin:0 3% 6px;padding:5px 2px;min-height:46px;border:8px solid transparent;
 border-image:url("./outpost-pixel/timer-frame.webp") 14 / 1;background:#10100e padding-box;
 color:#e8c98c;text-align:center;box-shadow:none}
-.pixel-sync div{min-width:0;display:grid;gap:2px}
+.pixel-sync div{min-width:0;display:grid;gap:2px;padding-left:clamp(14px,4vw,25px);background:url("./outpost-pixel/hourglass.webp") left center / auto 55% no-repeat}
+.pixel-sync small{font-size:clamp(9px,2.4vw,12px);line-height:1.15}
+.pixel-sync strong[data-last],.pixel-sync strong[data-next]{font-size:clamp(19px,5vw,28px)}
 .pixel-sync div span{font-size:clamp(10px,2.8vw,13px);line-height:1.2}
 .pixel-sync strong{font:700 clamp(10px,2.9vw,16px)/1.2 Georgia,serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .pixel-sync [data-led]{width:14px;height:14px;box-sizing:content-box;border:3px solid #997441;border-radius:50%;background:#343a40;justify-self:center}
@@ -110,9 +112,9 @@ BRAND_CSS = """
  color:#f1ce7b;font:700 clamp(19px,5.1vw,32px)/1 Georgia,serif;letter-spacing:.025em;
  text-shadow:0 1px 2px #000;pointer-events:none;white-space:nowrap
 }
-body[data-view="report"] #report #phx-report-sync div{padding-left:0;background:none}
+body[data-view="report"] #report #phx-report-sync div{padding-left:clamp(14px,4vw,25px);background:url("./outpost-pixel/hourglass.webp") left center / auto 55% no-repeat}
 body[data-view="report"] #report #phx-report-sync strong[data-last],
-body[data-view="report"] #report #phx-report-sync strong[data-next]{font-size:clamp(10px,2.9vw,16px)}
+body[data-view="report"] #report #phx-report-sync strong[data-next]{font-size:clamp(19px,5vw,28px)}
 """
 def polish_clock(target):
     # Modify only the copied preview runtime, not the shared auth/live source.
@@ -121,15 +123,23 @@ def polish_clock(target):
     anchor = "    led.title = led.getAttribute('aria-label');"
     js = replace_once(js, anchor, anchor + """
     const dateFormat = new Intl.DateTimeFormat('en-GB', {
-      dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Berlin'
+      dateStyle: 'short', timeStyle: 'short', timeZone: 'UTC'
     });
-    const date = value => Number.isFinite(value) ? dateFormat.format(new Date(value)) + ' (Berlin)' : '--';
+    const date = value => Number.isFinite(value) ? dateFormat.format(new Date(value)) : '--';
+    const gameTime = new Intl.DateTimeFormat('en-GB', {hour:'2-digit', minute:'2-digit', hourCycle:'h23', timeZone:'UTC'});
+    const gameDate = new Intl.DateTimeFormat('en-GB', {day:'2-digit', month:'2-digit', year:'numeric', timeZone:'UTC'});
+    function showTime(display, key, value) {
+      const field = display.querySelector('[data-' + key + ']');
+      field.textContent = Number.isFinite(value) ? gameTime.format(new Date(value)) : '--:--';
+      const detail = display.querySelector('[data-' + key + '-date]');
+      if (detail) detail.textContent = Number.isFinite(value) ? gameDate.format(new Date(value)) + ' · UTC' : 'UTC';
+    }
     const mapDoc = document.getElementById('map-frame')?.contentDocument;
     const mapPanel = mapDoc?.getElementById('phx-map-sync');
     for (const display of [panel, mapPanel]) {
       if (!display) continue;
-      display.querySelector('[data-last]').textContent = date(syncClock?.last);
-      display.querySelector('[data-next]').textContent = date(syncClock?.next);
+      showTime(display, 'last', syncClock?.last);
+      showTime(display, 'next', syncClock?.next);
       const indicator = display.querySelector('[data-led]');
       indicator.dataset.state = outcome;
       indicator.setAttribute('aria-label', led.getAttribute('aria-label'));
@@ -247,8 +257,8 @@ body:is([data-view="map"],[data-view="report"]) .pixel-header [data-back] {
                         '<div aria-live="polite" class="quadrant-audit-grid" id="quadrant-audit-grid"></div>'
                         '<p id="quadrant-audit-note">No map data loaded yet.</p>')
     html = replace_once(html, '<div id="phx-report-sync" aria-label="Update status">', '<div id="phx-report-sync" class="pixel-sync" aria-label="Update status">')
-    html = replace_once(html, '<span>Since last update</span><strong data-since>--:--:--</strong>', '<span>Last Sync</span><strong data-last>--</strong><strong data-since hidden>--:--:--</strong>')
-    html = replace_once(html, '<span>Until next update</span><strong data-until>--:--:--</strong>', '<span>Next Sync</span><strong data-next>--</strong><strong data-until hidden>--:--:--</strong>')
+    html = replace_once(html, '<span>Since last update</span><strong data-since>--:--:--</strong>', '<span>Last Sync</span><strong data-last>--:--</strong><small data-last-date>UTC</small><strong data-since hidden>--:--:--</strong>')
+    html = replace_once(html, '<span>Until next update</span><strong data-until>--:--:--</strong>', '<span>Next Sync</span><strong data-next>--:--</strong><small data-next-date>UTC</small><strong data-until hidden>--:--:--</strong>')
     assert 'NEXUS PHALANX · Outpost Intelligence' not in HEADER
     assert 'pixel-context pixel-context-' not in html
     hall = r'<section aria-labelledby="hall-title".*?</section>'
