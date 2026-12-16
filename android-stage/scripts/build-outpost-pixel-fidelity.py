@@ -120,7 +120,7 @@ EXPORT_CSS = """
 .phx-export-menu {margin:6px 0;padding:5px;border:1px solid #b28a47;background:#17140f;color:#e8c98c;border-radius:4px}
 .phx-export-menu summary {cursor:pointer;text-align:center;padding:10px;font:700 16px Georgia,serif;color:#e8c98c}
 .phx-export-menu button {display:block;width:100%;margin:4px 0;min-height:44px;background:#282016!important;color:#e8c98c!important;border:1px solid #967140!important}
-.phx-export-menu p:empty {display:none}
+.phx-export-menu + p:empty {display:none}\n.phx-export-menu + p {color:#e8c98c;margin:4px 0}
 #phx-export-messages {display:grid;gap:6px;margin-block:8px}
 #phx-export-messages textarea {box-sizing:border-box;max-width:100%;color:#e8c98c;background:#17140f}
 #export-json[hidden],#export-csv[hidden],#report-copy[hidden],#report-download[hidden],#matrix-csv[hidden] {display:none!important}
@@ -161,6 +161,9 @@ def polish_clock(target):
 """)
     js = replace_once(js, '    for (const render of subscribers) render(previous, status);',
                       '    for (const render of subscribers) render(previous, status);\n    renderSyncClock();')
+    js = js.replace("timeZone: 'Europe/Berlin'", "timeZone: 'UTC'").replace(' (Berlin)', ' (UTC)')
+    js = replace_once(js, '    for (const render of subscribers) render(previous, status);',
+                      '    for (const render of subscribers) render(previous, status);\\n    document.dispatchEvent(new Event(\"phx:export-data-changed\"));\\n    document.getElementById(\"map-frame\")?.contentDocument?.dispatchEvent(new Event(\"phx:export-data-changed\"));')
     path.write_text(js)
 
 
