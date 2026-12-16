@@ -12,6 +12,7 @@ const finalPolish = process.env.PHX_FINAL_POLISH === '1';
 const polishV3 = process.env.PHX_FINAL_POLISH_V3 === '1';
 const polishV31 = process.env.PHX_FINAL_POLISH_V31 === '1';
 const polishV32 = process.env.PHX_FINAL_POLISH_V32 === '1';
+const polishV33 = process.env.PHX_FINAL_POLISH_V33 === '1';
 
 async function verifyBannerBack(view, banner) {
   await expect(view.locator('.pixel-header, .pixel-brand, .territory-menu-toggle:visible')).toHaveCount(0);
@@ -186,6 +187,14 @@ async function verify(browser, snapshot, viewport, isMobile) {
       await expect(report.locator('#report-summary > div').first()).toHaveCSS('border-image-source', /kpi-frame\.webp/);
       await expect(report.locator('.pixel-context')).toHaveCount(0);
       if (polishV3) {
+        if (polishV33) {
+          await expect(report.locator('#report-status')).toContainText('From Outpost Map: 74 records loaded.');
+          await expect(report.locator('#report-status')).toBeHidden();
+          await report.locator('#report-status').evaluate(el=>{el.textContent='Import failed: test warning';});
+          await expect(report.locator('#report-status')).toBeVisible();
+          await report.locator('#report-status').evaluate(el=>{el.textContent='From Outpost Map: 74 records loaded. Unknown quadrants are marked with ?.';});
+          await expect(report.locator('#report-status')).toBeHidden();
+        }
         if (polishV32) {
           await expect(report.locator('.pixel-banner-back img')).toHaveCSS('clip-path', /^polygon/);
           await expect(report.locator('#quadrant-audit .audit-help')).toBeHidden();
@@ -321,6 +330,12 @@ async function verify(browser, snapshot, viewport, isMobile) {
   await expect(map.locator('#quad option')).toHaveText(['All quadrants', 'North', 'East', 'South', 'West']);
   await expect(page.locator('#phx-r3-nav button')).toHaveText(['Fortress', 'Map', 'Reports', 'PYLON IX']);
   await expect(map.locator('#rows > button')).toHaveCount(74);
+  if (polishV33) {
+    const title = map.locator('#phx-outpost-list-title');
+    await expect(title).toHaveText('Outpost list');
+    await expect(title).toHaveCSS('color', 'rgb(232, 201, 140)');
+    await expect(title).toHaveCSS('font-family', /Georgia/);
+  }
   if (polishV32) {
     await expect(map.locator('#rows > button').first()).toHaveCSS('background-color', 'rgb(23, 20, 15)');
     await expect(map.locator('#rows > button').first()).toHaveCSS('border-top-color', 'rgb(150, 113, 64)');
