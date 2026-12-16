@@ -183,6 +183,37 @@ def build(source, target):
 
     with (target / 'outpost-pixel.css').open('a') as style:
         style.write(SYNC_CSS + BRAND_CSS)
+    # BUG-007: scope navigation changes to the two Outpost functions.
+    # Retain underlying navigation handlers and all other module views.
+    with (target / 'outpost-pixel.css').open('a') as style:
+        style.write("""
+body:is([data-view="map"],[data-view="report"]) {
+  --pixel-footer: env(safe-area-inset-bottom);
+}
+body:is([data-view="map"],[data-view="report"]) #phx-r3-nav {
+  display:none !important;
+}
+body:is([data-view="map"],[data-view="report"]) .pixel-header .territory-menu-toggle {
+  visibility:hidden;
+  pointer-events:none;
+}
+body:is([data-view="map"],[data-view="report"]) .pixel-header::before {
+  content:"";
+  position:absolute;
+  left:1.5%;
+  top:12%;
+  width:12%;
+  height:76%;
+  background:linear-gradient(90deg,#100d0b,#100d0b);
+  pointer-events:none;
+}
+body:is([data-view="map"],[data-view="report"]) #territory-function-menu {
+  display:none !important;
+}
+body:is([data-view="map"],[data-view="report"]) .pixel-header [data-back] {
+  margin-left:auto;
+}
+""")
     polish_clock(target)
     index = target / 'index.html'
     original = index.read_text()
