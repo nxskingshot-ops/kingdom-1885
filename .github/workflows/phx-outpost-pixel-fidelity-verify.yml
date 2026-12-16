@@ -1,7 +1,7 @@
-name: PHALANX Outpost Final Polish V3
+name: PHALANX Outpost Final Polish V3.1
 on:
   push:
-    branches: [work/phx-outpost-final-polish-v3-20261216]
+    branches: [work/phx-outpost-final-polish-v31-20261216]
 permissions:
   contents: read
 concurrency:
@@ -90,6 +90,13 @@ jobs:
           cmp /tmp/phx-protected-headers <(head -c "$(wc -c </tmp/phx-protected-headers)" /tmp/phx-v4/_headers)
           sha256sum --quiet -c /tmp/phx-protected-assets.sha256
           printf '%s  %s\n' a2b9daafff5378df2d8e38eb16d62a3a0a8ed13ef8b19863859f24eee12acd93 docs/project-control/freezes/outpost-royal-obsidian-20261214/original.png | sha256sum -c -
+      - name: Preserve V3 and build isolated V3.1
+        run: |
+          find /tmp/phx-v4 -type f ! -name _headers -print0 | sort -z | xargs -0 sha256sum > /tmp/phx-v3-protected.sha256
+          test "$(wc -l < /tmp/phx-v3-protected.sha256)" -eq 986
+          python android-stage/scripts/build-outpost-final-polish-v31.py /tmp/phx-v4/outpost-final-polish-v3 /tmp/phx-v4/outpost-final-polish-v31
+          sed "s#^/auth-v2#/outpost-final-polish-v31#" /tmp/phx-auth-headers >> /tmp/phx-v4/_headers
+          sha256sum --quiet -c /tmp/phx-v3-protected.sha256
       - name: Test live data, permissions, restore and app navigation
         run: |
           npm install --no-save --prefix /tmp/phx-outpost-tools @playwright/test@1.58.2 @electric-sql/pglite@0.3.15
@@ -100,7 +107,9 @@ jobs:
           PHX_REPORTS_V31=1 PHX_ORIGINAL_V3=1 PHX_OUTPOST_EVIDENCE=/tmp/phx-original-v3-evidence PHX_OUTPOST_APP=http://127.0.0.1:8768/outpost-original-design-v3/ node android-stage/scripts/test-outpost-live-browser.cjs
           PHX_FINAL_POLISH=1 PHX_BACK_ONLY=1 PHX_REPORTS_V31=1 PHX_PIXEL_FIDELITY=1 PHX_OUTPOST_APP=http://127.0.0.1:8768/outpost-final-polish/ node /tmp/phx-protected-v2/android-stage/scripts/test-outpost-live-browser.cjs
           PHX_FINAL_POLISH_V3=1 PHX_FINAL_POLISH=1 PHX_BACK_ONLY=1 PHX_REPORTS_V31=1 PHX_PIXEL_FIDELITY=1 PHX_OUTPOST_EVIDENCE=/tmp/phx-v3-browser PHX_OUTPOST_APP=http://127.0.0.1:8768/outpost-final-polish-v3/ node android-stage/scripts/test-outpost-live-browser.cjs
+          PHX_FINAL_POLISH_V31=1 PHX_FINAL_POLISH_V3=1 PHX_FINAL_POLISH=1 PHX_BACK_ONLY=1 PHX_REPORTS_V31=1 PHX_PIXEL_FIDELITY=1 PHX_OUTPOST_EVIDENCE=/tmp/phx-v31-browser PHX_OUTPOST_APP=http://127.0.0.1:8768/outpost-final-polish-v31/ node android-stage/scripts/test-outpost-live-browser.cjs
           for width in 393 852 1440; do
+            cmp "/tmp/phx-v3-browser/territory-$width.png" "/tmp/phx-v31-browser/territory-$width.png"
             cmp "/tmp/phx-original-v3-evidence/territory-$width.png" "/tmp/phx-outpost-evidence/territory-$width.png"
             cmp "/tmp/phx-outpost-evidence/territory-$width.png" "/tmp/phx-v3-browser/territory-$width.png"
           done
@@ -111,6 +120,8 @@ jobs:
           path: |
             /tmp/phx-outpost-evidence
             /tmp/phx-v3-browser
+            /tmp/phx-v31-browser
+            /tmp/phx-v3-protected.sha256
             /tmp/phx-protected-assets.sha256
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
@@ -121,14 +132,14 @@ jobs:
           retention-days: 7
 
       - name: Verify allowed origin and existing nonproduction assets before deployment
-        if: github.ref == 'refs/heads/work/phx-outpost-final-polish-v3-20261216'
+        if: github.ref == 'refs/heads/work/phx-outpost-final-polish-v31-20261216'
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           test -n "$CF_TOKEN" && test -n "$CF_ACCOUNT"
           curl -fsS --max-time 20 -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects/nexus-phalanx-kvk-test" | jq -e --arg branch "$PREVIEW_BRANCH" '.success and (.result.production_branch | type == "string" and length > 0 and . != $branch)' > /dev/null
-          python android-stage/scripts/verify-outpost-preview.py /tmp/phx-v4 "$PREVIEW_ORIGIN" --exclude outpost-final-polish-v3
+          python android-stage/scripts/verify-outpost-preview.py /tmp/phx-v4 "$PREVIEW_ORIGIN" --exclude outpost-final-polish-v31
           for endpoint in "$OUTPOST_ENDPOINT" "${OUTPOST_ENDPOINT%/*}/phx-war-room-own-profile"; do
             headers=$(mktemp)
             code=$(curl -sS --max-time 20 -X OPTIONS -H "Origin: $PREVIEW_ORIGIN" -H 'Access-Control-Request-Method: GET' -H 'Access-Control-Request-Headers: apikey,authorization' -D "$headers" -o /dev/null -w '%{http_code}' "$endpoint")
@@ -137,7 +148,7 @@ jobs:
             rm "$headers"
           done
       - name: Deploy verified Final Polish V3 path to allowed nonproduction origin
-        if: github.ref == 'refs/heads/work/phx-outpost-final-polish-v3-20261216'
+        if: github.ref == 'refs/heads/work/phx-outpost-final-polish-v31-20261216'
         id: polish_deployment
         uses: cloudflare/wrangler-action@v3
         with:
@@ -145,7 +156,7 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy /tmp/phx-v4 --project-name=nexus-phalanx-kvk-test --branch=phx-home-v4-english-final-20261201
       - name: Verify allowed-origin HTTPS deployment and preserved assets
-        if: github.ref == 'refs/heads/work/phx-outpost-final-polish-v3-20261216'
+        if: github.ref == 'refs/heads/work/phx-outpost-final-polish-v31-20261216'
         env:
           DEPLOYMENT_ORIGIN: ${{ steps.polish_deployment.outputs.deployment-url }}
         run: |
@@ -153,11 +164,14 @@ jobs:
           python android-stage/scripts/verify-outpost-preview.py /tmp/phx-v4 "$DEPLOYMENT_ORIGIN"
           python android-stage/scripts/verify-outpost-preview.py /tmp/phx-v4 "$PREVIEW_ORIGIN" --wait-for-alias
           PHX_FINAL_POLISH_V3=1 PHX_FINAL_POLISH=1 PHX_BACK_ONLY=1 PHX_REPORTS_V31=1 PHX_PIXEL_FIDELITY=1 PHX_OUTPOST_EVIDENCE=/tmp/phx-outpost-https-evidence PHX_OUTPOST_APP="$PREVIEW_ORIGIN/outpost-final-polish-v3/" node android-stage/scripts/test-outpost-live-browser.cjs
-          printf '### [Final Polish V3 HTTPS candidate](%s/outpost-final-polish-v3/)\n' "$PREVIEW_ORIGIN" >> "$GITHUB_STEP_SUMMARY"
+          PHX_FINAL_POLISH_V31=1 PHX_FINAL_POLISH_V3=1 PHX_FINAL_POLISH=1 PHX_BACK_ONLY=1 PHX_REPORTS_V31=1 PHX_PIXEL_FIDELITY=1 PHX_OUTPOST_EVIDENCE=/tmp/phx-v31-https-evidence PHX_OUTPOST_APP="$PREVIEW_ORIGIN/outpost-final-polish-v31/" node android-stage/scripts/test-outpost-live-browser.cjs
+          printf '### [Final Polish V3.1 HTTPS candidate](%s/outpost-final-polish-v31/)\n' "$PREVIEW_ORIGIN" >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: phx-outpost-https-browser
-          path: /tmp/phx-outpost-https-evidence
+          path: |
+            /tmp/phx-outpost-https-evidence
+            /tmp/phx-v31-https-evidence
           if-no-files-found: ignore
