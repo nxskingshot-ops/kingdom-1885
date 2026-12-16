@@ -76,10 +76,73 @@ HEADER = (
     '<div class="territory-function-header pixel-header">'
     '<button class="territory-menu-toggle" type="button" aria-label="Menu" '
     'popovertarget="territory-function-menu"></button>'
-    '<h2 class="pixel-sr-only">NEXUS PHALANX · Outpost Intelligence</h2>'
+    '<h2 class="pixel-sr-only">PHALANX · Outpost Intelligence</h2>'
+    '<span class="pixel-brand" aria-hidden="true">PHALANX</span>'
     '<button type="button" data-back="home" aria-label="Return to Outposts and Reports"></button>'
     '</div>'
 )
+
+
+
+# Approved visual changes, scoped to this preview. Frozen artwork stays unchanged.
+SYNC_PANEL = (
+    '<div class="pixel-sync" id="phx-map-sync" aria-label="Update status">'
+    '<div><span>Last Sync</span><strong data-last>--</strong></div>'
+    '<span data-led data-state="unknown" role="img" aria-label="Sync status unknown"></span>'
+    '<div><span>Next Sync</span><strong data-next>--</strong></div></div>'
+)
+SYNC_CSS = """
+.pixel-sync {display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);align-items:center;
+gap:3px;margin:0 3% 6px;padding:5px 2px;min-height:46px;border:8px solid transparent;
+border-image:url("./outpost-pixel/timer-frame.webp") 14 / 1;background:#10100e padding-box;
+color:#e8c98c;text-align:center;box-shadow:none}
+.pixel-sync div{min-width:0;display:grid;gap:2px}
+.pixel-sync div span{font-size:clamp(10px,2.8vw,13px);line-height:1.2}
+.pixel-sync strong{font:700 clamp(10px,2.9vw,16px)/1.2 Georgia,serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pixel-sync [data-led]{width:14px;height:14px;box-sizing:content-box;border:3px solid #997441;border-radius:50%;background:#343a40;justify-self:center}
+.pixel-sync [data-state="success"]{background:#35dc6c;box-shadow:0 0 8px #35dc6c88}
+.pixel-sync [data-state="failed"]{background:#ef4444;box-shadow:0 0 8px #ef444488}
+"""
+BRAND_CSS = """
+:is(#map,#report) .pixel-header .pixel-brand {
+ position:absolute;left:41%;right:13%;top:9%;height:43%;display:grid;place-items:center;
+ background:linear-gradient(90deg,#100d0b,#080706 15%,#080706 85%,#100d0b);
+ color:#f1ce7b;font:700 clamp(19px,5.1vw,32px)/1 Georgia,serif;letter-spacing:.025em;
+ text-shadow:0 1px 2px #000;pointer-events:none;white-space:nowrap
+}
+body[data-view="report"] #report #phx-report-sync div{padding-left:0;background:none}
+body[data-view="report"] #report #phx-report-sync strong[data-last],
+body[data-view="report"] #report #phx-report-sync strong[data-next]{font-size:clamp(10px,2.9vw,16px)}
+"""
+def polish_clock(target):
+    # Modify only the copied preview runtime, not the shared auth/live source.
+    path = target / 'phx-outpost-live.js'
+    js = path.read_text()
+    anchor = "    led.title = led.getAttribute('aria-label');"
+    js = replace_once(js, anchor, anchor + """
+    const dateFormat = new Intl.DateTimeFormat('en-GB', {
+      dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Berlin'
+    });
+    const date = value => Number.isFinite(value) ? dateFormat.format(new Date(value)) + ' (Berlin)' : '--';
+    const mapDoc = document.getElementById('map-frame')?.contentDocument;
+    const mapPanel = mapDoc?.getElementById('phx-map-sync');
+    for (const display of [panel, mapPanel]) {
+      if (!display) continue;
+      display.querySelector('[data-last]').textContent = date(syncClock?.last);
+      display.querySelector('[data-next]').textContent = date(syncClock?.next);
+      const indicator = display.querySelector('[data-led]');
+      indicator.dataset.state = outcome;
+      indicator.setAttribute('aria-label', led.getAttribute('aria-label'));
+      indicator.title = led.title;
+    }
+    const mapStatus = mapDoc?.getElementById('status');
+    if (mapStatus) mapStatus.toggleAttribute('data-warning',
+      syncUnavailable || Boolean(previous?.stale || previous?.sync_failed)
+      || !previous || /Stale data|Sync failed/i.test(status));
+""")
+    js = replace_once(js, '    for (const render of subscribers) render(previous, status);',
+                      '    for (const render of subscribers) render(previous, status);\n    renderSyncClock();')
+    path.write_text(js)
 
 
 def context(view, title):
@@ -102,7 +165,9 @@ def map_markup(match):
                                   ('♜  Type', 'Type'), ('▥ Level', 'Level')):
         updated = replace_once(updated, f'class="ph-pill-label">{original_label}<',
                                f'class="ph-pill-label">{label}<')
-    css = (SCRIPTS / 'outpost-pixel-map.css').read_text()
+    css = (SCRIPTS / 'outpost-pixel-map.css').read_text() + SYNC_CSS + '\n.ph-context{display:none!important}\n#status:not([data-warning]){display:none}\n'
+    updated, count = re.subn(r'(<header class="ph-header">.*?</header>)', lambda m: m[0] + SYNC_PANEL, updated, count=1, flags=re.S)
+    assert count == 1
     updated = replace_once(updated, '</style><header class="ph-header">',
                            '</style><style>' + css + '</style><header class="ph-header">')
     # Preserve the frozen map's scripts, including inline map data and behavior.
@@ -116,6 +181,9 @@ def build(source, target):
     for name in ('outpost-pixel.css', 'outpost-discord.js'):
         shutil.copyfile(SCRIPTS / name, target / name)
 
+    with (target / 'outpost-pixel.css').open('a') as style:
+        style.write(SYNC_CSS + BRAND_CSS)
+    polish_clock(target)
     index = target / 'index.html'
     original = index.read_text()
     html = replace_once(original, '<link rel="stylesheet" href="./outpost-reports-v31.css">', '')
@@ -123,7 +191,7 @@ def build(source, target):
                         '<script src="./outpost-discord.js" defer></script></head>')
     old_map_context = ('<div class="context"><button data-back="home">← Outposts &amp; Reports</button>'
                        '<strong>Outpost Map 2.0</strong></div>')
-    html = replace_once(html, old_map_context, HEADER + context('map', 'Outpost Map 2.0'))
+    html = replace_once(html, old_map_context, HEADER)
     html, count = re.subn(r'(<iframe id="map-frame"[^>]+?srcdoc=")([\s\S]+?)(" title=")', map_markup, html)
     assert count == 1
     old_report = re.search(r'(<section class="intro hidden" id="report">)(<div class="context territory-function-header">.*?'
@@ -131,7 +199,7 @@ def build(source, target):
                            html, re.S)
     if not old_report:
         raise ValueError('V3.1 report header unavailable')
-    html = replace_once(html, old_report[2], HEADER + context('report', 'Outpost Reports') +
+    html = replace_once(html, old_report[2], HEADER +
                         '<img class="report-fortress" alt="" src="./outpost-pixel/reports-banner.webp">')
     html = replace_once(html, '<h3>Quadrant data quality</h3>',
                         '<h3 class="pixel-quadrant-title"><span class="pixel-sr-only">Quadrant Overview</span></h3>')
@@ -147,11 +215,16 @@ def build(source, target):
     html = replace_once(html, '<p id="quadrant-audit-note">No map data loaded yet.</p><div aria-live="polite" class="quadrant-audit-grid" id="quadrant-audit-grid"></div>',
                         '<div aria-live="polite" class="quadrant-audit-grid" id="quadrant-audit-grid"></div>'
                         '<p id="quadrant-audit-note">No map data loaded yet.</p>')
+    html = replace_once(html, '<div id="phx-report-sync" aria-label="Update status">', '<div id="phx-report-sync" class="pixel-sync" aria-label="Update status">')
+    html = replace_once(html, '<span>Since last update</span><strong data-since>--:--:--</strong>', '<span>Last Sync</span><strong data-last>--</strong><strong data-since hidden>--:--:--</strong>')
+    html = replace_once(html, '<span>Until next update</span><strong data-until>--:--:--</strong>', '<span>Next Sync</span><strong data-next>--</strong><strong data-until hidden>--:--:--</strong>')
+    assert 'NEXUS PHALANX · Outpost Intelligence' not in HEADER
+    assert 'pixel-context pixel-context-' not in html
     hall = r'<section aria-labelledby="hall-title".*?</section>'
     assert re.search(hall, original, re.S)[0] == re.search(hall, html, re.S)[0]
     index.write_text(html)
     for file in source.rglob('*'):
-        if file.is_file() and file != source / 'index.html':
+        if file.is_file() and file not in (source / 'index.html', source / 'phx-outpost-live.js'):
             assert file.read_bytes() == (target / file.relative_to(source)).read_bytes(), file
 
 
