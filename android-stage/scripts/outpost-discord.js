@@ -141,15 +141,17 @@ function PhxInstallExport(doc, mode, getRows) {
     button.type = 'button';
     button.textContent = label;
     button.addEventListener('click', () => {
-      try { action(); menu.open = false; }
-      catch (error) { notice.textContent = error.message; }
+      try {
+        notice.textContent = '';
+        if (!getRows().length) throw new Error('No matching outpost data available for export.');
+        action(); menu.open = false;
+      } catch (error) { notice.textContent = error.message; }
     });
     menu.append(button);
   };
   const notice = doc.createElement('p');
   notice.setAttribute('role','status');
-  add('Discord', () => mode === 'report' ? controls[0].click() :
-    phxExportMessages(doc, menu, splitDiscordReport(text()), 'Discord'));
+  add('Discord', () => phxExportMessages(doc, menu, splitDiscordReport(text()), 'Discord'));
   add('Kingshot In-Game', () => phxExportMessages(doc, menu, splitGameReport(text()), 'Kingshot'));
   add('Plain Text', () => phxExportMessages(doc, menu, [text()], 'Plain Text'));
   add('CSV / Excel', () => controls[mode === 'map' ? 1 : 2].click());
@@ -176,9 +178,9 @@ function PhxInstallExport(doc, mode, getRows) {
     for (const event of ['change','input']) control?.addEventListener(event, clear);
     if (id === 'reset') control?.addEventListener('click', clear);
   }
-  menu.append(notice);
-  controls[0].before(menu);
+  controls[0].before(menu, notice);
   for (const control of controls) control.hidden = true;
+  doc.addEventListener('phx:export-data-changed', clear);
 }
 
 if (typeof window !== 'undefined') window.PhxInstallExport = PhxInstallExport;
