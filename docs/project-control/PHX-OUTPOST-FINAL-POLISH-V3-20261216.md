@@ -55,3 +55,9 @@ Der V3-Ausgangsstand `cdc2559` wurde als vollständiges Git-Bundle seiner Branch
 Die V3-Pipeline baut die 886 öffentlichen Schutzdateien einschließlich V2 nach, prüft sie vor der Bereitstellung am erlaubten Alias und ergänzt den V3-Pfad. Der Nichtproduktionsbranch und beide CORS-Preflights sind Pflicht. Nach Bereitstellung vergleicht sie die vollständige Ausgabe am unveränderlichen Deployment und am erlaubten Alias einschließlich Login-CSP und Sicherheitsheadern. Der Browserlauf auf dem erlaubten Alias verwendet Fixtures.
 
 Bei nachgewiesener HTTPS-Bereitstellung öffnet FaQu den V3-Pfad unter Android, meldet sich an und prüft Map und Reports aus Territory Control im Hoch- und Querformat. In beiden Ansichten sind der Header, die Uhr und der Rückweg zu prüfen. Aus Map und Reports jeweils eine Kingshot- oder Discord-Karte kopieren und den Inhalt in ein lokales Texteingabefeld einfügen. Anschließend Live-Sync und persönlichen War Room prüfen. Die positive Abnahme wird separat festgehalten.
+
+## Android-Designfreigabe · 16.12.2026
+
+🟢 FaQu hat mit „Grün“ die Android-Ansichten von Outpost Map 2.0 und Outpost Reports freigegeben. Der Design-FREEZE gilt für den geprüften App-Commit `1ca5e1e1fea272ea86c5001915c1ab44aa8b5411`, [GitHub-Prüflauf 49795118518](https://github.com/nxskingshot-ops/kingdom-1885/actions/runs/49795118518) und das [unveränderliche V3-Deployment](https://1e5e7140.nexus-phalanx-kvk-test.pages.dev/outpost-final-polish-v3/).
+
+Geräte-Clipboard, aktuelle Live-Daten und persönlicher War Room bleiben ohne gesonderten Einzelprüfnachweis. Die Freigabe zur Produktion bleibt ein eigener Schritt.
