@@ -252,3 +252,31 @@ body[data-view="map"] #phx-r3-nav button[data-phx-r3-target="pylon"]::before {
     font-size: 13px;
   }
 }
+
+/* V3 report-only Royal Obsidian surfaces; never applied to Territory entry. */
+body[data-view="report"] #report :is(details,fieldset,.report-card,#report-groups > *) {
+  background:linear-gradient(180deg,#211b14,#100f0d)!important;
+  border:1px solid #80653f!important;
+  color:#e8dfce;
+  box-shadow:none;
+  border-radius:6px;
+}
+body[data-view="report"] #report :is(button,select,input,textarea) {
+  background-color:#17140f;
+  border-color:#967140;
+  color:#e8c98c;
+}
+body[data-view="report"] #report :is(th,td) {
+  background:#16130f;
+  border-color:#5e5038;
+  color:#e8dfce;
+  white-space:normal;
+  overflow-wrap:break-word;
+}
+body[data-view="report"] #report th {color:#e8c98c;background:#292016;}
+body[data-view="report"] #report summary {color:#e8c98c;}
+body[data-view="report"] #report :is(button,select,input,textarea,summary):focus-visible {
+  outline:2px solid #d5ab62!important;
+  outline-offset:-3px!important;
+}
+body[data-view="report"] #report [hidden] {display:none!important;}
