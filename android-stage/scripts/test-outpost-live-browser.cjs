@@ -38,7 +38,7 @@ async function verify(browser, snapshot, viewport, isMobile) {
     contentType: 'text/javascript',
     body: 'export const createClient=()=>({auth:{getUser:async()=>({data:{user:null}}),getSession:async()=>({data:{session:null}})}});'
   }));
-  await page.clock.install();
+  await page.clock.install({ time: new Date(Date.parse(snapshot.captured_at) + 60_000) });
   await page.goto(app + '#report');
   await expect(page).toHaveURL(app + 'login/');
   assert.equal(reads, 0);
