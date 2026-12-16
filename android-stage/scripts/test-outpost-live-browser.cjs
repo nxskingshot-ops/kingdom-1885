@@ -10,6 +10,17 @@ const evidence = process.env.PHX_OUTPOST_EVIDENCE;
 const backOnly = process.env.PHX_BACK_ONLY === '1';
 const finalPolish = process.env.PHX_FINAL_POLISH === '1';
 const polishV3 = process.env.PHX_FINAL_POLISH_V3 === '1';
+const polishV31 = process.env.PHX_FINAL_POLISH_V31 === '1';
+
+async function verifyBannerBack(view, banner) {
+  await expect(view.locator('.pixel-header, .pixel-brand, .territory-menu-toggle:visible')).toHaveCount(0);
+  const back = view.getByRole('button', {name:'Return to Outposts and Reports',exact:true});
+  await expect(back).toHaveCount(1);
+  await expect(back).toBeVisible();
+  const b = await back.boundingBox(), a = await banner.boundingBox();
+  assert.ok(b.width >= 44 && b.height >= 44, 'accessible touch target');
+  assert.ok(b.x >= a.x && b.y >= a.y && b.x+b.width <= a.x+a.width+1 && b.y+b.height <= a.y+a.height+1, 'back inside banner');
+}
 
 async function verifyV3Header(page, header) {
   await expect(header.getByRole('heading', { name: 'PHALANX OUTPOST INTELLIGENCE' })).toHaveCount(1);
@@ -143,9 +154,9 @@ async function verify(browser, snapshot, viewport, isMobile) {
   await expect(report.locator('[data-since]')).toHaveText(/^00:01:/);
   await expect(report.locator('[data-until]')).toHaveText(/^(00:59|01:00):/);
   if (process.env.PHX_REPORTS_V31) {
-    const header = report.locator('.territory-function-header');
+    const header = report.locator(polishV31 ? '.pixel-report-banner' : '.territory-function-header');
     await expect(header).toBeVisible();
-    await expect(header).toHaveCSS('position', 'sticky');
+    await expect(header).toHaveCSS('position', polishV31 ? 'relative' : 'sticky');
     await expect(report.locator('.report-fortress')).toBeVisible();
     await expect(page.locator('#phx-r3-nav button[aria-current=page]')).toHaveText('Reports');
     await expect(page.locator('#phx-r3-nav img')).toHaveAttribute('src', './home-v41/pylon-original.webp');
@@ -165,7 +176,7 @@ async function verify(browser, snapshot, viewport, isMobile) {
     const back = await lastReportControl.boundingBox();
     const nav = await page.locator('#phx-r3-nav').boundingBox();
     assert.ok(back.y + back.height <= (backOnly ? viewport.height : nav.y), 'last report control unobstructed');
-    assert.ok((await header.boundingBox()).y >= 0, 'header stays visible while scrolling');
+    if (!polishV31) assert.ok((await header.boundingBox()).y >= 0, 'header stays visible while scrolling');
     await report.locator('xpath=..').evaluate(main => { main.scrollTop = 0; });
     if (process.env.PHX_PIXEL_FIDELITY) {
       await expect(report.locator('.report-fortress')).toHaveJSProperty('complete', true);
@@ -174,7 +185,8 @@ async function verify(browser, snapshot, viewport, isMobile) {
       await expect(report.locator('#report-summary > div').first()).toHaveCSS('border-image-source', /kpi-frame\.webp/);
       await expect(report.locator('.pixel-context')).toHaveCount(0);
       if (polishV3) {
-        await verifyV3Header(page, header);
+        if (polishV31) await verifyBannerBack(report, report.locator('.report-fortress'));
+        else await verifyV3Header(page, header);
         await verifyV3Clock(report.locator('#phx-report-sync'));
         await expect(report.locator('#report-back, #report-field-audit, #report-advanced').filter({ visible: true })).toHaveCount(0);
         await expect(report.locator('.phx-export-menu summary')).toHaveText('EXPORT');
@@ -292,7 +304,7 @@ async function verify(browser, snapshot, viewport, isMobile) {
   assert.match(matrixText.trimStart(), /^"Alliance";"North";"East";"South";"West";"Unknown";"Total"/);
   assert.match(matrixText, /MYM/);
   if (polishV3) assert.equal(matrixText.trim().split('\r\n').length, 2, 'CSV respects report filters');
-  if (backOnly) await report.locator('.pixel-header [data-back=home]').click();
+  if (backOnly) await report.locator(polishV31 ? '.pixel-banner-back' : '.pixel-header [data-back=home]').click();
   else await page.locator('#report-back').click();
   await expect(page.locator('#open-map')).toBeVisible();
 
@@ -306,7 +318,8 @@ async function verify(browser, snapshot, viewport, isMobile) {
   if (process.env.PHX_PIXEL_FIDELITY) {
     await expect(page.locator('#map .pixel-context')).toHaveCount(0);
     if (polishV3) {
-      await verifyV3Header(page, page.locator('#map .pixel-header'));
+      if (polishV31) await verifyBannerBack(page.locator('#map'), map.locator('.ph-header'));
+      else await verifyV3Header(page, page.locator('#map .pixel-header'));
       await verifyV3Clock(map.locator('#phx-map-sync'));
       await expect(map.locator('body')).not.toContainText(/Alpha 24|Read-only/i);
       await expect(map.locator('.phx-export-menu summary')).toHaveText('EXPORT');
@@ -324,7 +337,7 @@ async function verify(browser, snapshot, viewport, isMobile) {
     if (backOnly) {
       await expect(page.locator('#phx-r3-nav')).toBeHidden();
       await expect(page.locator('#map .territory-menu-toggle')).toBeHidden();
-      await expect(page.locator('#map .pixel-header [data-back=home]')).toBeVisible();
+      await expect(page.locator(polishV31 ? '#map .pixel-banner-back' : '#map .pixel-header [data-back=home]')).toBeVisible();
       assert.ok(frameBox.y + frameBox.height <= viewport.height + 1, 'map within viewport');
     } else {
       assert.ok(frameBox.y + frameBox.height <= navBox.y + 1, 'map ends above navigation');
@@ -438,7 +451,7 @@ async function verify(browser, snapshot, viewport, isMobile) {
   await report.locator('#report-quadrant').selectOption('E');
   await expect(report.locator('#report-groups h3')).toHaveText(['FRA', 'MyM']);
   await expect(report.locator('#report-output')).toContainText('MANUAL JSON IMPORT');
-  if (polishV3) await report.locator('.pixel-header [data-back=home]').click();
+  if (polishV3) await report.locator(polishV31 ? '.pixel-banner-back' : '.pixel-header [data-back=home]').click();
   else await page.locator('#report-back').click();
   await page.getByRole('link', { name: 'Back to HOME', exact: true }).click();
   await expect(page).toHaveURL(app + '#phalanx-home');
