@@ -108,7 +108,7 @@ color:#e8c98c;text-align:center;box-shadow:none}
 BRAND_CSS = """
 :is(#map,#report) .pixel-header .pixel-brand {
  position:absolute;left:41%;right:13%;top:9%;height:43%;display:grid;place-items:center;
- background:linear-gradient(90deg,#100d0b,#080706 15%,#080706 85%,#100d0b);
+ background:transparent;
  color:#f1ce7b;font:700 clamp(19px,5.1vw,32px)/1 Georgia,serif;letter-spacing:.025em;
  text-shadow:0 1px 2px #000;pointer-events:none;white-space:nowrap
 }
@@ -222,14 +222,11 @@ body:is([data-view="map"],[data-view="report"]) .pixel-header .territory-menu-to
   pointer-events:none;
 }
 body:is([data-view="map"],[data-view="report"]) .pixel-header::before {
-  content:"";
-  position:absolute;
-  left:1.5%;
-  top:12%;
-  width:12%;
-  height:76%;
-  background:linear-gradient(90deg,#100d0b,#100d0b);
-  pointer-events:none;
+  content:none;
+}
+:is(#map,#report) .pixel-header button:focus-visible {
+  outline:2px solid #e8c98c;
+  outline-offset:-4px;
 }
 body:is([data-view="map"],[data-view="report"]) #territory-function-menu {
   display:none !important;
