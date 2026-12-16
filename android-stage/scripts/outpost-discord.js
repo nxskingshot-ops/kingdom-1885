@@ -157,11 +157,24 @@ function PhxInstallExport(doc, mode, getRows) {
   else {
     add('Report file', () => controls[1].click());
     add('JSON', () => {
-      const map = doc.getElementById('map-frame')?.contentDocument;
-      const button = map?.getElementById('export-json');
-      // Report filters are independent of map filters: never export unrelated rows.
-      throw new Error('JSON is available in Outpost Map; report exports use the current report filters.');
+      const rows = getRows();
+      const url = doc.defaultView.URL.createObjectURL(new Blob([JSON.stringify(rows, null, 2)], {type:'application/json'}));
+      const link = doc.createElement('a');
+      link.href = url; link.download = 'phalanx-outpost-report.json';
+      doc.body.append(link); link.click(); link.remove();
+      doc.defaultView.setTimeout(() => doc.defaultView.URL.revokeObjectURL(url), 1000);
     });
+  }
+  const clear = () => {
+    doc.getElementById('phx-export-messages')?.remove();
+    doc.getElementById('phx-discord-messages')?.remove();
+    notice.textContent = '';
+  };
+  for (const id of mode === 'map' ? ['a','quad','type','level','q','reset'] :
+    ['report-alliance','report-quadrant','report-file']) {
+    const control = doc.getElementById(id);
+    for (const event of ['change','input']) control?.addEventListener(event, clear);
+    if (id === 'reset') control?.addEventListener('click', clear);
   }
   menu.append(notice);
   controls[0].before(menu);
