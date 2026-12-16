@@ -11,6 +11,7 @@ const backOnly = process.env.PHX_BACK_ONLY === '1';
 const finalPolish = process.env.PHX_FINAL_POLISH === '1';
 const polishV3 = process.env.PHX_FINAL_POLISH_V3 === '1';
 const polishV31 = process.env.PHX_FINAL_POLISH_V31 === '1';
+const polishV32 = process.env.PHX_FINAL_POLISH_V32 === '1';
 
 async function verifyBannerBack(view, banner) {
   await expect(view.locator('.pixel-header, .pixel-brand, .territory-menu-toggle:visible')).toHaveCount(0);
@@ -185,6 +186,11 @@ async function verify(browser, snapshot, viewport, isMobile) {
       await expect(report.locator('#report-summary > div').first()).toHaveCSS('border-image-source', /kpi-frame\.webp/);
       await expect(report.locator('.pixel-context')).toHaveCount(0);
       if (polishV3) {
+        if (polishV32) {
+          await expect(report.locator('.pixel-banner-back img')).toHaveCSS('clip-path', /^polygon/);
+          await expect(report.locator('#quadrant-audit .audit-help')).toBeHidden();
+          await expect(report.locator('#quadrant-audit-note')).toBeHidden();
+        }
         if (polishV31) await verifyBannerBack(report, report.locator('.report-fortress'));
         else await verifyV3Header(page, header);
         await verifyV3Clock(report.locator('#phx-report-sync'));
@@ -315,6 +321,11 @@ async function verify(browser, snapshot, viewport, isMobile) {
   await expect(map.locator('#quad option')).toHaveText(['All quadrants', 'North', 'East', 'South', 'West']);
   await expect(page.locator('#phx-r3-nav button')).toHaveText(['Fortress', 'Map', 'Reports', 'PYLON IX']);
   await expect(map.locator('#rows > button')).toHaveCount(74);
+  if (polishV32) {
+    await expect(map.locator('#rows > button').first()).toHaveCSS('background-color', 'rgb(23, 20, 15)');
+    await expect(map.locator('#rows > button').first()).toHaveCSS('border-top-color', 'rgb(150, 113, 64)');
+    await expect(page.locator('#map .pixel-banner-back img')).toHaveCSS('clip-path', /^polygon/);
+  }
   if (process.env.PHX_PIXEL_FIDELITY) {
     await expect(page.locator('#map .pixel-context')).toHaveCount(0);
     if (polishV3) {
