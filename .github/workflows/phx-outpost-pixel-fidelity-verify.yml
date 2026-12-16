@@ -1,7 +1,7 @@
 name: PHALANX Outpost Pixel Fidelity verification
 on:
   push:
-    branches: [work/phx-outpost-navigation-20261216]
+    branches: [work/phx-outpost-final-polish-20261216]
 permissions:
   contents: read
 concurrency:
@@ -53,9 +53,9 @@ jobs:
           sha256sum -c android-stage/artwork/outpost-royal-obsidian-v2/SHA256SUMS
           python android-stage/scripts/outpost-royal-obsidian-v2.py /tmp/phx-v4/outpost-royal-obsidian /tmp/phx-v4/outpost-royal-obsidian-v2
           python android-stage/scripts/restore-outpost-report-artwork.py /tmp/phx-v4/outpost-reports-v31 /tmp/phx-v4/outpost-original-design-v3
-          python android-stage/scripts/build-outpost-pixel-fidelity.py /tmp/phx-v4/outpost-reports-v31 /tmp/phx-v4/outpost-pixel-fidelity
+          python android-stage/scripts/build-outpost-pixel-fidelity.py /tmp/phx-v4/outpost-reports-v31 /tmp/phx-v4/outpost-final-polish
           sed -n '/^\/auth-v2/,$p' /tmp/phx-v4/_headers > /tmp/phx-auth-headers
-          for path in outpost-live territory-ui outpost-reports-v31 outpost-royal-obsidian outpost-royal-obsidian-v2 outpost-original-design-v3 outpost-pixel-fidelity; do
+          for path in outpost-live territory-ui outpost-reports-v31 outpost-royal-obsidian outpost-royal-obsidian-v2 outpost-original-design-v3 outpost-pixel-fidelity outpost-final-polish; do
             sed "s#^/auth-v2#/$path#" /tmp/phx-auth-headers >> /tmp/phx-v4/_headers
           done
           python - <<'PYTHON'
@@ -75,7 +75,7 @@ jobs:
           python3 -m http.server 8768 --bind 127.0.0.1 --directory /tmp/phx-v4 &
           curl --retry 5 --retry-connrefused -fsS -o /dev/null http://127.0.0.1:8768/outpost-reports-v31/
           PHX_REPORTS_V31=1 PHX_ORIGINAL_V3=1 PHX_OUTPOST_EVIDENCE=/tmp/phx-original-v3-evidence PHX_OUTPOST_APP=http://127.0.0.1:8768/outpost-original-design-v3/ node android-stage/scripts/test-outpost-live-browser.cjs
-          PHX_BACK_ONLY=1 PHX_REPORTS_V31=1 PHX_PIXEL_FIDELITY=1 PHX_OUTPOST_APP=http://127.0.0.1:8768/outpost-pixel-fidelity/ node android-stage/scripts/test-outpost-live-browser.cjs
+          PHX_FINAL_POLISH=1 PHX_BACK_ONLY=1 PHX_REPORTS_V31=1 PHX_PIXEL_FIDELITY=1 PHX_OUTPOST_APP=http://127.0.0.1:8768/outpost-final-polish/ node android-stage/scripts/test-outpost-live-browser.cjs
           for width in 393 852 1440; do
             cmp "/tmp/phx-original-v3-evidence/territory-$width.png" "/tmp/phx-outpost-evidence/territory-$width.png"
           done
@@ -93,9 +93,11 @@ jobs:
           retention-days: 7
 
       - name: Preserve previous Pixel Fidelity and add separate visual polish path
-        if: github.ref == 'refs/heads/work/phx-outpost-navigation-20261216'
+        if: github.ref == 'refs/heads/work/phx-outpost-final-polish-20261216'
         run: |
-          mv /tmp/phx-v4/outpost-pixel-fidelity /tmp/phx-v4/outpost-navigation
+          mkdir -p /tmp/phx-navigation
+          git archive fc5d954781d149dcefaaddb0a777566c3f58010c android-stage/scripts/build-outpost-pixel-fidelity.py android-stage/scripts/outpost-pixel.css android-stage/scripts/outpost-pixel-map.css android-stage/scripts/outpost-discord.js docs/project-control/freezes/outpost-royal-obsidian-20261214/original.png | tar -x -C /tmp/phx-navigation
+          python /tmp/phx-navigation/android-stage/scripts/build-outpost-pixel-fidelity.py /tmp/phx-v4/outpost-reports-v31 /tmp/phx-v4/outpost-navigation
           mkdir -p /tmp/phx-pinned
           git archive 9b6fedc6a397c51e306be2ad938c9c80859a983b android-stage/scripts/build-outpost-pixel-fidelity.py android-stage/scripts/outpost-pixel.css android-stage/scripts/outpost-pixel-map.css android-stage/scripts/outpost-discord.js docs/project-control/freezes/outpost-royal-obsidian-20261214/original.png | tar -x -C /tmp/phx-pinned
           python /tmp/phx-pinned/android-stage/scripts/build-outpost-pixel-fidelity.py /tmp/phx-v4/outpost-reports-v31 /tmp/phx-v4/outpost-pixel-fidelity
@@ -105,14 +107,14 @@ jobs:
           sed "s#^/auth-v2#/outpost-visual-polish#" /tmp/phx-auth-headers >> /tmp/phx-v4/_headers
           sed "s#^/auth-v2#/outpost-navigation#" /tmp/phx-auth-headers >> /tmp/phx-v4/_headers
       - name: Verify allowed origin and existing nonproduction assets before deployment
-        if: github.ref == 'refs/heads/work/phx-outpost-navigation-20261216'
+        if: github.ref == 'refs/heads/work/phx-outpost-final-polish-20261216'
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           test -n "$CF_TOKEN" && test -n "$CF_ACCOUNT"
           curl -fsS --max-time 20 -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects/nexus-phalanx-kvk-test" | jq -e --arg branch "$PREVIEW_BRANCH" '.success and (.result.production_branch | type == "string" and length > 0 and . != $branch)' > /dev/null
-          python android-stage/scripts/verify-outpost-preview.py /tmp/phx-v4 "$PREVIEW_ORIGIN" --exclude outpost-navigation
+          python android-stage/scripts/verify-outpost-preview.py /tmp/phx-v4 "$PREVIEW_ORIGIN" --exclude outpost-final-polish
           for endpoint in "$OUTPOST_ENDPOINT" "${OUTPOST_ENDPOINT%/*}/phx-war-room-own-profile"; do
             headers=$(mktemp)
             code=$(curl -sS --max-time 20 -X OPTIONS -H "Origin: $PREVIEW_ORIGIN" -H 'Access-Control-Request-Method: GET' -H 'Access-Control-Request-Headers: apikey,authorization' -D "$headers" -o /dev/null -w '%{http_code}' "$endpoint")
@@ -121,7 +123,7 @@ jobs:
             rm "$headers"
           done
       - name: Deploy additional visual polish path to allowed nonproduction origin
-        if: github.ref == 'refs/heads/work/phx-outpost-navigation-20261216'
+        if: github.ref == 'refs/heads/work/phx-outpost-final-polish-20261216'
         id: polish_deployment
         uses: cloudflare/wrangler-action@v3
         with:
@@ -129,15 +131,15 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy /tmp/phx-v4 --project-name=nexus-phalanx-kvk-test --branch=phx-home-v4-english-final-20261201
       - name: Verify allowed-origin HTTPS deployment and preserved assets
-        if: github.ref == 'refs/heads/work/phx-outpost-navigation-20261216'
+        if: github.ref == 'refs/heads/work/phx-outpost-final-polish-20261216'
         env:
           DEPLOYMENT_ORIGIN: ${{ steps.polish_deployment.outputs.deployment-url }}
         run: |
           test -n "$DEPLOYMENT_ORIGIN"
           python android-stage/scripts/verify-outpost-preview.py /tmp/phx-v4 "$DEPLOYMENT_ORIGIN"
           python android-stage/scripts/verify-outpost-preview.py /tmp/phx-v4 "$PREVIEW_ORIGIN" --wait-for-alias
-          PHX_BACK_ONLY=1 PHX_REPORTS_V31=1 PHX_PIXEL_FIDELITY=1 PHX_OUTPOST_EVIDENCE=/tmp/phx-outpost-https-evidence PHX_OUTPOST_APP="$PREVIEW_ORIGIN/outpost-navigation/" node android-stage/scripts/test-outpost-live-browser.cjs
-          printf '### [Visual Polish HTTPS candidate](%s/outpost-navigation/)\n' "$PREVIEW_ORIGIN" >> "$GITHUB_STEP_SUMMARY"
+          PHX_FINAL_POLISH=1 PHX_BACK_ONLY=1 PHX_REPORTS_V31=1 PHX_PIXEL_FIDELITY=1 PHX_OUTPOST_EVIDENCE=/tmp/phx-outpost-https-evidence PHX_OUTPOST_APP="$PREVIEW_ORIGIN/outpost-final-polish/" node android-stage/scripts/test-outpost-live-browser.cjs
+          printf '### [Final Polish HTTPS candidate](%s/outpost-final-polish/)\n' "$PREVIEW_ORIGIN" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Fail closed unless existing HTTPS assets match the pinned baseline
         if: github.ref == 'refs/heads/work/phx-outpost-pixel-fidelity-final-20261215'
