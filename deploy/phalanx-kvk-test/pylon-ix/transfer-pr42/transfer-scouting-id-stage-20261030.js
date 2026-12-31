@@ -7,7 +7,7 @@ import { seaWorldVerdict, THRESHOLDS, WEIGHTS } from './phx-sea-world-v2-gate-20
 import { candidateFromLookup, duplicateLookupFilter } from './transfer-id-candidate-20261030.js';
 import { forecast as phxTransferForecast, transferStatus as phxTransferStatus } from './phx-transfer-forecast-20261101.js';
 import { mountRuleDraftEditor } from './phx-transfer-rules-editor-20261101.js';
-import { formatPlayerNumber, formatPlayerUtc, formatPlayerSection, playerLookupError, rankingLabels, canonicalRankingName, playerRankingMap, rankingSourceText, playerSummaryMetrics, compactPower, captureKey, matchedTruePower, selectTruePowerCohort, truePowerComparisonHours, truePowerPeerMinimum } from './transfer-id-display-20261030.js?build=phx-truepower-window-20261108';
+import { formatPlayerNumber, formatPlayerUtc, formatPlayerSection, playerLookupError, rankingLabels, canonicalRankingName, playerRankingMap, rankingSourceText, playerSummaryMetrics, compactPower, captureKey, matchedTruePower, selectTruePowerCohort, truePowerComparisonHours, truePowerPeerMinimum } from './transfer-id-display-20261030.js?build=phx-scouting-evidence-20261231';
 const SUPABASE_URL='https://hcjrdofkdkasznywvcxo.supabase.co';
 const KEY='sb_publishable_hkqBaMme70g2f3wcxvaTKg_FczqkpCh';
 const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');
@@ -708,15 +708,15 @@ function mountDecision(payload,id){
  const comparisonRanks=lookupComparisonRanks(payload,ranks,metrics);
  const seaRanks=Object.fromEntries(assessment.rankingEvidence.filter(row=>row.rank<=100).map(row=>[row.key,row.rank]));
  // Use the documented historical rating presentation and the existing provisional formula.
- const sea=seaWorldVerdict({...p,governorId:id},Object.keys(WEIGHTS).some(key=>seaRanks[key])?{
+ const sea=seaWorldVerdict({...p,governorId:id},(truePower.calculated||Object.keys(WEIGHTS).some(key=>seaRanks[key]))?{
   scope:'top25_provisional',ranks:seaRanks,truePower:truePower.calculated?truePower.value:null
  }:null);
  const tierName=tier=>tier.replaceAll('_',' ').replace(/\b[a-z]/g,letter=>letter.toUpperCase());
  const rating=element('div',null,'phx-intel-rating');
  const tierIndex=THRESHOLDS.findIndex(row=>row.tier===sea.tier);
  const nextThreshold=THRESHOLDS[tierIndex-1]?.min;
- const tier=sea.tier?tierName(sea.tier)+(sea.scoreLower>=nextThreshold-3?'+':''):'Rating unavailable';
- const tierStars=THRESHOLDS[tierIndex]?.stars;
+ const tier=sea.status==='PROVISIONAL_RANGE'?'Provisional range':sea.tier?tierName(sea.tier)+(sea.scoreLower>=nextThreshold-3?'+':''):'Rating unavailable';
+ const tierStars=sea.stars?THRESHOLDS[tierIndex]?.stars:null;
  if(tierStars)rating.append(element('strong',tierStars.replace('+','')));
  rating.append(element('span',(tierStars?.endsWith('+')?'◆ ':'')+tier,'phx-rating-shield'));
  const card=element('section',null,'phx-scout-section phx-player-intel-card');
@@ -748,6 +748,12 @@ function mountDecision(payload,id){
   const value=element('dd',null,metric===truePower?'phx-true-power-inline':null);
   value.append(element('strong',metric.text==='Not available'?'—':metric.text));
   value.title=metric.details;
+  if(metric===castle&&castle.source){
+   const details=element('details',null,'metric-info');
+   details.append(element('summary','ⓘ'),element('p',castle.details));
+   details.firstChild.setAttribute('aria-label','Castle level source and capture');
+   value.append(details);
+  }
   if(metric===truePower){
    const info=element('button','i','phx-decision-info');
    info.type='button';info.setAttribute('aria-label','True Power calculation and comparison');
@@ -860,7 +866,7 @@ function mountDecision(payload,id){
  for(const row of THRESHOLDS)ratingScale.append(element('li',row.stars.replace('+',' ◆')+' · '+tierName(row.tier)+' · ≥'+row.min));
  const seaWeights=Object.entries(WEIGHTS).map(([key,value])=>(rankingLabels[key]||'True Power')+' '+value+'%').join(' · ');
  const legend=decisionDetails('ⓘ View rating scale',ratingScale,element('p',sea.detail),
-  ...(sea.status==='PROVISIONAL_RANGE'?[element('p','Possible upper tier with missing metrics: '+tierName(sea.upperTier)+'.')]:[]),
+  ...(sea.status==='PROVISIONAL_RANGE'?[element('p','Possible tiers with missing metrics: '+tierName(sea.lowerTier)+' to '+tierName(sea.upperTier)+'.')]:[]),
   element('p',seaWeights),
   element('p','A + indicates a documented score within 3 points of the next tier. For other kingdoms the model uses the same provisional #1885 scale and local ranking positions.'));
  legend.classList.add('phx-sea-world-legend');
@@ -1064,7 +1070,8 @@ async function runPlayerLookup(id,fromCandidate=false){
   const p=payload.player;
   mountDecision(payload,id);
   $('phxReview').hidden=false;
-  setPhxLookupState('success',fromCandidate?'✓ Player data loaded successfully.':'✓ Player data loaded successfully. Review the details before adding this player to Candidates.');
+  setPhxLookupState('success','✓ Player identity confirmed. Review ranking coverage and missing metrics below.'
+   +(fromCandidate?'':' Review the details before adding this player to Candidates.'));
   if(!fromCandidate){
    offerLookupCandidate(payload,id);
    phxSearchLabel.textContent=(p.name||p.player_name||p.nickname||'Player')+' · ID '+id;

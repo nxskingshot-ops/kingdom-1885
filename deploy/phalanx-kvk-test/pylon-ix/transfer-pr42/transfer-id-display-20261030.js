@@ -59,7 +59,14 @@ export function playerRankingMap(values){
  const out=Object.create(null);
  for(const item of playerRankingEntries(values)){
   const key=canonicalRankingName(item.name);
-  if(!out[key]||compareCaptures(item,out[key])>=0)out[key]=item;
+  const previous=out[key];
+  if(!previous){out[key]=item;continue;}
+  const [newer,older]=compareCaptures(item,previous)>=0?[item,previous]:[previous,item];
+  const capture=captureKey(newer.captured_at);
+  // A dated observation may be split across the player fields and ranking entries.
+  out[key]=capture&&capture===captureKey(older.captured_at)&&newer.source===older.source
+   ?{...newer,value:newer.value??older.value,kingdom_rank:newer.kingdom_rank??older.kingdom_rank}
+   :newer;
  }
  return out;
 }
@@ -134,8 +141,26 @@ export function playerSummaryMetrics(values,profile={}){
  }
  const truePower=metric('true_power','True Power',pair?.result);
  truePower.calculated=Boolean(pair);
- truePower.details=pair?'Calculated: '+formatPlayerNumber(pair.total.value)+' minus '+formatPlayerNumber(pair.troop.value)+rankingSourceText(pair.result)+'. Non-troop power, not a battle prediction.':'Requires measured Total Power and Troop Power from the same source capture.';
- const castle=metric('castle','Castle / Truegold',map.town_center,true);
- if(castle.value===null&&profile.castle_level){castle.text=formatCastle(profile.castle_level);castle.details='Saved castle: '+profile.castle_level+'. Current source value unavailable.';}
+ if(pair){
+  truePower.details='Calculated: '+formatPlayerNumber(pair.total.value)+' minus '+formatPlayerNumber(pair.troop.value)+rankingSourceText(pair.result)+'. Non-troop power, not a battle prediction.';
+ }else if(!troops.some(entry=>powerNumber(entry.value)!==null)){
+  const board=(Array.isArray(v.boards)?v.boards:[]).find(entry=>canonicalRankingName(entry?.name)==='troop_power');
+  truePower.details=board?.status==='not_listed'?'Troop Power: player not listed in the available Top 100.'
+   :v.board_status==='unavailable'?'Troop Power was not supplied. Additional kingdom boards are unavailable.'
+   :'The available data did not include a usable Troop Power value.';
+ }else{
+  truePower.details='No valid Total Power and Troop Power pair from the same source and capture.';
+ }
+ const towns=entries.filter(entry=>canonicalRankingName(entry.name)==='town_center'&&formatCastle(entry.value)!=='Not available');
+ if(profile.castle_level!=null&&formatCastle(profile.castle_level)!=='Not available'){
+  towns.unshift({value:profile.castle_level,captured_at:profile.captured_at,source:'provider_player'});
+ }
+ towns.sort((a,b)=>compareCaptures(b,a)||(a.source==='provider_player'?-1:0)-(b.source==='provider_player'?-1:0));
+ const castle=metric('castle','Castle / Truegold',towns[0],true);
+ if(towns[0]){
+  castle.details='Source level: '+String(towns[0].value)+rankingSourceText(towns[0]);
+  const alternate=towns.find(entry=>formatCastle(entry.value)!==castle.text);
+  if(alternate)castle.details+=' · Other capture: '+formatCastle(alternate.value)+' (source level '+String(alternate.value)+')'+rankingSourceText(alternate);
+ }
  return [metric('power','Total Power',power),truePower,metric('master_power','Master Power · score',map.master_power),metric('pet_power','Pet Power · score',map.pet_power),metric('hero_total','Hero Power · score',map.hero_total),castle];
 }

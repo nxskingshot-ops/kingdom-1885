@@ -143,3 +143,43 @@ test('only computes True Power from matched source and capture, with Castle/TG m
  v.leaderboards[1].captured_at='2026-11-07T07:00:00Z';
  assert.equal(playerSummaryMetrics(v).find(row=>row.key==='true_power').value,null);
 });
+
+test('deployed Transfer Scout preserves split rank evidence from one capture', async () => {
+ const {playerRankingMap} = await import('../deploy/phalanx-kvk-test/pylon-ix/transfer-pr42/transfer-id-display-20261030.js');
+ const rows = [
+  {name:'hero_equip',value:100,kingdom_rank:8,captured_at:capture,source:'provider_player'},
+  {name:'hero_equipment',value:100,kingdom_rank:null,captured_at:capture,source:'provider_player'}
+ ];
+ assert.equal(playerRankingMap({leaderboards:rows}).hero_equip.kingdom_rank,8);
+ assert.equal(assessAccount({},playerRankingMap({leaderboards:rows})).coverage,1);
+ rows[1].captured_at='2026-11-07T07:00:00Z';
+ assert.equal(playerRankingMap({leaderboards:rows}).hero_equip.kingdom_rank,null);
+ rows[1].captured_at=capture;
+ rows[0].source='provider_kingdom';
+ assert.equal(playerRankingMap({leaderboards:rows}).hero_equip.kingdom_rank,null);
+});
+
+test('deployed Transfer Scout explains missing troops and still refuses mixed captures', async () => {
+ const {playerSummaryMetrics} = await import('../deploy/phalanx-kvk-test/pylon-ix/transfer-pr42/transfer-id-display-20261030.js');
+ const values={power:139430000,player_captured_at:capture,
+  boards:[{name:'troop_power',status:'not_listed',captured_at:capture}]};
+ const truePower=()=>playerSummaryMetrics(values)[1];
+ assert.equal(truePower().value,null);
+ assert.match(truePower().details,/not listed in the available Top 100/);
+ values.leaderboards=[{name:'troop_power',value:100000000,captured_at:capture,source:'provider_kingdom'}];
+ assert.equal(truePower().value,null);
+ values.leaderboards[0].source='provider_player';
+ assert.equal(truePower().value,39430000);
+});
+
+test('deployed Transfer Scout prefers recent castle evidence and describes conflicting captures', async () => {
+ const {playerSummaryMetrics} = await import('../deploy/phalanx-kvk-test/pylon-ix/transfer-pr42/transfer-id-display-20261030.js');
+ const values={town_center_level:45,player_captured_at:capture};
+ const castle=(castle_level,captured_at)=>playerSummaryMetrics(values,{castle_level,captured_at}).at(-1);
+ assert.equal(castle(44,'2026-11-05T07:00:00Z').text,'TG4 0/5');
+ const recent=castle(44,'2026-11-07T07:00:00Z');
+ assert.equal(recent.text,'TG3 4/5');
+ assert.match(recent.details,/Source level: 44.*Other capture: TG4 0\/5.*45/);
+ assert.equal(castle(44,capture).text,'TG3 4/5');
+ assert.equal(castle(null,null).text,'TG4 0/5');
+});

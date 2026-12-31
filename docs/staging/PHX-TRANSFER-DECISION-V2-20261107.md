@@ -143,3 +143,14 @@ Auf Laufzeit `c1c4b45be80230c2c4b1dfbd2d61fd1e4a6bed87` zeigt Android KomaR (290
 - **Korrektur** · Der Auswahlwechsel ruft die bestehende Filterfunktion auf. Diese berechnet Auswahl, Optionen und Hinweis für den aktuell gewählten Spieler neu. Der bestehende Vergleichsabruf läuft danach weiter. Die Transfer-HTML verwendet eine neue JS-Cachekennung.
 - **BESTANDEN lokal** · 4 gezielte Tests mit dem tatsächlichen Filtercode und isolierten DOM-Doubles, 23 bestehende Entscheidungs- und Rankingtests, JS-Syntax, Asset-Preflight und Diff-Prüfung. Auf der Basis schlugen die zwei gezielten Fälle mit einem Wechsel zu einem passenden Spieler fehl. Geprüft sind Wechsel bei Allianzfilter und Spielersuche, Beibehaltung außerhalb des Filters und Kandidatenausschluss.
 - **NICHT GETESTET** · Der korrigierte Stand im echten Browser oder in einer authentifizierten Android-Sitzung. Der vorbereitete Commit basiert auf `02f2c7177dcfbfc8dcb75311146eac6023255f54`. Ein Push auf den Staging-Branch löst das Cloudflare-Deployment aus und erfolgt nach gesonderter Freigabe.
+
+## Datenlücken im Transfer Scout · 31.12.2026
+
+Ausgangspunkt ist `b4935d6969a3ee1b499ea90362137e1334a014c0`. Das Android-Ergebnis für Uncle_Kris (#1856) bestätigt den erfolgreichen Identitätsabruf und eine lückenhafte Bewertung. Die im Screenshot sichtbare Castle-Angabe weicht von der Spielerangabe ab.
+
+- Ranglistenfelder desselben datierten Abrufs können verteilt ankommen. Der Transfer Scout kombiniert fehlende Felder nur bei gleicher Herkunft und identischem Zeitstempel. Andere oder undatierte Erfassungen bleiben getrennt.
+- Die Castle-Kachel nutzt das jüngste belegte Castle-Feld. Bei gleichem Zeitstempel erhält das direkte Spielerprofil Vorrang. Die Kachel zeigt über das Infosymbol den Rohwert, die Quelle und abweichende Erfassungen. Die bestätigte Zuordnung von Rohwert 45 zu TG4 0/5 gilt weiterhin.
+- Bei True Power unterscheidet der Info-Dialog fehlende Truppenstärke, fehlende Platzierung in verfügbaren Top-100-Daten und nicht vergleichbare Erfassungen. Die Formel verlangt weiterhin ein dokumentiertes Wertepaar.
+- SEA WORLD nutzt verifizierte True Power auch ohne einzelne Top-100-Ränge. Bei einer offenen Einstufung zeigt das Modul die mögliche Spanne. Fehlende Werte werden weiterhin offengelassen.
+
+Die Tests im bestehenden Transfer-Prüfskript verwenden simulierte Daten. Der authentifizierte Abruf für #1856 bleibt gesondert zu prüfen. Der zugehörige Supabase-Endpunkt und die produktiven Einstellungen wurden für diese Änderung nicht bearbeitet.

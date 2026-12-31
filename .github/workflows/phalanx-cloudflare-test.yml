@@ -36,6 +36,14 @@ jobs:
           test -s deploy/phalanx-kvk-test/kvk-prep-v13.html || { echo "Missing reviewed test kvk-prep-v13.html; refusing deploy"; exit 1; }
       - name: Run isolated test asset preflight
         run: python3 scripts/check_phalanx_test_assets.py
+      - name: Verify Transfer Scout and protect the production branch
+        if: github.ref == 'refs/heads/stage/transfer-live-rankings-20261103'
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node --test scripts/test_phx_transfer_decision_v2.mjs deploy/phalanx-kvk-test/pylon-ix/*test.mjs
+          curl -fsS --max-time 20 -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects/nexus-phalanx-kvk-test" | jq -e --arg branch "$GITHUB_REF_NAME" '.success and (.result.production_branch | type == "string" and length > 0 and . != $branch)' > /dev/null
       - name: Deploy isolated test directory only
         uses: cloudflare/wrangler-action@v3
         with:
